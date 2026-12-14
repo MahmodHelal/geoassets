@@ -27,7 +27,7 @@ A geographic asset management system for a public-utilities organization: regist
 
 | # | Phase | Status | Gate |
 |---|---|---|---|
-| 00 | Methodology & Setup | ✅ Skills for all six phases installed for the three agents, pinned in `skills-lock.json`; 3 custom skills built and evaluated | — |
+| 00 | Methodology & Setup | ✅ Ready for Phase 01: skills installed for the three agents (pinned in `skills-lock.json`), 3 custom skills evaluated, constitution v1.0.0. Specialised coverage for later phases (GIS, QA, API, performance, CI/CD) is planned — see the [skill register](methodology/skill-selection.md#7-skill-register-status) | — |
 | 01 | Business Analysis | 🟡 Questions ready, awaiting the BO's answers | Approved Business |
 | 02 | Product Design | ⏳ | Approved Design |
 | 03 | Engineering Planning | ⏳ | ⛔ Management review before implementation |

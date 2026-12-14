@@ -8,3 +8,4 @@
 | 2026-12-14 | 01 | Comparing the assignment with the requirements, verifying competitor research, preparing the BO questions (41 questions + 7 proposals) | — |
 | 2026-12-14 | 00 | Building the 3 custom skills + evals (2 iterations) | — |
 | 2026-12-14 | 00 | Converting the repository to English and reviewing it | — |
+| 2026-12-14 | 00 | Constitution, skill register and corrections after an external review | — |

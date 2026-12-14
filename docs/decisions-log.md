@@ -8,5 +8,6 @@
 | DEC-04 | 2026-12-14 | Public repository without the recordings or their transcripts | Public with everything, private | The recordings contain internal discussion; the summary is in VERBAL_GUIDANCE | Human Owner |
 | DEC-05 | 2026-12-14 | Install the skills for all phases now rather than phase by phase | Install each phase's skills when it starts | The Human Owner asked for full readiness before starting; implementation itself is still blocked until approval | Human Owner |
 | DEC-06 | 2026-12-14 | The repository is written in English; documents for the BO also get a formal Arabic copy | Arabic throughout, bilingual everywhere | Easier to read for all reviewers; the client still receives Arabic | Human Owner |
+| DEC-08 | 2026-12-14 | Add skills for later phases only when their phase needs them, after review and approval; use checklists before new custom skills | Install all candidates now | Avoids premature stack choices and supply-chain risk; keeps the toolset small | Human Owner |
 
 > Business decisions are recorded here **only after** the BO answers.

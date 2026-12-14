@@ -20,7 +20,7 @@
 | handoff 🔒 | mattpocock | ✅ | ✅ | ✅ | Hand context between agents without losing it |
 | codex-delegate / agy-delegate | Local | ✅ | — | — | Claude assigns work and reviews the output |
 | skill-creator | Anthropic (local) | ✅ | — | — | Build the custom skills and run evals on them |
-| speckit-constitution | spec-kit | ✅ | — | — | Project principles in `.specify/memory/constitution.md` |
+| speckit-constitution | spec-kit | ✅ | — | — | Project principles in `.specify/memory/constitution.md` (v1.0.0 written 2026-12-14) |
 | phase-gate 🛠️ | Custom | ✅ | ✅ | ✅ | Check a phase is complete and approved before moving on |
 
 ### Phase 01 — Business Analysis
@@ -58,7 +58,7 @@
 | tdd | **Codex** | Tests before code (guidance G10) |
 | diagnosing-bugs | **Codex** | Structured bug diagnosis |
 | code-review | **Claude** | Review against standards and the spec |
-| security-best-practices | **Codex** | Security rules for the chosen stack |
+| security-best-practices | **Codex** | Security rules — covers Python (Django/FastAPI/Flask), JS/TS (Express, Next.js, React, Vue, jQuery) and Go only; another backend needs another reference |
 | speckit-implement / converge | ⛔ | Not allowed before approval, and probably not used (implementation goes through codex-delegate) |
 
 ### Phase 05 — Testing & QA
@@ -74,7 +74,7 @@
 | Skill | Owner | Why |
 |---|---|---|
 | pr | **Claude** | Clear PR descriptions linked to tasks |
-| gh-fix-ci | **Codex** | Read CI failures (read-only `gh` commands) |
+| gh-fix-ci | **Codex** | Reads failing GitHub Actions checks with `gh`, drafts a fix plan, and applies it **only after explicit approval** |
 | retro 🔒 | **Claude** | Material for the final report (challenges and lessons) |
 | release-readiness 🛠️ | **Claude** | Checklist before delivery |
 
@@ -92,7 +92,7 @@ npx skills@1.11.0 add pbakaus/impeccable -s impeccable -a claude-code antigravit
 ```
 - `npx skills` needs Node 22.20+. `--copy` is used instead of symlinks because of Windows.
 - `.agents/skills/` is shared by Codex and AGY, so a skill installed for one is visible to the other.
-- **Reviewed before installing:** most skills are Markdown only. Those with scripts: `gh-fix-ci` (read-only `gh` commands), `diagnosing-bugs` (an interactive bash template), `impeccable` (a launcher that downloads a checksummed engine binary on first use).
+- **Reviewed before installing:** most skills are Markdown only. Those with scripts: `gh-fix-ci` (`gh` commands to read checks; code changes only after approval), `diagnosing-bugs` (an interactive bash template), `impeccable` (a launcher that downloads a checksummed engine binary on first use).
 - **Impeccable was installed without hooks** (`npx skills` copies only the skill folder). The design hook will only be enabled with approval.
 - The `playwright-cli` skill is installed; the tool itself (Playwright 1.59+) will be installed in Phase 05.
 - The three custom skills are kept in `.claude/skills/` and copied to `.agents/skills/`. They are version-controlled in this repo, not in `skills-lock.json` (which only tracks third-party skills).
@@ -121,9 +121,9 @@ npx skills@1.11.0 add pbakaus/impeccable -s impeccable -a claude-code antigravit
 |---|---|---|
 | `requirements-engineering`, `prd-writer`, `postgres-postgis-architect`, `leaflet-mapbox-gis`, `playwright-e2e-testing` | ❌ | **Do not exist** in the cited source (sickn33); only `database-design` does |
 | sickn33/antigravity-awesome-skills (11k skills) | ❌ | Uneven quality, and its `geo-*` skills mean SEO, not GIS |
-| UI UX Pro Max | ❌ | The claimed RTL support is not in its README; many Python scripts and skills we don't need. Impeccable covers design and review |
-| TerraLabAI/geoai-skills | 📖 Reference | Aimed at QGIS/Python desktop, not web apps. Its rules were moved into `AGENTS.md` §4 |
-| Full BMAD and BMAD TEA | 📖 Reference | Heavy (BMad v7 core + uv + Node 22.20) and unclear license |
+| UI UX Pro Max | ❌ Not needed | **Correction (2026-12-14):** its SKILL.md does document RTL (`--rtl`, `--rtl=full`); our earlier reason was wrong. Still not installed: it overlaps with Impeccable, which already covers design, critique and audit on all three agents, and it brings many Python scripts. MIT |
+| TerraLabAI/geoai-skills (collection) | 🔎 Per skill | **Correction:** not desktop-only. `qgis`, `remote-sensing`, `object-detection` do not fit a web app; `gis-data`, `cartography`, `spatial-sql`, `spatial-analysis` are relevant — see §8. MIT |
+| Full BMAD and BMAD TEA | 📖 Reference | **Correction:** the license is clear (MIT, with a trademark notice). Deferred because it is heavy: TEA 4.x needs BMad v7 core, `uv` and Node 22.20+, and brings a competing workflow. Its test-design/NFR/trace ideas are used as a reference for our QA workflow |
 | Full superpowers plugin | ⏸️ | Adds a bootstrap hook and imposes a competing workflow. Only specific skills are used |
 | spec-kit for Codex/AGY | ⏸️ | Those integrations are not multi-install safe per spec-kit's documentation |
 | `speckit-implement`, `speckit-converge` | ⛔ Before approval | Implementation is not allowed before management review |
@@ -133,9 +133,58 @@ npx skills@1.11.0 add pbakaus/impeccable -s impeccable -a claude-code antigravit
 ## 6. Work split between agents
 | Phase | Owner | Reviewer | Approval |
 |---|---|---|---|
+| 00 Recording transcription / guidance reconciliation | AGY | Claude; Human Owner resolves uncertain or conflicting guidance | Human Owner; business approvals retain their existing authority |
 | 01 Business | Claude | Codex (read-only) + AGY (research) | Business Owner |
 | 02 Design | AGY | Claude + Codex | Business Owner |
 | 03 Planning | Claude | Codex + AGY | Management |
 | 04 Implementation | Codex | Claude | Human Owner |
 | 05 QA | AGY + Human Owner | Claude | Human Owner |
 | 06 Release | Codex | Claude | Human Owner |
+
+Recording transcription is an assigned responsibility, not a newly installed skill or a completed capability evaluation. AGY reviews full-duration coverage and uncertain passages, keeps raw evidence private under DEC-04, and hands timestamped guidance to Claude for review. See AGENTS.md for handling rules. Existing logs describing Claude's earlier transcription remain historical evidence.
+
+## 7. Skill register (status)
+
+Status words: **Installed** (files in the repo) → **Verified** (the agent lists it / read it) → **Evaluated** (with/without runs recorded) → **Ready** (needed for the current phase and checked). "Ready" means ready for its phase, not that the phase's work is done.
+
+| Skill | Kind | Source @ pinned commit | License | Agents | Phase | Status |
+|---|---|---|---|---|---|---|
+| geo-business-consultant | Custom skill | this repo | Project | Claude, Codex, AGY | 01 | Evaluated (2 iterations, Claude only) · Ready |
+| phase-gate | Custom skill | this repo | Project | Claude, Codex, AGY | All | Evaluated (2 iterations, Claude only) · Ready |
+| release-readiness | Custom skill | this repo | Project | Claude, Codex, AGY | 06 | Evaluated (2 iterations, Claude only) |
+| research, grilling, domain-modeling, grill-with-docs, to-questionnaire, handoff | Skill | mattpocock/skills @ dc4eb4d | MIT | Claude, Codex, AGY | 00–01 | Verified · Ready |
+| prototype, codebase-design, to-tickets, tdd, diagnosing-bugs, code-review, pr, retro | Skill | mattpocock/skills @ dc4eb4d | MIT | Claude, Codex, AGY | 02–06 | Verified |
+| competitor-analysis, create-prd | Skill | phuryn/pm-skills @ 9af7bfd | MIT | Claude, AGY | 01 | Verified · Ready |
+| verification-before-completion | Skill | obra/superpowers @ 522986d | MIT | Claude, Codex, AGY | All | Verified · Ready |
+| security-threat-model, security-best-practices, gh-fix-ci | Skill | openai/skills @ 49f948f | Per-skill `LICENSE.txt` (kept in each folder) | Codex | 03–06 | Verified. Note: upstream repo is now deprecated in favour of openai/plugins; our pinned copies stay as they are |
+| web-design-guidelines | Skill | vercel-labs/agent-skills @ 18e8440 | MIT | Codex | 02 | Verified |
+| playwright-cli | Skill (tool installed in Phase 05) | microsoft/playwright-cli @ 08f3db1 | Apache-2.0 | Codex, AGY | 05 | Installed; tool not installed yet |
+| impeccable | Skill (engine downloaded on first use; no hooks) | pbakaus/impeccable @ f62fb69 | Apache-2.0 | Claude, AGY | 02 | Verified |
+| speckit-* (9) | Skill set | github/spec-kit 1.5.0 (`claude` integration) | MIT | Claude | 01–03 | Installed; constitution written |
+| codex-delegate, agy-delegate, skill-creator | Local skill (user profile, not in repo) | local | — | Claude | All | Verified; not reproducible from this repo |
+| postman:api-testing | Plugin (local) | Postman plugin | — | Claude | 05 | Available locally; not in repo |
+
+**Limits of the evaluation:** each eval case ran once per configuration, on Claude only. The results show consistent output form and location; they do not prove general superiority or behaviour on Codex and AGY. Next eval round: repeat runs, a Codex/AGY run per case, and cases for implicit approval, unverified research claims and traceability gaps.
+
+## 8. Candidates (not installed — each needs review of its SKILL.md and scripts and the Human Owner's approval)
+
+Checked on GitHub on 2026-12-14 (existence and license only; files not yet audited).
+
+| Candidate | Source | License | Decision | When | Why |
+|---|---|---|---|---|---|
+| skill-scanner | getsentry/skills | Apache-2.0 | **Adopt next** | Before installing or updating any skill | Reviews skills for prompt injection, risky scripts and permissions. Runs a Python script via `uv` (needs `uv`); its findings still need human review |
+| gis-data | TerraLabAI/geoai-skills | MIT | **Reference** | Phase 01/03 | CRS, axis order, data sources, validation, licensing |
+| cartography | TerraLabAI/geoai-skills | MIT | **Reference (web parts)** | Phase 02 | Web maps (MapLibre/Leaflet), legibility, attribution; skip print/desktop parts |
+| spatial-analysis | TerraLabAI/geoai-skills | MIT | **Reference** | Phase 03/05 | Spatial checks and test cases |
+| spatial-sql | TerraLabAI/geoai-skills | MIT | **Conditional** | If PostGIS or DuckDB spatial is chosen in Phase 03 | Spatial queries and indexes |
+| supabase-postgres-best-practices | supabase/agent-skills | MIT | **Conditional** | If PostgreSQL is chosen | Schema, indexes, queries, concurrency; does not require Supabase Cloud |
+| gha-security-review | getsentry/skills | Apache-2.0 | **Conditional** | When GitHub Actions are added | Workflow permissions, secrets exposure, pinned actions (the repo is public) |
+| security-review | getsentry/skills | Apache-2.0 | **Defer** | Only if a second independent review is justified | Overlaps with openai security skills |
+| k6-perf-test-website | grafana/skills | Apache-2.0 | **Conditional (adapt)** | Before Phase 05 performance tests | Written for public websites; must be adapted to a local test environment and approved workloads (50 users ≠ 50 concurrent users) |
+| docker-compose-patterns | docker/skills | Apache-2.0 | **Conditional** | If Docker delivery is approved in Phase 03 | Running FE + BE + DB together |
+| Stack-specific skills (React, .NET, Node, …) | official sources | — | **Defer** | After the stack ADR | Not installed before the technology is chosen |
+
+**Planned workflows (checklists in `methodology/`, not new skills unless evals show they are needed):** GIS engineering reference, API contract review (OpenAPI), test engineering (risk-based, based on ISTQB and BMAD TEA ideas, respecting G11), performance strategy, secure CI/CD and deployment runbook.
+
+**Open items:** `THIRD_PARTY_NOTICES.md` for the copied third-party skills; check that `.claude/skills` and `.agents/skills` copies of the custom skills do not drift.
+
