@@ -12,6 +12,11 @@ Source: the assignment + [`docs/00-assignment/VERBAL_GUIDANCE.md`](../docs/00-as
 | **06 Release** | FE and BE builds · run instructions · release notes listing features · tag | pr, retro, release-readiness | A working build | It actually runs and is complete |
 | **Final submission** | Running app · repo with history · outputs of every phase · skills and instructions · report (experience, time, challenges, results) | — | — | Time and effort management |
 
+## Project references
+- [GIS engineering](references/gis-engineering.md) — phases 01–05
+- [Test engineering](references/test-engineering.md) — phases 01, 03–05
+- [API contract review](references/api-contract-review.md) — phases 03–05
+
 ## ID scheme (traceability)
 `F-xx` Feature → `D-xx` Screen → `T-xx` Task → `TC-xx` Test case → `B-xx` Bug → Release notes.
 `Q-xx` question to the BO · `P-xx` proposal · `DEC-xx` approved decision.

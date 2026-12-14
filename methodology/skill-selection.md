@@ -184,7 +184,9 @@ Checked on GitHub on 2026-12-14 (existence and license only; files not yet audit
 | docker-compose-patterns | docker/skills | Apache-2.0 | **Conditional** | If Docker delivery is approved in Phase 03 | Running FE + BE + DB together |
 | Stack-specific skills (React, .NET, Node, …) | official sources | — | **Defer** | After the stack ADR | Not installed before the technology is chosen |
 
-**Planned workflows (checklists in `methodology/`, not new skills unless evals show they are needed):** GIS engineering reference, API contract review (OpenAPI), test engineering (risk-based, based on ISTQB and BMAD TEA ideas, respecting G11), performance strategy, secure CI/CD and deployment runbook.
+**Project references (checklists, not new skills unless evals show they are needed):**
+- Written: [GIS engineering](references/gis-engineering.md) · [Test engineering](references/test-engineering.md) (risk-based, ISTQB techniques, BMAD TEA ideas, respects G11; includes the performance approach) · [API contract review](references/api-contract-review.md) (OpenAPI + OWASP API Top 10)
+- Still planned: secure CI/CD and deployment runbook (before Phase 04/06).
 
 **Open items:** `THIRD_PARTY_NOTICES.md` for the copied third-party skills; check that `.claude/skills` and `.agents/skills` copies of the custom skills do not drift.
 
