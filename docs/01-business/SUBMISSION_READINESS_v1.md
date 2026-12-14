@@ -1,4 +1,4 @@
-# Submission Readiness — BO Review Package (published baseline `13441e9`, questionnaire v1.3; v1.4 wording fixes local)
+# Submission Readiness — BO Review Package (submitted 2026-12-14; awaiting the BO's answers)
 
 Date: 2026-12-14 · Prepared by: Claude (orchestrator) · Decides: Human Owner (A, B), Business Owner (C), Management (D, E)
 
@@ -9,11 +9,11 @@ Date: 2026-12-14 · Prepared by: Claude (orchestrator) · Decides: Human Owner (
 | Item | Status | Evidence |
 |---|---|---|
 | Package drafted and reviewed | v1.1 reviewed by Codex (NOT READY) and revised; v1.3 re-reviewed by Codex (see below) | GAP_ANALYSIS_v1 §6, §8; review record below |
-| Published at a Git commit | v1.1 at `3fd3613`, v1.2 at `1ed0399`, **v1.3 at `13441e9` (the published package baseline)**; each verified on GitHub. The v1.4 wording fixes and these status corrections are local until separately published | `gh api repos/MahmodHelal/geoassets/commits/main` → `13441e9fcd3eb7105684cf55f3619460f5dc2c64`, 17 files, 2026-12-14 |
-| Human Owner approved publication | Yes for `3fd3613`, `1ed0399` and `13441e9` ("commit and push" in chat before each push) | Chat, 2026-12-14 |
-| Human Owner approved sharing with the BO | Not verified: no written approval recorded yet (A-12) | — |
-| Sent to the BO | No | — |
-| BO answers received | None | `docs/decisions-log.md`: no business DEC-xx |
+| Published at a Git commit | v1.1 at `3fd3613`, v1.2 at `1ed0399`, **v1.3 at `13441e9` (the published package baseline)**; **v1.4 at `ad3a785`**; each verified on GitHub. The milestone-audit additions of 2026-12-14 (submission record, response tracker, scorecard, security record) are local until the Human Owner approves their publication | `gh api repos/MahmodHelal/geoassets/commits/main` → `13441e9fcd3eb7105684cf55f3619460f5dc2c64`, 17 files, 2026-12-14 |
+| Human Owner approved publication | Yes for `3fd3613`, `1ed0399`, `13441e9` and `ad3a785` ("commit and push" in chat before each push) | Chat, 2026-12-14 |
+| Human Owner approved sharing with the BO | Yes: the Human Owner shared the repository with the manager (confirmed in chat, 2026-12-14) | Chat, 2026-12-14 |
+| Sent to the BO | **Yes, 2026-12-14**, by the Human Owner, as a link to the public repository. **Limitation:** the exact commit the manager first saw is not recorded. The link points to `main`, which was `13441e9` (v1.3) until `ad3a785` (v1.4) was pushed the same day; v1.4 changed wording only (no question, option, recommendation, ID or priority). The questionnaire header still shows the pre-submission status line, kept unchanged to preserve the submitted text | Chat, 2026-12-14; `git log` |
+| BO answers received | None yet; tracked per ID in [`BO_RESPONSES.md`](BO_RESPONSES.md) | `docs/decisions-log.md`: no business DEC-xx |
 | Complete Business document approved | No (not written yet) | GATE-01-2026-12-14: NO-GO |
 
 ## Verdicts
@@ -21,7 +21,7 @@ Date: 2026-12-14 · Prepared by: Claude (orchestrator) · Decides: Human Owner (
 | # | Question | Verdict | Why |
 |---|---|---|---|
 | A | Questionnaire package ready for the Human Owner's final review? | **Yes** | v1.3 corrections done (A-17 to A-20, A-22); Codex re-review findings dispositioned (A-21, below). Open items are listed in the next row |
-| B | Ready to share with the manager? | **Yes, once the Human Owner approves publishing v1.4 and decides to share** | Final reviews done (below): all accepted findings fixed. Remaining: the Human Owner's approval to commit and push v1.4 (A-13) and decision to share (A-12). Disclosed open items that do not block: A-04 (unconfirmed Saudi sources), A-06 (meeting tail not yet transcribed) |
+| B | Shared with the manager? | **Done (2026-12-14)** | See the status record above. Disclosed open items that do not block: A-04 (DGA and Cartegraph not verified), A-06 (small transcription gaps) |
 | C | Business Analysis approved? | **No** | No BO answers; gate 01 → 02 is NO-GO ([GATE-01-2026-12-14](../gates/GATE-01-2026-12-14.md)) |
 | D | Technical Specification checkpoint ready? | **No** | Phases 02 and 03 have not started |
 | E | Implementation authorized? | **No** | Needs a recorded management approval of the Technical Specification (constitution, Principle III) |
@@ -80,11 +80,78 @@ Rejected: none. Codex found no Arabic/English meaning mismatch across the 52 que
 | Codex (read-only, codex-cli 0.166.0, thread 01a2753e…; skills: verification-before-completion, phase-gate) | Whole repository as a first-time reader: entry point, cross-document consistency, approval boundaries, publication hygiene, lifecycle, links | NOT READY, 5 findings (1 Major, 4 Minor) | All accepted: GIS reference no longer pre-decides Q-02b and Q-46; DEC-03 rationale corrected (original kept); GAP_ANALYSIS §8 count statement fixed; licence-status summaries aligned; superseded research rows marked |
 | Antigravity (read-only; skill: geo-business-consultant) | Arabic client copy read as the manager would: clarity, formal Arabic, tone, how to answer, RTL typography | Needs fixes, 15 notes | All 15 adopted in full or in part (wording, terms, status names as in the official text, units, dates, BR key, approval wording, per-proposal rows, numbering note, deferred list). Not adopted: removing the revision notes and English links from the client copy (they keep traceability; the manager also reviews the process), and rewriting inline options as separate bullets (the English source keeps the same structure); tables in Q-08, Q-11 and Q-34 already take answers in place |
 
+## Review record — Codex final milestone review (after submission)
+
+Read-only, 2026-12-14, ~3.5 min. Skills applied: geo-business-consultant, phase-gate, verification-before-completion. Scope: the published baseline `ad3a785` plus the local milestone-audit changes. **Verdict: PASS WITH NON-BLOCKING LIMITATIONS**, with no Blocker or Major findings.
+
+| ID | Severity | Finding | Resolution |
+|---|---|---|---|
+| M-01 | Minor | Readiness still called v1.4 local, and the gate still said "not sent" | Fixed: v1.4 recorded at `ad3a785`; local audit changes named; gate text updated |
+| M-02 | Minor | A-14 still said "Claude only, deferred" | Fixed: A-14 closed for the bounded round, linked to the record |
+| M-03 | Minor | Scorecard said `touchedFiles` was empty in every run, hiding A-11 | Fixed: claim narrowed, A-11 disclosed |
+| M-04 | Minor | Register claimed the manual CLI fallback gives equivalent results | Fixed: fallback described without an equivalence claim |
+
+Confirmed correct by the reviewer: the questionnaire is unchanged from `ad3a785` in both languages according to Git (identical after line-ending normalization); counts match (52 Q, 16/27/9, 50 subitems, 64 options, 51 recommendations, 7 P); the tracker agrees with the questionnaire and GAP §7; no invented answer, approval, technology choice or implementation permission; research labels are distinct; links resolve; nothing private in the additions. Limitations it noted: the commit the manager saw first is unknown (disclosed); private run logs cannot be recalculated from the repository; GitHub settings were not queried live by the reviewer.
+
+**Focused re-verification (Codex, read-only):** M-01–M-04 confirmed closed. Two further Minor findings were fixed. M-05: the Cartegraph import-duplicate claim was still shown as AGY-reported after the downgrade; it is now labelled "not verified" in FEATURE_COMPARISON. M-06: "byte-identical" was reworded to "unchanged according to Git", because the working copies use CRLF line endings. Verdict: **PASS WITH NON-BLOCKING LIMITATIONS**. The re-verification also judged the "no questionnaire amendment needed" conclusion reasonable.
+
 ## Checks (2026-12-14) and their limits
 
 - **Automated (structure):** 52 headings, same order and priorities in both copies; 50 subitem IDs equal; 64 option lines and 51 recommendations in each copy; 7 proposals; decision tables equal; first-batch block names exactly the 16 🔴 questions; no broken relative links in project `.md` files; `git diff --check` clean; `docs/00-assignment/original-ar/` unchanged. These checks do not prove that meaning matches.
 - **Semantic review:** Codex (read-only) compared meaning question by question; Claude reviewed the changed passages. Neither is a professional translation review.
 - **Publication content:** keyword search for secrets and personal data (A-09). Not a security scan.
+
+## Security and disclosure record (2026-12-14)
+
+| Check | Method | Result |
+|---|---|---|
+| Credentials and tokens, current files and **all 16 commits** | Pattern search over every diff in history (cloud keys, GitHub tokens, private keys, password assignments) | No match |
+| GitHub secret scanning | Repository setting and alert list (read-only API) | Secret scanning **enabled**, push protection **enabled**, 0 alerts |
+| Personal data | History search for e-mail addresses, Saudi phone numbers, local machine paths, names from the recordings | Only the GitHub no-reply commit address; the Human Owner's own name in `methodology/MASTER_PROMPT_v2.md` (their choice, A-09); no manager name |
+| Recordings and transcripts | Files ever added (media, documents, timestamped transcript lines) in history | None ever committed; raw material stays outside the repository (DEC-04) |
+| Real asset data | Review of tracked files | None; the evaluation fixtures are synthetic |
+| Deleted files that could hide exposure | `git log --diff-filter=D` | None |
+| Third-party scripts and runtime downloads | Tracked script list | As disclosed in THIRD_PARTY_NOTICES: `impeccable` launcher downloads its engine on first use with a checksum check (not run yet); `gh-fix-ci` reads CI with `gh`; spec-kit PowerShell helpers; evaluation fixture scripts. No hooks enabled |
+| Licences | THIRD_PARTY_NOTICES, LICENSES | Complete for current files. `web-design-guidelines`: current `SKILL.md` is project-written; **earlier commits still contain the upstream wrapper** (history not rewritten, disclosed) |
+| Branch protection and rulesets | Read-only API | `main` is **not protected**; 0 rulesets. Not changed (needs the Human Owner's approval); proposal below |
+
+**Limits:** no dedicated secret scanner is installed locally; the history search above is pattern-based and GitHub's own secret scanning covers known token formats only. Neither is a full security audit.
+
+**Proposals for the Human Owner (nothing installed or changed):**
+1. Run `gitleaks` (MIT) once over the full history before Phase 04, when code and configuration files start to appear. Needs installation approval.
+2. Protect `main` before Phase 04 (require pull requests; block force-push and deletion). Today only the Human Owner pushes, so the risk is low; it matters once Codex opens pull requests.
+
+## Scorecard (2026-12-14, after submission)
+
+This rates the **package and the method**, not the future product. "Meets" = the criterion is met with evidence; "Partly" = met with a stated limitation; "Not yet" = belongs to a later phase. No numeric score: a single number would hide the limitations.
+
+| # | Area | Criterion | Assessment | Evidence | Limitation | Blocks the current milestone? |
+|---|---|---|---|---|---|---|
+| 1 | Coverage of the official requirements | Every BR line traced to a question, proposal or the text itself | Meets | GAP_ANALYSIS §7; tracker BR column (52/52) | — | No |
+| 2 | Question quality | One decision per question; real options; reasoned recommendation; priority | Meets | 64 options, 51 recommendations (Q-38 none on purpose); 3 independent reviews closed | Answers may still reveal gaps (follow-ups from Q-53) | No |
+| 3 | Arabic client copy | Same IDs, priorities, options and meaning as the English source | Meets | Parity check; AGY Arabic review (15 notes) | Semantic check by agents, not a professional translator | No |
+| 4 | Research evidence | Each claim labelled and dated; no superiority claim | Partly | RESEARCH_NOTES §5; FEATURE_COMPARISON | A-04: some Saudi-source claims not independently confirmed | No (disclosed) |
+| 5 | Verbal guidance | Guidance comes from reviewed recordings, with coverage stated | Meets (with limits) | VERBAL_GUIDANCE G1–G20 + coverage note; meeting fully transcribed, tail reviewed by AGY and Claude | A-06: voice note's last 33 s and short passages lost by automatic transcription | No (disclosed) |
+| 6 | Approval boundaries | Nothing presented as approved without a written BO answer | Meets | Decisions log has no business DEC; gate NO-GO; tracker all "Awaiting" | — | No |
+| 7 | Traceability | Q/P → BR → status → tracker → DEC | Meets | Tracker + GAP §7 agree (checked by script) | F/D/T/TC links start in later phases | No |
+| 8 | Response management | Ready to record answers, conflicts and follow-ups | Meets | `BO_RESPONSES.md`; Mode 4 conflict line | Not yet exercised on a real answer | No |
+| 9 | Agent orchestration | One integrator; read-only delegation; evidence per run | Meets | Relay results; no edit by a reviewing agent was found in any run. Two runs raised a relay flag caused by Claude's own concurrent edits (A-11), and this is disclosed | Delegation skills are local, not in the repo (§7.2) | No |
+| 10 | Skills | Fit for purpose, evaluated, reproducible | Partly | 2 Claude iterations + cross-agent round (all decisions right in 6/6 runs) | Small fixture; native call of custom skills failed in this session | No |
+| 11 | Security and disclosure | No secrets, personal data, recordings or real assets published | Partly | Security record above | Pattern search, not a dedicated scanner; `main` unprotected; old wrapper in history | No |
+| 12 | Measurement | Time and AI effect measured where possible, unknowns labelled | Partly | `docs/time-log.md` method + measured values | Human time before 12-14 not recorded; no money cost; no no-AI baseline | No |
+| 13 | Lifecycle readiness | Each later capability has an owner, reviewer, tool and evidence | Partly | `methodology/lifecycle.md` capability table | Coding standards are a gap until the stack ADR (by design) | No |
+
+**Separate statuses (one does not imply another):**
+
+| | Status | Meaning |
+|---|---|---|
+| A | Package quality | **Ready, submitted 2026-12-14** |
+| B | Methodology readiness | **Ready for Phase 01 continuation**; later phases planned, not exercised |
+| C | Business Analysis approval | **Not started**: waiting for BO answers |
+| D | Product Design authorization | **No**: needs the Approved Business and gate 01 GO |
+| E | Technical Specification readiness | **No**: Phase 03 |
+| F | Implementation authorization | **No**: needs management approval of the Technical Specification |
+| G | Final product readiness | **No**: no product yet |
 
 ## After the BO replies
 

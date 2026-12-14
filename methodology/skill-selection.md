@@ -151,8 +151,8 @@ Status words: **Installed** (files in the repo) → **Verified** (the agent list
 
 | Skill | Kind | Source @ pinned commit | License | Agents | Phase | Status |
 |---|---|---|---|---|---|---|
-| geo-business-consultant | Custom skill | this repo | Project | Claude, Codex, AGY | 01 | Evaluated (2 iterations, Claude only) · Ready |
-| phase-gate | Custom skill | this repo | Project | Claude, Codex, AGY | All | Evaluated (2 iterations, Claude only) · Ready |
+| geo-business-consultant | Custom skill | this repo | Project | Claude, Codex, AGY | 01 | Evaluated (Claude: 2 iterations; cross-agent round 2026-12-14) · Ready |
+| phase-gate | Custom skill | this repo | Project | Claude, Codex, AGY | All | Evaluated (Claude: 2 iterations; cross-agent round 2026-12-14) · Ready |
 | release-readiness | Custom skill | this repo | Project | Claude, Codex, AGY | 06 | Evaluated (2 iterations, Claude only) |
 | research, grilling, domain-modeling, grill-with-docs, to-questionnaire, handoff | Skill | mattpocock/skills @ dc4eb4d | MIT | Claude, Codex, AGY | 00–01 | Verified · Ready |
 | prototype, codebase-design, to-tickets, tdd, diagnosing-bugs, code-review, pr, retro | Skill | mattpocock/skills @ dc4eb4d | MIT | Claude, Codex, AGY | 02–06 | Verified |
@@ -166,7 +166,42 @@ Status words: **Installed** (files in the repo) → **Verified** (the agent list
 | codex-delegate, agy-delegate, skill-creator | Local skill (user profile, not in repo) | local | — | Claude | All | Verified; not reproducible from this repo |
 | postman:api-testing | Plugin (local) | Postman plugin | — | Claude | 05 | Available locally; not in repo |
 
-**Limits of the evaluation:** each eval case ran once per configuration, on Claude only. The results show consistent output form and location; they do not prove general superiority or behaviour on Codex and AGY. Next eval round: repeat runs, a Codex/AGY run per case, and cases for implicit approval, unverified research claims and traceability gaps.
+**Limits of the evaluation:** iterations 1–2 ran each case once per configuration, on Claude only; a bounded cross-agent round (2026-12-14, 2 runs per agent on Claude, Codex and AGY) is in `evaluations/cross-agent-2026-12-14.md`. The results show consistent output form and location; they do not prove general superiority or behaviour on Codex and AGY. Next eval round: repeat runs, a Codex/AGY run per case, and cases for implicit approval, unverified research claims and traceability gaps.
+
+### 7.1 How each skill has actually been used (2026-12-14)
+
+"Native" = loaded through the agent's own skill mechanism. "Applied" = the agent was told to read the `SKILL.md` and follow it. Both count as use; they are not the same thing.
+
+| Skill | Used in a real project task | How | Evidence |
+|---|---|---|---|
+| geo-business-consultant | Yes: questionnaire v1.1–v1.4, gap analysis, reviews, response tracker | Applied (Claude, Codex, AGY). **Native call failed in Claude's session** ("Unknown skill"): the session's skill list was built when it started, before the skill existed; to be re-checked in a new session started in the repo | `docs/ai-usage-log.md`; SUBMISSION_READINESS review records |
+| phase-gate | Yes: GATE-01 report; Codex final review | Applied | `docs/gates/GATE-01-2026-12-14.md` |
+| verification-before-completion | Yes: every closeout and review | Applied (listed natively for Claude, not called through the tool) | Check results in SUBMISSION_READINESS |
+| research, competitor-analysis | Yes: AGY research re-checks | Applied (AGY) | RESEARCH_NOTES §5 |
+| release-readiness | No (evaluation fixtures only) | — | `evaluations/` |
+| codex-delegate, agy-delegate | Yes: every Codex/AGY run | codex-delegate native in Claude; agy-delegate's relay script run per its instructions | `docs/ai-usage-log.md` |
+| skill-creator | Yes: built and evaluated the 3 custom skills | Native | `evaluations/custom-skills-iteration-*.md` |
+| All other installed skills | Not yet (future phases) | — | — |
+
+Cross-agent evaluation of the custom skills: [`evaluations/cross-agent-2026-12-14.md`](evaluations/cross-agent-2026-12-14.md).
+
+### 7.2 Reproducing this setup on a clean machine
+
+What the repository already gives you: all project skills (`.claude/skills/` for Claude, `.agents/skills/` for Codex and Antigravity), `AGENTS.md`/`CLAUDE.md`, spec-kit files under `.specify/`, pinned third-party sources in `skills-lock.json`, licences in `LICENSES/`.
+
+| Need | Versions used here | How to get it | Notes |
+|---|---|---|---|
+| Git, GitHub CLI | — | Standard install | `gh` only for read-only checks unless the Human Owner approves |
+| Claude Code | desktop app / CLI | Anthropic | Start the session **in the repository folder** so project skills load |
+| Codex CLI | codex-cli 0.166.0 | `npm i -g @openai/codex`, then `codex login` | Read-only reviews use its sandbox |
+| Antigravity CLI (`agy`) | 1.5.30 | Google Antigravity | On Windows its folder may need to be added to `PATH` for Node child processes |
+| Node.js | 22.x (`npx skills` needs 22.20+) | nodejs.org | Only needed to re-install skills or run the relays |
+| Python | 3.12+ (3.13.7 here) | python.org | spec-kit CLI `specify-cli==1.5.0` |
+| codex-delegate, agy-delegate | local user skills (MIT per their `SKILL.md`) | Not in this repository: install from their own source into the Claude user skills folder | **Limitation:** not reproducible from this repo alone. Without them, `codex exec` / `agy` can be run by hand as a fallback, using the same brief, read-only permissions and inputs. This fallback has not been compared with the relay runs, so equivalent results are not claimed |
+| skill-creator | Anthropic plugin | Claude plugin catalog | Only to rebuild or re-evaluate custom skills |
+| Postman plugin | local plugin | Claude plugin catalog | Phase 05 only |
+
+No credentials, tokens or machine paths are needed in the repository; each CLI authenticates on its own.
 
 ## 8. Candidates (not installed — each needs review of its SKILL.md and scripts and the Human Owner's approval)
 

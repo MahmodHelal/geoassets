@@ -63,6 +63,7 @@ When the BO replies:
 1. Record each answer verbatim (or a faithful summary with date and channel) next to its Q-xx, status → `Approved`/`Rejected`/`Deferred`.
 2. Add a `DEC-NN` row to `docs/decisions-log.md` per decision: date, decision, alternatives, reason, approved by "Business Owner".
 3. If an answer creates a new ambiguity, write a follow-up question (Q-NN, next number) — do not resolve it yourself.
+   If an answer contradicts the official text, an earlier DEC or another answer, mark it *Conflicting response* and confirm with the BO in writing **before** recording or superseding any decision.
 4. If an answer is "as you recommend", record the recommended option as the decision, and say so.
 
 ## Mode 5 — Approved Business / features

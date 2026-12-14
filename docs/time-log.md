@@ -19,3 +19,36 @@
 | 2026-12-14 | 01 | Questionnaire v1.2 (pros and cons, Q-39, Q-52) | Not measured |
 | 2026-12-14 | 01 | Final closeout v1.3 and Codex re-review | Not measured |
 | 2026-12-14 | 01 | Final pre-share review (Codex + AGY) and v1.4 wording fixes | Not measured |
+| 2026-12-14 | 00–01 | Milestone audit after submission: tracker, evaluations, security record, measurement | See "Measured values" below; Claude session time measured as a whole, not per activity |
+
+## Measurement method (from 2026-12-14 onward)
+
+Three kinds of value are kept apart: **Measured** (from a machine record), **Estimated** (stated by the Human Owner, labelled as such), **Not available**. No duration or token count is filled in from memory.
+
+| What | Source | Status |
+|---|---|---|
+| Human working time | Human Owner's own record | Not available for 12-08 → 12-14 except the 2:46 h meeting; to be logged per session from now on |
+| Claude session activity | Local session log (timestamps, token usage) | Measured for the main 12-14 session (below); other sessions not recovered |
+| Codex / AGY run time | Relay `result.json` start and finish times | Measured per run (below) |
+| Codex tokens | Relay `events.jsonl` usage | Measured (input includes cached input) |
+| AGY tokens | — | Not reported by the relay |
+| Parallel execution | Overlapping run start/finish times | Measured where runs overlapped (below) |
+| Review and correction | Count of review findings accepted and fixed | Measured (SUBMISSION_READINESS review records) |
+| Waiting time (BO answers) | Submission date → answer dates in `BO_RESPONSES.md` | Starts at submission |
+| Money cost | Subscription plans; no per-run billing record | Not available |
+| Rework from incorrect AI output | Findings accepted per review round | Measured (below) |
+
+### Measured values recovered on 2026-12-14
+
+| Item | Value | Source |
+|---|---|---|
+| Main Claude session, 12-14 | 7.3 h span; 3.6 h active (gaps under 15 min counted); 80 user messages; ~1.27 M output tokens; ~264 M cache-read tokens | Local session log (content not published) |
+| Codex read-only reviews | 174 s (v1 questionnaire), 186 s (v1.3), 222 s (whole repo) | Relay results |
+| AGY read-only runs | 421 s (research re-check), 234 s (transcript review), 141 s (Arabic copy review) | Relay results |
+| Parallel runs | Codex whole-repo review and AGY Arabic review ran at the same time (222 s and 141 s, overlapping) | Relay results |
+| Local meeting transcription | 9,991 s of audio took 28,595 s (7.9 h) on CPU; ran unattended in parallel with other work | Transcription log (private) |
+| AGY transcript-tail review | 139 s | Relay result |
+| Cross-agent skill evaluation | Claude ~24 s, Codex ~31 s, AGY ~91 s per run; 2 runs each | `methodology/evaluations/cross-agent-2026-12-14.md` |
+| Rework found by independent review | v1 questionnaire: NOT READY (Codex) → v1.1; v1.3: 6 findings; whole repo: 5 findings; Arabic copy: 15 notes; all accepted | SUBMISSION_READINESS review records |
+
+**Claims this does not support:** time saved compared with working without AI. There is no measured baseline for the same work done without AI, so no saving is claimed. What the records do show is where AI output needed correction (the review rows above) and how long the independent reviews took.
