@@ -1,6 +1,7 @@
 <!--
 Sync Impact Report
-- Version: template → 1.0.0 (first ratified version)
+- Version: 1.0.0 → 1.1.0 (MINOR: added the "use the matching skill" workflow rule, mirroring AGENTS.md §6)
+- Previous: template → 1.0.0 (first ratified version)
 - Principles added: I–IX (all new)
 - Sections added: Approvals and Authority, Development Workflow and Quality Gates, Governance
 - Templates checked: plan-template.md ("Constitution Check" gate reads the principles below) — no change needed;
@@ -65,6 +66,7 @@ Agents (Claude, Codex, Antigravity) propose, draft, review and verify; they neve
 ## Development Workflow and Quality Gates
 
 - **Plan, then execute:** every task has a written Markdown plan with validations and tests.
+- **Use the matching skill:** every task starts with the skill mapped to it in `methodology/skill-selection.md`; if none fits, the agent says so and uses the matching project reference. The skill used is recorded in the AI usage log.
 - **Review:** Codex output is reviewed by Claude and the Human Owner; Claude's specs are reviewed independently by Codex (read-only in phases 01–03).
 - **Open-bug policy (QA exit and release):** no open Critical or High bug unless the Human Owner accepted it in writing as a DEC-xx with a workaround. Medium/Low bugs are listed as known issues.
 - **Security:** authorization is enforced on the server; uploads are validated by real type and size; no secrets in the repository; dependencies are reviewed. Selected, testable requirements are taken from OWASP ASVS in Phase 03.
@@ -76,4 +78,4 @@ Agents (Claude, Codex, Antigravity) propose, draft, review and verify; they neve
 
 This constitution governs every spec-kit artifact (`spec.md`, `plan.md`, `tasks.md`). The "Constitution Check" in each plan MUST list each principle above as pass, fail, or justified exception; an exception needs a recorded reason and the Human Owner's approval. Amendments are made by pull request or commit approved by the Human Owner, with a version bump: MAJOR for removing or redefining a principle, MINOR for adding a principle or section, PATCH for wording. `AGENTS.md` and this file are kept consistent in the same change.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-14 | **Last Amended**: 2026-12-14
+**Version**: 1.1.0 | **Ratified**: 2026-12-14 | **Last Amended**: 2026-12-14

@@ -39,6 +39,9 @@ spec-kit is the tool for specs/plan/tasks inside this lifecycle, not a replaceme
 List and reasons in `methodology/skill-selection.md`. Source and version of third-party skills in `skills-lock.json`.
 - Claude: `.claude/skills/` — Codex and Antigravity: `.agents/skills/`.
 - Do not install a new skill without reviewing its SKILL.md and scripts and getting approval.
+- **Every task uses its matching skill.** Before starting, find the task in the phase map of `methodology/skill-selection.md` §2 and invoke that skill (by name for the 🔒 manual-only ones). Examples: BO questions or answers → `geo-business-consultant`; moving to the next phase → `phase-gate`; delivery → `release-readiness`; specs/plans/tasks → `speckit-*`; claiming "done" → `verification-before-completion`.
+- If no installed skill fits, say so before starting and use the matching reference in `methodology/references/` instead. Do not install a skill to fill the gap without approval.
+- Record the skill (or "no skill: <reason>") in the task's entry in `docs/ai-usage-log.md`.
 
 ## 7. Language
 - Everything in the repository is in **English**: documents, logs, skills, code, commits.
