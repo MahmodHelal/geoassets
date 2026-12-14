@@ -1,6 +1,6 @@
 # Closeout Register — BO Review Package (Phase 01)
 
-> Opened 2026-12-14 for the submission of the BO clarification package (questions, proposals, comparison, gap/traceability analysis). Baselines: `8ac2a0c` + `0f2d2aa` (first review); `3fd3613` (v1.1, published); `1ed0399` (v1.2, published). Rows A-17 to A-22 are the v1.3 corrections, local until approved.
+> Opened 2026-12-14 for the submission of the BO clarification package (questions, proposals, comparison, gap/traceability analysis). Baselines: `8ac2a0c` + `0f2d2aa` (first review); `3fd3613` (v1.1, published); `1ed0399` (v1.2, published); `13441e9` (v1.3, published package baseline). Rows A-17 to A-22 are the v1.3 corrections, included in `13441e9`.
 > **Kinds:** **Blocker** = must close before the package is shared · **Open** = known limitation, does not block sharing · **Future** = belongs to a later phase. BO questions are not listed here; they are in the questionnaire.
 
 | ID | Finding | Phase | Kind | Owner | Status | Next action | Closure evidence |
@@ -16,8 +16,8 @@
 | A-09 | Publication check: secrets, personal data, recordings, commit emails | 00 | Blocker | Claude | Closed (keyword-based) | No approved scanner is installed (skill-scanner is only a candidate); this was a pattern search, not proof | No secret patterns; no media or transcripts tracked or in history; commit email is the GitHub noreply address. The Human Owner's own name appears in `methodology/MASTER_PROMPT_v2.md` (the Human Owner's choice) |
 | A-10 | Lifecycle QA gate abbreviated; README/skill-selection cited constitution v1.0.0; decision vs document approval unclear | 00 | Blocker | Claude | Closed | — | lifecycle.md, README.md, skill-selection.md |
 | A-11 | AGY relay flagged `readOnlyViolation` | 00 | Open | Claude | Closed | — | The two files it listed were edited by Claude during the run (the relay compares git status before and after); AGY reported no edits |
-| A-12 | Human Owner final review of the corrected package (v1.3) | 01 | Blocker | Human Owner | Open | Review the files listed in SUBMISSION_READINESS_v1 | Written OK in chat |
-| A-13 | Publication of each version | 01 | Blocker (for v1.3 only) | Human Owner | Baseline: done · v1.3: pending | v1.1 published at `3fd3613`, v1.2 at `1ed0399`, each after the Human Owner's "commit and push" in chat; verified on GitHub. v1.3 corrections are local only until approved | Remote commit hashes (SUBMISSION_READINESS_v1, status record) |
+| A-12 | Human Owner final review and decision to share the published package (v1.3, `13441e9`) with the manager | 01 | Blocker | Human Owner | Open | Final review requested 2026-12-14; decide to share | Written OK in chat; sending recorded separately |
+| A-13 | Publication of each version | 01 | Blocker | Human Owner | Closed | — | v1.1 `3fd3613`, v1.2 `1ed0399`, v1.3 `13441e9` (published package baseline), each after the Human Owner's "commit and push" in chat; verified on GitHub. Later status-only corrections are local until separately published |
 | A-16 | Guidance G14 asks for each option's pros and cons; G13 affects Q-39; G15 suggests a design-system question | 01 | Blocker (for v1.2) | Claude | Closed | Human Owner approved v1.2 on 2026-12-14 | Questionnaire v1.2; GAP_ANALYSIS_v1 §8 |
 | A-17 | Wrong source references: P-01 cited BR-4 (categories) for nearby-asset detection, which is BR-5 (map); the comparison did the same | 01 | Blocker | Claude | Closed | — | P-01 and comparison now cite BR-5; all other BR citations checked against BUSINESS_REQUIREMENTS.md (BR-4 rows about categories kept) |
 | A-18 | "Decisions needed first" listed 11 of the 16 🔴 questions without saying so | 01 | Blocker | Claude | Closed | — | Both copies: first batch (11) and remaining 🔴 (5: Q-01, Q-06, Q-11, Q-21, Q-22) |
@@ -25,5 +25,7 @@
 | A-20 | Comparison treated GIS file formats (QField) as spreadsheet import; Cartegraph duplicate check is import-only | 01 | Blocker | Claude | Closed | — | FEATURE_COMPARISON rows split; QField spreadsheet import "Unknown"; §2 narrowed |
 | A-21 | Independent semantic re-review of the corrected package (BR refs, assumptions, EN/AR meaning, counts, evidence, status terms) | 01 | Blocker | Codex (read-only), Claude | Closed | — | Codex verdict NOT READY with 6 findings (R-01…R-06); all accepted and fixed by Claude; no EN/AR meaning mismatch found. SUBMISSION_READINESS_v1, review record |
 | A-22 | No guidance on what the BO must not post publicly | 01 | Blocker | Claude | Closed | — | "How to reply" in both copies |
+| A-23 | Final whole-repository review before sharing | 01 | Blocker | Codex (read-only), Claude | Closed | — | Codex: NOT READY, 5 findings, all accepted and fixed (SUBMISSION_READINESS_v1, final review record) |
+| A-24 | Arabic client copy read as the manager would | 01 | Blocker | AGY (read-only), Claude | Closed | — | AGY: needs fixes, 15 notes; all adopted in full or in part in v1.4; parts not adopted are listed with reasons (SUBMISSION_READINESS_v1) |
 | A-14 | Codex and AGY evaluations of the custom skills (one run, Claude only so far) | 00 | Future | Claude | Deferred | Run when time allows | — |
 | A-15 | Full Quality Matrix and governance | 05 | Future | — | Deferred (G8, G11) | — | VERBAL_GUIDANCE G8, G11 |

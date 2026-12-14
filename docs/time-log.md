@@ -18,3 +18,4 @@
 | 2026-12-14 | 00 | AGY transcript review (DEC-07) and guidance update G13–G18 | Not measured |
 | 2026-12-14 | 01 | Questionnaire v1.2 (pros and cons, Q-39, Q-52) | Not measured |
 | 2026-12-14 | 01 | Final closeout v1.3 and Codex re-review | Not measured |
+| 2026-12-14 | 01 | Final pre-share review (Codex + AGY) and v1.4 wording fixes | Not measured |

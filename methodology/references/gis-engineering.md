@@ -64,7 +64,7 @@ Design questions to settle in the spec, after Q-24:
 
 - Markers must stay legible at 10,000 assets: clustering or viewport-based loading (decide in design/ADR).
 - Status is shown by shape/icon + color + label, never color alone (Q-28, accessibility).
-- Legend, zoom, selection, and a list view as a fallback to the map.
+- Legend, zoom and selection. A list view next to the map only if the BO chooses it (Q-46).
 - RTL: mirror the UI around the map, never the map itself, its north arrow, scale or coordinates.
 - States: map loading, map failed to load (network/provider), no assets, location permission denied.
 - Attribution required by the map provider is always visible.
@@ -76,7 +76,7 @@ For each candidate base map (Q-25) record: license and attribution, usage limits
 ## 7. Data and security
 
 - Location of utility assets may be sensitive (Q-37): decide who can see exact coordinates and whether export is allowed.
-- Validate coordinates on the server; reject non-numeric, out-of-range and out-of-area values.
+- Validate coordinates on the server; always reject non-numeric and out-of-range values. Values outside the organization's area are rejected, warned about or allowed according to the BO's answer to Q-02b.
 - Photos may carry EXIF GPS data: decide whether to keep, use or strip it.
 
 ## 8. Spatial indexing and queries (Phase 03–04)

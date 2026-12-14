@@ -1,13 +1,15 @@
 # GeoAssets — Questions and Proposals for the Business Owner
 
-> **Status:** Draft v1.3 — not yet sent to the Business Owner; no answers received. (Which version is published in the repository is recorded in `SUBMISSION_READINESS_v1.md`.)
+> **Status:** Draft v1.4 — not yet sent to the Business Owner; no answers received. (Which version is published in the repository is recorded in `SUBMISSION_READINESS_v1.md`.)
 > **Revision notes:**
 > - v1.0 (2026-12-14): Q-01–Q-41 and P-01–P-07, written before the project's consultant skill existed.
 > - v1.0 + gap pass (2026-12-14): Q-42–Q-51 added with the `geo-business-consultant` skill ([`GAP_ANALYSIS_v1.md`](GAP_ANALYSIS_v1.md)); Q-28 and Q-33 revised.
 > - v1.1 (2026-12-14): after an independent read-only review by Codex and a review by Claude. No question was removed or renumbered. Questions that held several decisions now have lettered subitems (e.g. Q-24a–Q-24g) so each can be answered on its own. Changed: Q-01, Q-02, Q-03, Q-04, Q-07, Q-08, Q-09, Q-10, Q-14–Q-21, Q-23–Q-30, Q-32–Q-47, Q-49–Q-51. Priorities raised to 🟡: Q-04, Q-09, Q-15, Q-19, Q-33, Q-36. Proposals now state cost and source.
 > - v1.2 (2026-12-14): after the AGY review of the recordings (guidance G13–G18). Every option now has its pros and cons (G14); yes/no and factual questions keep a reasoned recommendation. Q-39 reframed: the manager acts as the Business Owner for this assignment (G13). New Q-52 on design system and visual identity (G15).
 > - v1.3 (2026-12-14): sources corrected (P-01 cites BR-5, the map requirement that includes nearby assets; P-03 cites BR-1 and BR-3). "Decisions needed first" now names all 16 🔴 questions in two batches (11 + 5). Added guidance on what not to post publicly. Clarified that the Approved Business is written from the official requirements plus recorded decisions and approved changes. After a read-only Codex re-review: Q-18's recommendation now matches Q-16 (location history only with C); Q-24g options now have pros and cons.
+> - v1.4 (2026-12-14): wording only, after a read-only review of the Arabic copy by Antigravity and of the whole repository by Codex. Added a key to the BR codes; the approval method in "How to reply" now depends on Q-39c; one decisions-table row per proposal; a note on why Q-42–Q-52 appear out of order; the deferred list is framed as a suggestion; Q-41 no longer refers to an internal deferral. Arabic copy: clearer terms (option letter, user types, location marker, base map, status names as in the official text, units and dates). No question, option or recommendation changed.
 > **Reference:** the official business requirements ([`BUSINESS_REQUIREMENTS.md`](../00-assignment/BUSINESS_REQUIREMENTS.md)), as received, unmodified.
+> **Requirement codes:** BR-1 to BR-7 refer, in order, to the sections of the official requirements: business overview, users, asset management, asset categories, interactive map, dashboard, general requirements.
 > **Principle:** we have not assumed any answer. Every "recommendation" below is a consultant's opinion based on a study of similar systems, and it only applies once you approve it.
 > **Client copy:** the formal Arabic version for sending is [`client-copy-ar/BO_QUESTIONS_v1_AR.md`](client-copy-ar/BO_QUESTIONS_v1_AR.md). This English file is the source; any change here must be mirrored there.
 
@@ -19,7 +21,7 @@
   - 🟡 = important before the technical plan.
   - 🟢 = low impact; you can accept our recommendation with a short written reply (e.g. "Agree with all 🟢 recommendations"). No reply is not taken as agreement.
 - Where a question has subitems, answer each one (e.g. `Q-24a: 5 m`, `Q-24c: B`), or write "Q-24: agree with the recommendation".
-- Each answer is recorded as a decision when it arrives. The Approved Business is then written from the official requirements plus your recorded decisions and approved changes, and you approve the complete document once, by version (see Q-39).
+- Each answer is recorded as a decision when it arrives. If you agree with the approval method we propose in Q-39c, the Approved Business is then written from the official requirements plus your recorded decisions and approved changes, and you approve the complete document once, by version.
 - **Please do not post** passwords or other credentials, real asset data, sensitive locations, personal data or internal policies in a public place (including GitHub). Send them through an authorized private channel; we publish only a cleaned summary of the decisions that you approve.
 - A **decisions table** at the end of the file can be filled in directly.
 
@@ -193,6 +195,8 @@ Can an existing asset's location change (relocation or correction)?
 **Q-19 🟡 Location geometry**
 Are all assets **points**, or are there linear or area assets (such as networks or parks)?
 **Our recommendation:** points only in the first version, which is what the examples in the text suggest (poles, trees, signboards). Lines or areas would change the data model, the map and the duplicate check.
+
+> Questions Q-42 to Q-52 were added later; they are placed in the section they belong to, and the earlier numbers were kept so that references do not change.
 
 **Q-42 🟡 Replacing an asset** — *type: clarification*
 The text lists "Out of service" as a status (BR-3) but does not say what happens when an asset is **replaced** (e.g. a pole knocked down and a new one installed in the same place).
@@ -438,7 +442,7 @@ Will you provide sample data (assets and categories), or should we create realis
 
 **Q-41 🟡 Acceptance criteria**
 How will you accept the system? (A demo with defined scenarios, or a list of requirements reviewed one by one.)
-**Our recommendation:** a demo with scenarios built on the approved features, plus a simple list linking each requirement to the test that shows it. This is lightweight traceability, not the full quality matrix, which is deferred.
+**Our recommendation:** a demo with scenarios built on the approved features, plus a simple list linking each requirement to the test that shows it. This is lightweight traceability, without a detailed quality matrix in the first version.
 
 **Q-51 🟢 User guide and training** — *type: optional addition*
 Is anything needed at delivery to help users start?
@@ -466,7 +470,7 @@ Is anything needed at delivery to help users start?
 
 Where a proposal and a question cover the same topic, the answer to the question decides the scope.
 
-**Deferred — we suggest not including these in the first version** (for information only): offline mode, QR codes for assets, category-specific fields, filtering by a drawn area, AI recognition of assets from photos, maintenance and inspection management, integration with external GIS systems, issue reporting by Viewers. **Reason:** high cost, need their own study, or go beyond the goal of "a simple inventory system".
+**Ideas we suggest postponing until after the first version** (for information only; your decision): offline mode, QR codes for assets, category-specific fields, filtering by a drawn area, AI recognition of assets from photos, maintenance and inspection management, integration with external GIS systems, issue reporting by Viewers. **Reason:** high cost, need their own study, or go beyond the goal of "a simple inventory system".
 
 ---
 
@@ -526,7 +530,13 @@ Where a proposal and a question cover the same topic, the answer to the question
 | Q-50 | 🟡 | | |
 | Q-51 | 🟢 | | |
 | Q-52 | 🟡 | | |
-| P-01 … P-07 | — | | Approved / Rejected / Later for each proposal |
+| P-01 | — | | Approved / Rejected / Later |
+| P-02 | — | | Approved / Rejected / Later |
+| P-03 | — | | Approved / Rejected / Later |
+| P-04 | — | | Approved / Rejected / Later |
+| P-05 | — | | Approved / Rejected / Later |
+| P-06 | — | | Approved / Rejected / Later |
+| P-07 | — | | Approved / Rejected / Later |
 
 For questions with subitems (Q-02, Q-07, Q-09, Q-10, Q-14, Q-17, Q-20, Q-24, Q-25, Q-27, Q-29, Q-32, Q-33, Q-35, Q-36, Q-37, Q-38, Q-39, Q-50), write each subitem's answer in the same row.
 

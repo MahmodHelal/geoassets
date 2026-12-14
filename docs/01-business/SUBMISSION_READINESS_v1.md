@@ -1,4 +1,4 @@
-# Submission Readiness — BO Review Package (questionnaire v1.3)
+# Submission Readiness — BO Review Package (published baseline `13441e9`, questionnaire v1.3; v1.4 wording fixes local)
 
 Date: 2026-12-14 · Prepared by: Claude (orchestrator) · Decides: Human Owner (A, B), Business Owner (C), Management (D, E)
 
@@ -9,9 +9,9 @@ Date: 2026-12-14 · Prepared by: Claude (orchestrator) · Decides: Human Owner (
 | Item | Status | Evidence |
 |---|---|---|
 | Package drafted and reviewed | v1.1 reviewed by Codex (NOT READY) and revised; v1.3 re-reviewed by Codex (see below) | GAP_ANALYSIS_v1 §6, §8; review record below |
-| Published at a Git commit | v1.1 at `3fd3613`, v1.2 at `1ed0399` (both verified on GitHub). **v1.3 corrections: not published; local only** | `gh api repos/MahmodHelal/geoassets/commits/main` |
-| Human Owner approved publication | Yes for `3fd3613` and `1ed0399` ("commit and push" in chat). v1.3: pending (A-12, A-13) | Chat, 2026-12-14 |
-| Human Owner approved sharing with the BO | Not recorded | — |
+| Published at a Git commit | v1.1 at `3fd3613`, v1.2 at `1ed0399`, **v1.3 at `13441e9` (the published package baseline)**; each verified on GitHub. The v1.4 wording fixes and these status corrections are local until separately published | `gh api repos/MahmodHelal/geoassets/commits/main` → `13441e9fcd3eb7105684cf55f3619460f5dc2c64`, 17 files, 2026-12-14 |
+| Human Owner approved publication | Yes for `3fd3613`, `1ed0399` and `13441e9` ("commit and push" in chat before each push) | Chat, 2026-12-14 |
+| Human Owner approved sharing with the BO | Not verified: no written approval recorded yet (A-12) | — |
 | Sent to the BO | No | — |
 | BO answers received | None | `docs/decisions-log.md`: no business DEC-xx |
 | Complete Business document approved | No (not written yet) | GATE-01-2026-12-14: NO-GO |
@@ -21,7 +21,7 @@ Date: 2026-12-14 · Prepared by: Claude (orchestrator) · Decides: Human Owner (
 | # | Question | Verdict | Why |
 |---|---|---|---|
 | A | Questionnaire package ready for the Human Owner's final review? | **Yes** | v1.3 corrections done (A-17 to A-20, A-22); Codex re-review findings dispositioned (A-21, below). Open items are listed in the next row |
-| B | Ready to publish and share with the manager? | **Yes, after the Human Owner approves the v1.3 commit and push** | A-08 closed (option 2). Remaining: A-12/A-13 (approval to commit and push v1.3). Disclosed open items that do not block: A-04 (unconfirmed Saudi sources), A-06 (meeting tail not yet transcribed). Sharing with the BO is the Human Owner's separate step |
+| B | Ready to share with the manager? | **Yes, once the Human Owner approves publishing v1.4 and decides to share** | Final reviews done (below): all accepted findings fixed. Remaining: the Human Owner's approval to commit and push v1.4 (A-13) and decision to share (A-12). Disclosed open items that do not block: A-04 (unconfirmed Saudi sources), A-06 (meeting tail not yet transcribed) |
 | C | Business Analysis approved? | **No** | No BO answers; gate 01 → 02 is NO-GO ([GATE-01-2026-12-14](../gates/GATE-01-2026-12-14.md)) |
 | D | Technical Specification checkpoint ready? | **No** | Phases 02 and 03 have not started |
 | E | Implementation authorized? | **No** | Needs a recorded management approval of the Technical Specification (constitution, Principle III) |
@@ -72,6 +72,13 @@ Verdict returned: **NOT READY** (before the fixes below). Claude's disposition:
 | R-06 Q-24g alternatives had no pros and cons | Minor | Accepted: added in both copies; count claim qualified |
 
 Rejected: none. Codex found no Arabic/English meaning mismatch across the 52 questions. This is one bounded review; no further review loop was run.
+
+## Review record — final pre-share reviews (v1.4)
+
+| Reviewer | Scope | Verdict returned | Claude's disposition |
+|---|---|---|---|
+| Codex (read-only, codex-cli 0.166.0, thread 01a2753e…; skills: verification-before-completion, phase-gate) | Whole repository as a first-time reader: entry point, cross-document consistency, approval boundaries, publication hygiene, lifecycle, links | NOT READY, 5 findings (1 Major, 4 Minor) | All accepted: GIS reference no longer pre-decides Q-02b and Q-46; DEC-03 rationale corrected (original kept); GAP_ANALYSIS §8 count statement fixed; licence-status summaries aligned; superseded research rows marked |
+| Antigravity (read-only; skill: geo-business-consultant) | Arabic client copy read as the manager would: clarity, formal Arabic, tone, how to answer, RTL typography | Needs fixes, 15 notes | All 15 adopted in full or in part (wording, terms, status names as in the official text, units, dates, BR key, approval wording, per-proposal rows, numbering note, deferred list). Not adopted: removing the revision notes and English links from the client copy (they keep traceability; the manager also reviews the process), and rewriting inline options as separate bullets (the English source keeps the same structure); tables in Q-08, Q-11 and Q-34 already take answers in place |
 
 ## Checks (2026-12-14) and their limits
 

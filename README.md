@@ -43,7 +43,7 @@ A **responsive web application** (desktop and mobile browsers, Arabic and Englis
 | # | Phase | Status | Gate |
 |---|---|---|---|
 | 00 | Methodology & Setup | ✅ Ready for Phase 01: skills installed for the three agents (pinned in `skills-lock.json`), 3 custom skills evaluated, constitution v1.1.0. Specialised coverage for later phases (GIS, QA, API, performance, CI/CD) is planned — see the [skill register](methodology/skill-selection.md#7-skill-register-status) | — |
-| 01 | Business Analysis | 🟡 Question package: v1.2 published; v1.3 corrections pending the Human Owner's approval; not yet sent to the BO | Approved Business (BO) |
+| 01 | Business Analysis | 🟡 Question package published in this repository (version in the questionnaire header); not yet sent to the BO; no answers yet | Approved Business (BO) |
 | 02 | Product Design | ⏳ | Approved Design |
 | 03 | Engineering Planning | ⏳ | ⛔ Management review before implementation |
 | 04 | Implementation | ⏳ | — |

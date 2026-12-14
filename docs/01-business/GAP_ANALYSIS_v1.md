@@ -141,4 +141,4 @@ Antigravity reviewed the available recording transcripts (DEC-07); Claude confir
 | G13: the manager acts as the client for this assignment | Q-39a asked "who is authorized?" as if unknown | Q-39a now asks to confirm, or to name another approver |
 | G15: design built on a design system; screens shown before code | No question on required identity or design system | New **Q-52** (BR-7 "simple, easy UX") |
 
-Not changed: the number of questions. The guidance asks us not to send bare questions but researched options with a recommendation, which the questionnaire already does; "Decisions needed first" keeps the 🔴 questions in front.
+Question count: v1.2 went from 51 to 52 (new Q-52); no existing question was renumbered. The guidance asks us not to send bare questions but researched options with a recommendation, which the questionnaire already does; "Decisions needed first" keeps the 🔴 questions in front.

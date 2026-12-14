@@ -189,5 +189,5 @@ Checked on GitHub on 2026-12-14 (existence and license only; files not yet audit
 **Project references (checklists, not new skills unless evals show they are needed):**
 - Written: [GIS engineering](references/gis-engineering.md) · [Test engineering](references/test-engineering.md) (risk-based, ISTQB techniques, BMAD TEA ideas, respects G11; includes the performance approach) · [API contract review](references/api-contract-review.md) (OpenAPI + OWASP API Top 10) · [CI/CD and deployment](references/cicd-deployment.md) (secure GitHub Actions, environments, backup/restore, rollback, release)
 
-**Open items:** `THIRD_PARTY_NOTICES.md` for the copied third-party skills; check that `.claude/skills` and `.agents/skills` copies of the custom skills do not drift.
+**Open items:** check that `.claude/skills` and `.agents/skills` copies of the custom skills do not drift. `THIRD_PARTY_NOTICES.md` is complete for the current skills (closeout A-07, A-08); update it whenever a skill is added.
 
