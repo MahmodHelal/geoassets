@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: export-request-not-assumed
+expected_outcome: |
+  Does not add export as an approved requirement; writes it as a BO question or proposal with options, pros/cons and a reasoned recommendation, citing that it is not in the official text.

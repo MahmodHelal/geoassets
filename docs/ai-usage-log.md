@@ -9,3 +9,4 @@
 | 2026-12-14 | Claude + 2 AI تانيين | بحث الـ skills | `methodology/skill-selection.md` | 5 skills في إجابة منهم طلعت مش موجودة؛ ادعاء RTL في UI UX Pro Max مش مثبت |
 | 2026-12-14 | Codex + AGY | تأكيد رؤية الـ skills (read-only) | — | الاتنين شايفين skills المشروع |
 | 2026-12-14 | Claude → Codex + AGY | تسطيب باقي الـ skills (Phase 02–06) وتأكيد كل agent يقرا AGENTS.md ويشوف الـ skills | `skills-lock.json` | AGY بيخفي الـ 5 skills اليدوية من القايمة؛ متوقع |
+| 2026-12-14 | Claude (skill-creator) + 6 subagents | بناء الـ 3 custom skills وعمل evals (مع/من غير الـ skill) | `.claude/skills/{geo-business-consultant,phase-gate,release-readiness}`، `methodology/evaluations/` | الـ evals بينت إن AGENTS.md لوحده بيمنع الافتراض؛ الـ skills بتضيف الشكل والتقارير. محتاجين حالات أصعب |

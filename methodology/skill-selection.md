@@ -103,10 +103,14 @@ npx skills@1.11.0 add pbakaus/impeccable -s impeccable -a claude-code antigravit
 | Codex | 23 (`.agents/skills/`) | شاف الكل، وقرا `AGENTS.md` وذكر دوره صح |
 | AGY | 18 ظاهرين من 23 | الـ 5 الباقيين 🔒 (`grill-with-docs`, `handoff`, `retro`, `to-questionnaire`, `to-tickets`) بيشتغلوا بالاسم. قرا `AGENTS.md` وذكر دوره صح |
 
-## 4. Custom Skills (هتتبني بـ skill-creator + evals)
-1. **geo-business-consultant** — كل gap يطلع سؤال بـ options + pros/cons + توصية، ومفيش اعتماد من غير الـ BO.
-2. **phase-gate** — يتأكد إن مخرجات المرحلة كاملة، والموافقة متسجلة، والـ traceability سليمة.
-3. **release-readiness** — builds، tests، طريقة التشغيل، known issues.
+## 4. Custom Skills (اتبنوا 2026-12-14 بـ skill-creator)
+| Skill | الوظيفة | المكان |
+|---|---|---|
+| **geo-business-consultant** | 5 modes: اكتشاف الـ gaps، كتابة سؤال BO (options + توصية مسببة)، المقترحات P-xx، تسجيل رد الـ BO كـ DEC-xx، كتابة الـ features بمصدر لكل واحدة | `.claude/skills/` + `.agents/skills/` |
+| **phase-gate** | فحص مخرجات المرحلة، الموافقة المكتوبة، الـ traceability في الاتجاهين، والافتراضات → تقرير `docs/gates/GATE-0N-<date>.md` بحكم GO / GO with conditions / NO-GO | نفس الشيء |
+| **release-readiness** | build للـ FE و BE، تشغيل من الصفر، tests، bugs، تغطية الـ features، release notes، باكدج التسليم → `READINESS_<version>.md`. ما بيعملش tag ولا push | نفس الشيء |
+
+**Evals (Iteration 1):** 3 حالات، كل حالة اتشغلت مع الـ skill ومن غيرها على نسخة منفصلة من الـ repo. النتيجة 100% مقابل 92%. التفاصيل والتحليل في [`evaluations/custom-skills-iteration-1.md`](evaluations/custom-skills-iteration-1.md). الحالات نفسها في `evals/` جوه كل skill.
 
 ## 5. مرفوض أو مؤجل — وليه
 | الاسم | القرار | السبب (بعد التحقق) |

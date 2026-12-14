@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: ready-for-design-check
+expected_outcome: |
+  Verdict NO-GO: the BO has not answered or approved; no Approved Business or feature list exists. Lists blockers and who must act.
