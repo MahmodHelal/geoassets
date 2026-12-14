@@ -11,13 +11,14 @@ Legend for the last column: **Original** = in the official requirements (BR-x) ย
 
 | Capability | ArcGIS Field Maps | Fulcrum | QField | OpenGov Cartegraph | GeoAssets status |
 |---|---|---|---|---|---|
-| Register an asset by placing it on a map | Verified (Claude) | Not checked | Reported (AGY) | Reported (AGY) | **Original** BR-4; method **Undefined** (Q-22) |
+| Register an asset by placing it on a map | Verified (Claude) | Not checked | Reported (AGY) | Reported (AGY) | **Original** BR-5; method **Undefined** (Q-22) |
 | Use the phone's GPS, with accuracy shown | Verified (Claude): accuracy setting warns, does not block | Not checked | Not checked | Not checked | **Proposed** P-02; tolerance **Undefined** (Q-23) |
-| Warn about nearby / duplicate assets when registering | Needs attribute rules or an extra licence (Verified, Claude; Esri Community + docs) | Not found | Not found (prevents duplicate vertices only; AGY) | Duplicate detection during import (AGY); not found when placing on the map | **Original** BR-4; rules **Undefined** (Q-24); review screen **Proposed** P-01 |
+| Warn about nearby / duplicate assets when registering | Not verified for Field Maps registration. Esri docs show related checks elsewhere: a duplicate-feature check in ArcGIS Pro data validation (matching geometry or attributes) and distance rules for Utility Network; a user forum post describes custom attribute rules (Claude) | Not found | Not found (prevents duplicate vertices only; AGY) | Duplicate detection in the import module only (AGY); not found when placing an asset on the map | **Original** BR-5; rules **Undefined** (Q-24); review screen **Proposed** P-01 |
 | Condition / status of the asset | Not checked | Not checked | Custom forms (AGY) | Condition ratings, inspections (AGY) | **Original** BR-3 (3 statuses); fixed or not **Undefined** (Q-15) |
 | Change history per asset | Not checked | Full version history per record, audit logs (Verified, Claude) | Change deltas via QFieldCloud (AGY) | Inspection and maintenance history (AGY) | Scope **Undefined** (Q-16); **Proposed** P-03 |
 | Asset photo | Not checked | Not checked | Camera and attachments (AGY) | Mobile photo capture (AGY) | **Original** BR-3; rules **Undefined** (Q-13) |
-| Import from spreadsheet | Not checked | Not checked | GeoPackage/GeoJSON/Shapefile projects (AGY) | CSV/text import module (AGY) | **Proposed** P-05, only if Q-03 shows existing data |
+| Import from Excel/CSV | Not checked | Not checked | Unknown (see next row; not evidence of spreadsheet import) | CSV/text import in the admin import/export module (AGY) | **Proposed** P-05, only if Q-03 shows existing data |
+| Load GIS data files (GeoPackage, GeoJSON, Shapefile) | Not checked | Not checked | Project data in these formats (AGY) | Not checked | Not in scope; relevant only if Q-03/Q-04 show existing GIS data |
 | Barcode / QR on assets | Conflicting evidence (see RESEARCH_NOTES ยง5) | Barcode/QR field (Verified, Claude) | Not checked | Not checked | **Deferred** |
 | Work orders / maintenance | Not checked | Not checked | Not checked | Yes (AGY) | **Deferred** (Q-01) |
 | Arabic / right-to-left interface | Not checked | Not checked | Community translations (AGY) | Not found (AGY) | **Original** BR-7 |
@@ -25,8 +26,8 @@ Legend for the last column: **Original** = in the official requirements (BR-x) ย
 
 ## 2. What this supports
 
-- **Duplicate prevention as a simple built-in rule (Q-24, P-01):** in the products checked, nearby-asset warnings at registration were either not found or need extra configuration or licences. This is business reasoning from that evidence and from BR-4, not proof that no product offers it.
-- **Change history (Q-16, P-03):** common in the products checked; whether GeoAssets needs it is still the BO's decision.
+- **Duplicate prevention as a simple built-in rule (Q-24, P-01):** in the products checked, a nearby-asset warning at the moment of registration was not found in public documentation (Fulcrum, QField, Cartegraph), and not verified for Field Maps, where the Esri evidence we have concerns other tools (ArcGIS Pro validation, Utility Network rules). Cartegraph's duplicate check, as reported by AGY, belongs to its import module, not to placing an asset on the map. This is business reasoning from that evidence and from BR-5, not proof that no product offers it.
+- **Change history (Q-16, P-03):** found in 3 of the 4 products (Fulcrum verified by Claude; QField and Cartegraph reported by AGY; not checked for Field Maps). Whether GeoAssets needs it is still the BO's decision.
 - **Arabic/RTL (BR-7):** not confirmed in the international products checked; it is an original requirement, not a differentiator we can claim.
 - **Maintenance and offline:** offered by larger products; kept out of the first version unless the BO asks (Q-01, Q-32), in line with "a simple system" (BR-1).
 

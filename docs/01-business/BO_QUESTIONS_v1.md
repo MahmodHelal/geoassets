@@ -1,11 +1,12 @@
 # GeoAssets — Questions and Proposals for the Business Owner
 
-> **Status:** Draft v1.2 — published for the manager's review; answers not received yet.
+> **Status:** Draft v1.3 — not yet sent to the Business Owner; no answers received. (Which version is published in the repository is recorded in `SUBMISSION_READINESS_v1.md`.)
 > **Revision notes:**
 > - v1.0 (2026-12-14): Q-01–Q-41 and P-01–P-07, written before the project's consultant skill existed.
 > - v1.0 + gap pass (2026-12-14): Q-42–Q-51 added with the `geo-business-consultant` skill ([`GAP_ANALYSIS_v1.md`](GAP_ANALYSIS_v1.md)); Q-28 and Q-33 revised.
 > - v1.1 (2026-12-14): after an independent read-only review by Codex and a review by Claude. No question was removed or renumbered. Questions that held several decisions now have lettered subitems (e.g. Q-24a–Q-24g) so each can be answered on its own. Changed: Q-01, Q-02, Q-03, Q-04, Q-07, Q-08, Q-09, Q-10, Q-14–Q-21, Q-23–Q-30, Q-32–Q-47, Q-49–Q-51. Priorities raised to 🟡: Q-04, Q-09, Q-15, Q-19, Q-33, Q-36. Proposals now state cost and source.
 > - v1.2 (2026-12-14): after the AGY review of the recordings (guidance G13–G18). Every option now has its pros and cons (G14); yes/no and factual questions keep a reasoned recommendation. Q-39 reframed: the manager acts as the Business Owner for this assignment (G13). New Q-52 on design system and visual identity (G15).
+> - v1.3 (2026-12-14): sources corrected (P-01 cites BR-5, the map requirement that includes nearby assets; P-03 cites BR-1 and BR-3). "Decisions needed first" now names all 16 🔴 questions in two batches (11 + 5). Added guidance on what not to post publicly. Clarified that the Approved Business is written from the official requirements plus recorded decisions and approved changes. After a read-only Codex re-review: Q-18's recommendation now matches Q-16 (location history only with C); Q-24g options now have pros and cons.
 > **Reference:** the official business requirements ([`BUSINESS_REQUIREMENTS.md`](../00-assignment/BUSINESS_REQUIREMENTS.md)), as received, unmodified.
 > **Principle:** we have not assumed any answer. Every "recommendation" below is a consultant's opinion based on a study of similar systems, and it only applies once you approve it.
 > **Client copy:** the formal Arabic version for sending is [`client-copy-ar/BO_QUESTIONS_v1_AR.md`](client-copy-ar/BO_QUESTIONS_v1_AR.md). This English file is the source; any change here must be mirrored there.
@@ -18,14 +19,19 @@
   - 🟡 = important before the technical plan.
   - 🟢 = low impact; you can accept our recommendation with a short written reply (e.g. "Agree with all 🟢 recommendations"). No reply is not taken as agreement.
 - Where a question has subitems, answer each one (e.g. `Q-24a: 5 m`, `Q-24c: B`), or write "Q-24: agree with the recommendation".
-- Each answer is recorded as a decision when it arrives; the complete Approved Business document is then approved once, by version (see Q-39).
+- Each answer is recorded as a decision when it arrives. The Approved Business is then written from the official requirements plus your recorded decisions and approved changes, and you approve the complete document once, by version (see Q-39).
+- **Please do not post** passwords or other credentials, real asset data, sensitive locations, personal data or internal policies in a public place (including GitHub). Send them through an authorized private channel; we publish only a cleaned summary of the decisions that you approve.
 - A **decisions table** at the end of the file can be filled in directly.
 
 ---
 
 ## Decisions needed first
 
-These 🔴 questions block the analysis; if time is short, please start with them: **Q-05** (who registers assets), **Q-08** (what the Viewer sees), **Q-10** (asset number), **Q-16** (history), **Q-17** (deletion), **Q-24** (nearby assets), **Q-32** (mobile use), **Q-35** (hosting), **Q-37** (data classification), **Q-38** (dates) and **Q-39** (approval). The rest are listed in the decisions table at the end.
+All 16 🔴 questions block the analysis. If time is short, please answer them in two batches:
+- **First batch (11):** **Q-05** (who registers assets), **Q-08** (what the Viewer sees), **Q-10** (asset number), **Q-16** (history), **Q-17** (deletion), **Q-24** (nearby assets), **Q-32** (mobile use), **Q-35** (hosting), **Q-37** (data classification), **Q-38** (dates) and **Q-39** (approval).
+- **Remaining 🔴 (5), also needed before design:** **Q-01** (system boundaries), **Q-06** (account creation), **Q-11** (mandatory fields), **Q-21** (deleting a used category) and **Q-22** (how the location is set).
+
+The 🟡 and 🟢 questions follow; all are listed in the decisions table at the end.
 
 ---
 
@@ -182,7 +188,7 @@ The text says "track their condition". Is showing the **current status** enough,
 
 **Q-18 🟢 Moving an asset's location**
 Can an existing asset's location change (relocation or correction)?
-**Our recommendation:** yes. Whether the previous location is kept depends on your answer to Q-16 (kept if you choose B or C).
+**Our recommendation:** yes. Whether the previous location is kept depends on your answer to Q-16: it is kept only with (C), history of all changes; (B) records status changes only.
 
 **Q-19 🟡 Location geometry**
 Are all assets **points**, or are there linear or area assets (such as networks or parks)?
@@ -260,6 +266,8 @@ How far can a recorded location be from the real one and still be acceptable (e.
 - **Q-24e Edit:** does the rule also apply when an asset's location is **edited**?
 - **Q-24f Changing the distance later:** may the administrator change the distance after delivery?
 - **Q-24g Restricted areas (only if Q-08 limits areas):** when the nearby asset is in an area the user may not see, what should the warning reveal? A) nothing; B) a general warning asking an administrator to check, without showing the other asset's details.
+  - (A) **Pros:** reveals nothing about restricted areas. **Cons:** a duplicate there is never noticed.
+  - (B) **Pros:** the duplicate can still be caught, by someone allowed to see it. **Cons:** the warning itself shows that an asset exists nearby; one more step for the administrator.
 
 **Our recommendation:** Q-24a **5 m** as a starting value (a number that needs your decision); Q-24b same category; Q-24c (B), because blocking could reject real neighboring assets (consecutive street-light poles, for example); Q-24d yes, a short reason, by anyone allowed to register assets; Q-24e yes; Q-24f yes; Q-24g (B).
 
@@ -448,9 +456,9 @@ Is anything needed at delivery to help users start?
 
 | ID | Proposal | Problem it solves | Cost / risk | Source | Related to |
 |---|---|---|---|---|---|
-| P-01 | **Smart duplicate review:** a screen showing nearby assets with their photos and distances before saving | Duplicate assets | Medium: needs the Q-24 rules; one more step when registering | Business reasoning from BR-4; see the [comparison](research/FEATURE_COMPARISON.md) | Q-24 |
+| P-01 | **Smart duplicate review:** a screen showing nearby assets with their photos and distances before saving | Duplicate assets | Medium: needs the Q-24 rules; one more step when registering | Business reasoning from BR-5 (identify nearby assets to avoid duplicates); see the [comparison](research/FEATURE_COMPARISON.md) | Q-24 |
 | P-02 | **Capture current location (GPS)** with accuracy shown and an adjustable pin | Slow registration and inaccurate locations | Low to medium: accuracy depends on the device | Common in field collection apps; see the [comparison](research/FEATURE_COMPARISON.md) | Q-22, Q-23 |
-| P-03 | **Asset change history:** who changed it, when, and what changed | "Condition tracking" and accountability | Medium: storage, a history view, tests. Q-16 decides the scope; this proposal does not override it | Business reasoning from BR-3 | Q-16 |
+| P-03 | **Asset change history:** who changed it, when, and what changed | "Condition tracking" and accountability | Medium: storage, a history view, tests. Q-16 decides the scope; this proposal does not override it | Business reasoning from BR-1 ("track their condition") and BR-3 (statuses) | Q-16 |
 | P-04 | **Safe deletion and restore** | Accidental deletion | Low to medium: deleted items need excluding from counts and the nearby check | Business reasoning | Q-17 |
 | P-05 | **Excel/CSV import** with a preview of errors and duplicates before saving (only if existing data exists) | Re-entering many assets by hand | Medium to high: validation and duplicate rules; only worth it if Q-03 shows existing data | Business reasoning; see the [comparison](research/FEATURE_COMPARISON.md) | Q-03 |
 | P-06 | **Link indicators to the map:** clicking an indicator shows its assets | Moving from a number to the actual assets | Low | Business reasoning from BR-6 | Q-29 |

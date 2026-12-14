@@ -17,3 +17,4 @@
 | 2026-12-14 | 01 | BO package closeout: Codex review, AGY research check, questionnaire v1.1, comparison, traceability, notices | Not measured |
 | 2026-12-14 | 00 | AGY transcript review (DEC-07) and guidance update G13–G18 | Not measured |
 | 2026-12-14 | 01 | Questionnaire v1.2 (pros and cons, Q-39, Q-52) | Not measured |
+| 2026-12-14 | 01 | Final closeout v1.3 and Codex re-review | Not measured |

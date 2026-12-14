@@ -1,51 +1,25 @@
 ---
 name: web-design-guidelines
-description: Review UI code for Web Interface Guidelines compliance. Use when asked to "review my UI", "check accessibility", "audit design", "review UX", or "check my site against best practices".
-metadata:
-  author: vercel
-  version: "1.1.0"
-  argument-hint: <file-or-pattern>
+description: Check GeoAssets UI files (screens, components, styles) against the bundled Web Interface Guidelines and report each problem as file:line. Use for an accessibility, UX or design-quality review of UI work in Phase 02 and later, for example "review this screen" or "check accessibility".
 ---
 
-# Web Interface Guidelines
+# Web design guidelines review (GeoAssets)
 
-Review files for compliance with Web Interface Guidelines.
+Written for the GeoAssets project. The rules themselves are third-party: `references/command.md` is a copy of `command.md` from vercel-labs/web-interface-guidelines at commit `434b7f91364665f2f733b310ec54809bf8f37937` (MIT, Copyright (c) 2025 Vercel Labs; licence text in `LICENSES/MIT-vercel-labs_web-interface-guidelines.txt` at the repository root). SHA-256 of the copy: `d246b026f4f29b5823a9cc857f9edf3d2507002e055e32040cadeaf3b38e0234`.
 
-## How It Works
+## Steps
 
-1. Read the bundled guidelines at [references/command.md](references/command.md)
-2. Read the specified files (or prompt user for files/pattern)
-3. Check against all rules in the guidelines
-4. Output findings in the terse `file:line` format
+1. Read `references/command.md` in full. Use only this local copy; do not fetch rules from the network.
+2. Read the files the user named. If none were named, ask which files or folders to review.
+3. Check each file against every rule. In that file, `$ARGUMENTS` stands for the files under review.
+4. Report findings in the output format that file defines (`file:line` and the problem). Report only what you saw in the code.
 
-## Guidelines Source
+## GeoAssets additions
 
-The rules are bundled with this skill in the [references/command.md](references/command.md) file. Read that file before each review. Do not fetch rules from the network.
+- Check both directions: Arabic right-to-left and English left-to-right.
+- Check both desktop and a mobile width.
+- A finding is not a decision. Follow the project lifecycle (`AGENTS.md`) for what to change.
 
-The snapshot is pinned to a specific upstream commit:
+## Updating the rules
 
-Source: https://github.com/vercel-labs/web-interface-guidelines/blob/434b7f91364665f2f733b310ec54809bf8f37937/command.md
-
-SHA-256: `d246b026f4f29b5823a9cc857f9edf3d2507002e055e32040cadeaf3b38e0234`
-
-The file contains all the rules and output format instructions.
-Where it says `$ARGUMENTS`, use the files or pattern the user asked to review.
-
-## Updating the Guidelines
-
-To update the snapshot to a newer upstream version:
-
-1. Get the latest commit SHA: `gh api repos/vercel-labs/web-interface-guidelines/commits/main --jq .sha`
-2. Download it: `curl -fsSL https://raw.githubusercontent.com/vercel-labs/web-interface-guidelines/<SHA>/command.md -o references/command.md`
-3. Review the changes, then update the Source URL and SHA-256 above (`shasum -a 256 references/command.md`)
-4. Regenerate `skills/web-design-guidelines.zip` so it matches the updated folder
-
-## Usage
-
-When a user provides a file or pattern argument:
-1. Read [references/command.md](references/command.md)
-2. Read the specified files
-3. Apply all rules from the guidelines
-4. Output findings using the format specified in the guidelines
-
-If no files specified, ask the user which files to review.
+Replacing `references/command.md` with a newer upstream version is a change to a third-party file. Review the new text, record the new commit and SHA-256 here and in `THIRD_PARTY_NOTICES.md`, and get the Human Owner's approval first.

@@ -86,7 +86,7 @@ npx skills@1.11.0 add mattpocock/skills -s research grilling domain-modeling gri
 npx skills@1.11.0 add phuryn/pm-skills -s competitor-analysis create-prd -a claude-code antigravity --copy -y
 npx skills@1.11.0 add obra/superpowers -s verification-before-completion -a claude-code codex antigravity --copy -y
 npx skills@1.11.0 add openai/skills -s security-threat-model security-best-practices gh-fix-ci -a codex --copy -y
-npx skills@1.11.0 add vercel-labs/agent-skills -s web-design-guidelines -a codex --copy -y
+npx skills@1.11.0 add vercel-labs/agent-skills -s web-design-guidelines -a codex --copy -y   # original install; its SKILL.md was later replaced by a project-written one (A-08), and the lock entry removed
 npx skills@1.11.0 add microsoft/playwright-cli -s playwright-cli -a antigravity codex --copy -y
 npx skills@1.11.0 add pbakaus/impeccable -s impeccable -a claude-code antigravity --copy -y
 ```
@@ -159,7 +159,7 @@ Status words: **Installed** (files in the repo) → **Verified** (the agent list
 | competitor-analysis, create-prd | Skill | phuryn/pm-skills @ 9af7bfd | MIT | Claude, AGY | 01 | Verified · Ready |
 | verification-before-completion | Skill | obra/superpowers @ 522986d | MIT | Claude, Codex, AGY | All | Verified · Ready |
 | security-threat-model, security-best-practices, gh-fix-ci | Skill | openai/skills @ 49f948f | Per-skill `LICENSE.txt` (kept in each folder) | Codex | 03–06 | Verified. Note: upstream repo is now deprecated in favour of openai/plugins; our pinned copies stay as they are |
-| web-design-guidelines | Skill | vercel-labs/agent-skills @ 18e8440 | MIT | Codex | 02 | Verified |
+| web-design-guidelines | Skill | Project-written `SKILL.md` (2026-12-14, A-08) + rules from vercel-labs/web-interface-guidelines @ 434b7f9 | Rules: MIT (Vercel Labs) | Codex | 02 | Verified |
 | playwright-cli | Skill (tool installed in Phase 05) | microsoft/playwright-cli @ 08f3db1 | Apache-2.0 | Codex, AGY | 05 | Installed; tool not installed yet |
 | impeccable | Skill (engine downloaded on first use; no hooks) | pbakaus/impeccable @ f62fb69 | Apache-2.0 | Claude, AGY | 02 | Verified |
 | speckit-* (9) | Skill set | github/spec-kit 1.5.0 (`claude` integration) | MIT | Claude | 01–03 | Installed; constitution written |

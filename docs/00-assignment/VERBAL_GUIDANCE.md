@@ -5,7 +5,8 @@
 > ⚠ Automatic transcription of spoken Egyptian Arabic: the meaning is reliable, but not every word is.
 > **Coverage (2026-12-14, after the first AGY review under DEC-07):**
 > - Voice notes: 4 of 5 complete. The 12-11 13:33 note (143 s) has no text after 1:50; the last 33 s are unchecked.
-> - Meeting (2 h 46 min): transcribed to 2:00:00. **2:00:00–2:46:31 is not transcribed or reviewed yet**; a practical walkthrough had just started there. Inside the transcribed part, about a dozen 30–60 s passages were lost by the transcription, and 1:16–1:46 is a break.
+> - Meeting (2 h 46 min 31 s): re-checked 2026-12-14 17:39 against the private transcript file. Local transcription (started earlier by Claude) is still running and has reached **2:07:54**; **2:07:54–2:46:31 (about 39 min) is not transcribed yet**. Claude read 2:00:00–2:07:54 privately: a methodology discussion around an example of a different product (a "map viewer": write the business as feature headings, then research each one in depth), consistent with G2 and G14, with no new GeoAssets requirement; AGY has not reviewed this part yet. Inside the transcribed part, about a dozen 30–60 s passages were lost by the transcription, and 1:16–1:46 is a break.
+> - Ownership: future transcription and review belong to Antigravity (DEC-07); the transcription done so far was performed by Claude and stays recorded as such. Raw recordings and full transcripts stay outside the repository (DEC-04).
 > - Review: Antigravity checked G1–G12 against the transcripts (all supported) and proposed new items; Claude checked those against the transcript text. Only items Claude could confirm are added below (G13–G18). Items that were interpretation or general discussion were not added.
 
 | # | Guidance | Source | Effect on our work |

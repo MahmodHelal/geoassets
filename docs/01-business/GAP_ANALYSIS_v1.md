@@ -93,7 +93,7 @@ To keep the list focused (the skill warns that a long list reads as padding), th
 
 > Codex reviewed the questionnaire read-only (skill: `geo-business-consultant`; verdict: NOT READY, mainly bundled decisions and under-rated priorities). Claude reviewed that report and this analysis with the same skill. Sections 1–4 are kept as written; the corrections below take precedence.
 
-**"Covered" means "asked", not "resolved".** In §1 and §2, "Covered" means a question exists. No question has been answered, so no business rule in this table is known yet. The current status of each line is in §7.
+**"Covered" means "a question was drafted", not "resolved".** In §1 and §2, "Covered" means a question exists in the draft questionnaire. No question has been answered, so no business rule in this table is known yet. The current status of each line is in §7.
 
 | Earlier conclusion | Why it does not hold | Change |
 |---|---|---|
@@ -107,7 +107,7 @@ To keep the list focused (the skill warns that a long list reads as padding), th
 | Q-26 asked about storage CRS | Storage CRS and distance method are Phase 03 decisions (AGENTS.md §4) | Q-26 now asks only about exchange and organizational standards |
 | Q-33, Q-34 | Workload and speed were vague or assumed | Q-33a–c ask totals and peak concurrency; Q-34 asks per-action expectations and says how they become test criteria |
 | Q-35–Q-37 | Regulations were stated as facts from secondary sources | Rephrased as organizational requirements for the BO to confirm; sources in RESEARCH_NOTES §5 |
-| Q-38, Q-39 | Asked for "dates" and "channel" in one line | Q-38a–c (current dates) and Q-39a–c (who approves, which written channel, per-answer vs whole-document approval) |
+| Q-38, Q-39 | Combined "dates" and "channel" in one line | Q-38a–c (current dates) and Q-39a–c (who approves, which written channel, per-answer vs whole-document approval) |
 | Q-42–Q-51 | Mix of necessary clarifications and optional extras | Each is labelled *clarification* or *optional addition* |
 | New questions proposed by Codex (Q-52 restricted areas, Q-53 concurrent edits, Q-54 external map providers) | Valid, but they fit existing questions | Merged as subitems **Q-24g**, **Q-09b**, **Q-25b**; no new IDs |
 
@@ -115,19 +115,19 @@ Not adopted from the Codex review: splitting Q-11, Q-12, Q-13 and Q-31 further (
 
 ## 7. Traceability: requirement → gap → question → proposal → research → status
 
-Status values: **Asked** = question drafted, not sent yet, no answer · **Original** = stated in the requirements, no decision needed · **Decided** = recorded in the decisions log. No line is "Decided" yet.
+Status is recorded on two separate axes. **Communication:** *Drafted* = question written in the questionnaire, not yet sent to the BO (whether a given version is published in the repository is recorded separately in SUBMISSION_READINESS_v1) · *Sent* = delivered to the BO on a recorded date and channel · *Answered* = a reply was received. **Decision:** *Open* = no decision · *Decided* = recorded as a DEC in the decisions log · *Original* = stated in the requirements, no decision needed. Today every line is **Drafted / Open**: the questionnaire has not been sent, so no line is "Sent" or "Decided". An unanswered question is the expected state of a clarification package and does not by itself block sharing it.
 
-| BR | Original requirement (short) | Gap or uncertainty | Questions | Proposals | Research | Status |
+| BR | Original requirement (short) | Gap or uncertainty | Questions | Proposals | Research | Status (communication / decision) |
 |---|---|---|---|---|---|---|
-| BR-1 | Inventory assets, record data and locations, track condition | Scope beyond inventory; meaning of "track condition"; replacement | Q-01, Q-16, Q-42 | P-03 | Comparison: history | Asked |
-| BR-2 | Administrator and Viewer roles | Who registers in the field; what the Viewer sees; accounts; concurrent edits | Q-05, Q-06, Q-08, Q-09a–b, Q-46 | — | — | Asked |
-| BR-3 | Asset fields (number, name, category, status, location, photo, notes, date); add, edit, delete | Numbering and names; mandatory fields; language; photo rules; date meaning; statuses; deletion; duplicates found later | Q-10a–c, Q-11–Q-15, Q-17a–b, Q-18, Q-19, Q-43, Q-44, Q-45 | P-04 | Comparison: photo, status | Asked |
-| BR-4 | Manage categories (poles, trees, signboards) | Category data and structure; deleting a used category | Q-20a–c, Q-21 | — | Balady/GEOSA (RESEARCH_NOTES §5) | Asked |
-| BR-5 | Map: set location, show all, distinguish status, details, search and filter, nearby assets to avoid duplicates | Coverage area; location method and tolerance; nearby-asset rules; base map and providers; coordinate standards; search fields | Q-02a–b, Q-22, Q-23, Q-24a–g, Q-25a–b, Q-26, Q-27a–b, Q-28 | P-01, P-02 | Comparison: duplicates, GPS; EPSG:9333 | Asked |
-| BR-6 | Dashboard: total, by category, by status | Interactivity; combined view; export | Q-29a–b, Q-30, Q-47 | P-06, P-07 | — | Asked |
-| BR-7 | Responsive web app, Arabic/English, desktop and mobile, Saudi Arabia, 50 users, 10,000 assets, simple UX, data protection | Hosting; classification; accessibility; workload; speed; browsers; digits; backup; security policy; guide; design system and identity | Q-07a–b, Q-12, Q-31, Q-32a–c, Q-33a–c, Q-34, Q-35a–b, Q-36a–b, Q-37a–b, Q-48–Q-52 | — | RESEARCH_NOTES §2, §5 | Asked |
-| — | Delivery (verbal guidance, not BR) | Dates; approver and channel; sample data; acceptance | Q-38a–c, Q-39a–c, Q-40, Q-41 | — | — | Asked |
-| — | Existing data (not in BR) | Is there data to import? | Q-03, Q-04 | P-05 | Comparison: import | Asked |
+| BR-1 | Inventory assets, record data and locations, track condition | Scope beyond inventory; meaning of "track condition"; replacement | Q-01, Q-16, Q-42 | P-03 | Comparison: history | Drafted / Open |
+| BR-2 | Administrator and Viewer roles | Who registers in the field; what the Viewer sees; accounts; concurrent edits | Q-05, Q-06, Q-08, Q-09a–b, Q-46 | — | — | Drafted / Open |
+| BR-3 | Asset fields (number, name, category, status, location, photo, notes, date); add, edit, delete | Numbering and names; mandatory fields; language; photo rules; date meaning; statuses; deletion; duplicates found later | Q-10a–c, Q-11–Q-15, Q-17a–b, Q-18, Q-19, Q-43, Q-44, Q-45 | P-04 | Comparison: photo, status | Drafted / Open |
+| BR-4 | Manage categories (poles, trees, signboards) | Category data and structure; deleting a used category | Q-20a–c, Q-21 | — | Balady/GEOSA (RESEARCH_NOTES §5) | Drafted / Open |
+| BR-5 | Map: set location, show all, distinguish status, details, search and filter, nearby assets to avoid duplicates | Coverage area; location method and tolerance; nearby-asset rules; base map and providers; coordinate standards; search fields | Q-02a–b, Q-22, Q-23, Q-24a–g, Q-25a–b, Q-26, Q-27a–b, Q-28 | P-01, P-02 | Comparison: duplicates, GPS; EPSG:9333 | Drafted / Open |
+| BR-6 | Dashboard: total, by category, by status | Interactivity; combined view; export | Q-29a–b, Q-30, Q-47 | P-06, P-07 | — | Drafted / Open |
+| BR-7 | Responsive web app, Arabic/English, desktop and mobile, Saudi Arabia, 50 users, 10,000 assets, simple UX, data protection | Hosting; classification; accessibility; workload; speed; browsers; digits; backup; security policy; guide; design system and identity | Q-07a–b, Q-12, Q-31, Q-32a–c, Q-33a–c, Q-34, Q-35a–b, Q-36a–b, Q-37a–b, Q-48–Q-52 | — | RESEARCH_NOTES §2, §5 | Drafted / Open |
+| — | Delivery (verbal guidance, not BR) | Dates; approver and channel; sample data; acceptance | Q-38a–c, Q-39a–c, Q-40, Q-41 | — | — | Drafted / Open |
+| — | Existing data (not in BR) | Is there data to import? | Q-03, Q-04 | P-05 | Comparison: import | Drafted / Open |
 
 Short glossary (terms used in the questions): **Asset** — one physical item registered with a location. **Category** — the type of asset (e.g. street-light pole). **Status** — one of the three values in BR-3. **Nearby asset** — an existing asset within the Q-24a distance of a new location. **Viewer** — the read-only user type in BR-2.
 
