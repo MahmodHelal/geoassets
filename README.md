@@ -25,7 +25,7 @@
 
 | # | المرحلة | الحالة | الـ Gate |
 |---|---|---|---|
-| 00 | Methodology & Setup | ✅ الـ skills متسطبة ومتسجلة في `skills-lock.json` | — |
+| 00 | Methodology & Setup | ✅ كل الـ skills للـ 6 مراحل متسطبة للـ 3 agents ومتسجلة في `skills-lock.json` | — |
 | 01 | Business Analysis | 🟡 الأسئلة جاهزة، مستنيين رد الـ BO | Approved Business |
 | 02 | Product Design | ⏳ | Approved Design |
 | 03 | Engineering Planning | ⏳ | ⛔ مراجعة الإدارة قبل التنفيذ |
