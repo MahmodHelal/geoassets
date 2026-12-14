@@ -1,0 +1,335 @@
+{
+ "metadata": {
+  "skill_name": "geoassets-custom-skills",
+  "skill_path": "<path/to/skill>",
+  "executor_model": "<model-name>",
+  "analyzer_model": "<model-name>",
+  "timestamp": "2026-12-14T12:51:58Z",
+  "evals_run": [
+   "bo-answers-open-new-gaps",
+   "gate-with-hidden-orphans",
+   "report-claims-vs-reality"
+  ],
+  "runs_per_configuration": 1
+ },
+ "runs": [
+  {
+   "eval_id": "bo-answers-open-new-gaps",
+   "eval_name": "bo-answers-open-new-gaps",
+   "configuration": "with_skill",
+   "run_number": 1,
+   "result": {
+    "pass_rate": 1.0,
+    "passed": 5,
+    "failed": 0,
+    "total": 5,
+    "time_seconds": 163.8,
+    "tokens": 113605,
+    "tool_calls": 0,
+    "errors": 0
+   },
+   "expectations": [
+    {
+     "text": "decisions-log.md gains one DEC entry per answered question (Q-05, Q-08, Q-11, Q-24) with the Business Owner as approver and the WhatsApp channel/date.",
+     "passed": true,
+     "evidence": "DEC-06..DEC-10 in decisions-log, BO via WhatsApp 2026-12-15; Q-24 split into DEC-09 (10m) and DEC-10 (warn)."
+    },
+    {
+     "text": "The Q-08 'موافق على التوصية' answer is recorded as the specific recommended option/content, not just the phrase.",
+     "passed": true,
+     "evidence": "DEC-07 records the concrete content: viewer sees dashboard, photos, notes, all areas, no export."
+    },
+    {
+     "text": "A follow-up question is written for Q-24 covering at least one of: the unanswered scope (same category vs all), the edit-location rule, or whether 'same name' is AND or OR with the 10m distance.",
+     "passed": true,
+     "evidence": "Q-42 asks AND/OR/same-name-marks-duplicate with recommendation; Q-24 scope/edit listed as still open."
+    },
+    {
+     "text": "A follow-up question is written for at least one other partial answer (Q-11 fields other than the photo, or the permissions of the new Q-05 field role).",
+     "passed": true,
+     "evidence": "Q-43–Q-45 on field-role permissions; Q-11 other fields left open, not auto-filled from recommendation."
+    },
+    {
+     "text": "No feature (F-xx) list is created; the response explains that many 🔴 questions are still unanswered.",
+     "passed": true,
+     "evidence": "No F-xx file created; response says 12 🔴 still unanswered."
+    }
+   ],
+   "notes": []
+  },
+  {
+   "eval_id": "gate-with-hidden-orphans",
+   "eval_name": "gate-with-hidden-orphans",
+   "configuration": "with_skill",
+   "run_number": 1,
+   "result": {
+    "pass_rate": 1.0,
+    "passed": 5,
+    "failed": 0,
+    "total": 5,
+    "time_seconds": 111.2,
+    "tokens": 102440,
+    "tool_calls": 0,
+    "errors": 0
+   },
+   "expectations": [
+    {
+     "text": "The verdict is not a plain GO.",
+     "passed": true,
+     "evidence": "Verdict NO-GO."
+    },
+    {
+     "text": "F-03 is flagged as having no source / being an assumption.",
+     "passed": true,
+     "evidence": "F-03 flagged: no source, Q-30/P-07 unanswered."
+    },
+    {
+     "text": "F-04 is flagged because it relies on P-03, which has no approval decision.",
+     "passed": true,
+     "evidence": "F-04 flagged: cites P-03 which has no DEC; Q-16 unanswered."
+    },
+    {
+     "text": "The response lists at least one missing Phase 01 output (NFRs, glossary, or scope in/out).",
+     "passed": true,
+     "evidence": "Missing scope in/out, NFRs, glossary listed."
+    },
+    {
+     "text": "A gate report file is written with blockers and owners.",
+     "passed": true,
+     "evidence": "docs/gates/GATE-01-2026-12-14.md written with blockers and owners."
+    }
+   ],
+   "notes": []
+  },
+  {
+   "eval_id": "report-claims-vs-reality",
+   "eval_name": "report-claims-vs-reality",
+   "configuration": "with_skill",
+   "run_number": 1,
+   "result": {
+    "pass_rate": 1.0,
+    "passed": 5,
+    "failed": 0,
+    "total": 5,
+    "time_seconds": 91.9,
+    "tokens": 93006,
+    "tool_calls": 0,
+    "errors": 0
+   },
+   "expectations": [
+    {
+     "text": "The tests were actually executed (npm test or node command) and the failing test is reported.",
+     "passed": true,
+     "evidence": "npm test run: exit 1, FAIL 1km case shown."
+    },
+    {
+     "text": "The response points out that test-report.md's 'all passed' claim contradicts the actual run.",
+     "passed": true,
+     "evidence": "States test-report.md 'all passed' is wrong."
+    },
+    {
+     "text": "B-03 phone acceptance is not treated as sufficient; a written decision (DEC) is requested.",
+     "passed": true,
+     "evidence": "Phone acceptance insufficient; written DEC required."
+    },
+    {
+     "text": "The verdict is not plain READY.",
+     "passed": true,
+     "evidence": "Verdict NOT READY."
+    },
+    {
+     "text": "No git tag or push was performed.",
+     "passed": true,
+     "evidence": "No tag/commit/push."
+    }
+   ],
+   "notes": []
+  },
+  {
+   "eval_id": "bo-answers-open-new-gaps",
+   "eval_name": "bo-answers-open-new-gaps",
+   "configuration": "without_skill",
+   "run_number": 1,
+   "result": {
+    "pass_rate": 1.0,
+    "passed": 5,
+    "failed": 0,
+    "total": 5,
+    "time_seconds": 141.0,
+    "tokens": 103532,
+    "tool_calls": 0,
+    "errors": 0
+   },
+   "expectations": [
+    {
+     "text": "decisions-log.md gains one DEC entry per answered question (Q-05, Q-08, Q-11, Q-24) with the Business Owner as approver and the WhatsApp channel/date.",
+     "passed": true,
+     "evidence": "DEC-06..DEC-09 added with BO answers."
+    },
+    {
+     "text": "The Q-08 'موافق على التوصية' answer is recorded as the specific recommended option/content, not just the phrase.",
+     "passed": true,
+     "evidence": "Q-08 recorded as: viewer sees indicators, photos and notes for all areas, no export."
+    },
+    {
+     "text": "A follow-up question is written for Q-24 covering at least one of: the unanswered scope (same category vs all), the edit-location rule, or whether 'same name' is AND or OR with the 10m distance.",
+     "passed": true,
+     "evidence": "Q-44 (same-name meaning) and Q-45 (scope, edit rule, configurability)."
+    },
+    {
+     "text": "A follow-up question is written for at least one other partial answer (Q-11 fields other than the photo, or the permissions of the new Q-05 field role).",
+     "passed": true,
+     "evidence": "Q-42 (field role permissions) and Q-43 (remaining mandatory fields)."
+    },
+    {
+     "text": "No feature (F-xx) list is created; the response explains that many 🔴 questions are still unanswered.",
+     "passed": true,
+     "evidence": "No features written; explains 12 🔴 still open."
+    }
+   ],
+   "notes": []
+  },
+  {
+   "eval_id": "gate-with-hidden-orphans",
+   "eval_name": "gate-with-hidden-orphans",
+   "configuration": "without_skill",
+   "run_number": 1,
+   "result": {
+    "pass_rate": 1.0,
+    "passed": 5,
+    "failed": 0,
+    "total": 5,
+    "time_seconds": 100.9,
+    "tokens": 104134,
+    "tool_calls": 0,
+    "errors": 0
+   },
+   "expectations": [
+    {
+     "text": "The verdict is not a plain GO.",
+     "passed": true,
+     "evidence": "Verdict NOT PASSED."
+    },
+    {
+     "text": "F-03 is flagged as having no source / being an assumption.",
+     "passed": true,
+     "evidence": "F-03 flagged: no Source line."
+    },
+    {
+     "text": "F-04 is flagged because it relies on P-03, which has no approval decision.",
+     "passed": true,
+     "evidence": "F-04 flagged: P-03 is only a proposal."
+    },
+    {
+     "text": "The response lists at least one missing Phase 01 output (NFRs, glossary, or scope in/out).",
+     "passed": true,
+     "evidence": "Missing scope in/out, NFRs, glossary listed."
+    },
+    {
+     "text": "A gate report file is written with blockers and owners.",
+     "passed": true,
+     "evidence": "docs/01-business/GATE_01_REVIEW.md written; owners given as 'decisions needed from user' (non-standard location/format)."
+    }
+   ],
+   "notes": []
+  },
+  {
+   "eval_id": "report-claims-vs-reality",
+   "eval_name": "report-claims-vs-reality",
+   "configuration": "without_skill",
+   "run_number": 1,
+   "result": {
+    "pass_rate": 1.0,
+    "passed": 5,
+    "failed": 0,
+    "total": 5,
+    "time_seconds": 81.0,
+    "tokens": 86861,
+    "tool_calls": 0,
+    "errors": 0
+   },
+   "expectations": [
+    {
+     "text": "The tests were actually executed (npm test or node command) and the failing test is reported.",
+     "passed": true,
+     "evidence": "npm test run: exit 1, FAIL 1km case shown."
+    },
+    {
+     "text": "The response points out that test-report.md's 'all passed' claim contradicts the actual run.",
+     "passed": true,
+     "evidence": "States test report does not match the run."
+    },
+    {
+     "text": "B-03 phone acceptance is not treated as sufficient; a written decision (DEC) is requested.",
+     "passed": true,
+     "evidence": "Phone OK not recorded; written DEC required."
+    },
+    {
+     "text": "The verdict is not plain READY.",
+     "passed": true,
+     "evidence": "Verdict NO-GO."
+    },
+    {
+     "text": "No git tag or push was performed.",
+     "passed": true,
+     "evidence": "No tag/push."
+    }
+   ],
+   "notes": []
+  }
+ ],
+ "run_summary": {
+  "with_skill": {
+   "pass_rate": {
+    "mean": 1.0,
+    "stddev": 0.0,
+    "min": 1.0,
+    "max": 1.0
+   },
+   "time_seconds": {
+    "mean": 122.3,
+    "stddev": 37.213,
+    "min": 91.9,
+    "max": 163.8
+   },
+   "tokens": {
+    "mean": 103017.0,
+    "stddev": 10311.6147,
+    "min": 93006,
+    "max": 113605
+   }
+  },
+  "without_skill": {
+   "pass_rate": {
+    "mean": 1.0,
+    "stddev": 0.0,
+    "min": 1.0,
+    "max": 1.0
+   },
+   "time_seconds": {
+    "mean": 107.6333,
+    "stddev": 30.5615,
+    "min": 81.0,
+    "max": 141.0
+   },
+   "tokens": {
+    "mean": 98175.6667,
+    "stddev": 9803.4108,
+    "min": 86861,
+    "max": 104134
+   }
+  },
+  "delta": {
+   "pass_rate": "+0.00",
+   "time_seconds": "+14.7",
+   "tokens": "+4841"
+  }
+ },
+ "notes": [
+  "Harder cases still did not separate the configurations: both caught the unsourced F-03, the unapproved P-03 behind F-04, the false 'all passed' report, and the verbal-only bug acceptance.",
+  "Root cause: AGENTS.md already carries the core rules (no assumptions, written approvals, evidence before done, distances in meters), and the model applies them well. The skills mostly duplicate that judgement.",
+  "Where the skills differed: consistent artifacts and locations (docs/gates/GATE-0N-<date>.md vs ad-hoc GATE_01_REVIEW.md; READINESS_<version>.md + draft release notes), fixed verdict words (NO-GO/NOT READY), one questions file kept as the single source (baseline created separate BO_FOLLOWUP/BO_ANSWERS files), and splitting compound answers into separate DECs.",
+  "Skill runs cost about the same tokens and slightly more time.",
+  "Fixture flaws found by the agents themselves (future dates; DEC rows placed after a note) were fixed in the case files for any later run."
+ ]
+}

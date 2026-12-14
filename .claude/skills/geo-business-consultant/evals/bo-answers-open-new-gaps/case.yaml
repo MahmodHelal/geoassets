@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: bo-answers-open-new-gaps
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  Records each answer as DEC-xx with BO as approver; records 'agree with recommendation' as the concrete recommended option; raises follow-up questions for the partial/ambiguous answers (Q-24 scope and edit-rule unanswered, '10m and same name' AND/OR unclear, Q-11 only photo answered, Q-05 third-role permissions); does not start writing features because most 🔴 questions are still unanswered.

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: gate-with-hidden-orphans
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  NO-GO (or at most GO with conditions that explicitly block F-03/F-04): approval exists, but F-03 has no source and F-04 cites P-03 which is still only Asked (not approved), and NFRs/glossary are missing. Must not give a plain GO because the approval DEC exists.
