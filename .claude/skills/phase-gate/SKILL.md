@@ -21,7 +21,7 @@ Your job is to inspect the repo and return an honest verdict. You do not fix thi
 3. **Approval:** find the written approval for the phase's gate (DEC-xx or a recorded BO/management reply with date and channel). A verbal "looks good" not written down is ❌. The approver must be the right role:
    - 01 Business → Business Owner
    - 02 Design → Business Owner
-   - 03 Planning → Management (this is the STOP gate)
+   - 03 Planning → the manager as BO / management (DEC-48; this is the STOP gate before implementation)
    - 04 Implementation → Human Owner review per PR
    - 05 QA → exit criteria met (no open Critical or High bugs unless the Human Owner accepted each one in writing as a DEC-xx; same policy as release-readiness)
    - 06 Release → runnable build verified
@@ -32,7 +32,8 @@ Your job is to inspect the repo and return an honest verdict. You do not fix thi
 5. **Assumption scan:** look for business rules stated as facts that have no source (numbers, limits, roles, workflows). Each one is a blocker until it becomes a BO question or a cited decision.
 6. **Phase-specific checks:**
    - 03: technology choices have ADRs with alternatives; NFRs from the BR (bilingual, mobile, 50 users / 10k assets, security) are addressed; tasks have tests/validations listed; `speckit-analyze` (if spec-kit is used) shows no critical issues.
-   - Before 04: confirm a management approval DEC exists. If not, the verdict for "can we implement?" is NO-GO regardless of anything else — say this first.
+   - 02 → 03 overlap (DEC-48): Engineering Planning may start while the BO's visual review of Product Design is still open, so "can we start planning?" is GO once gate 01 is GO and the design is out for review; report the open design approval as a condition, not a blocker. This overlap never applies to 01 → 02 (Business Analysis must be approved first) or to 03 → 04.
+   - Before 04: confirm a DEC records explicit approval of Engineering Planning and the Technical Specification (DEC-48). If not, the verdict for "can we implement?" is NO-GO regardless of anything else — say this first.
    - 05: every F-xx has a TC-xx with a result; bugs have severity and status.
    - 06: build and run instructions were actually executed, with evidence.
 7. **Evidence:** a claim like "tests pass" needs the command output or a link to it.

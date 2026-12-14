@@ -21,7 +21,7 @@
 | 2026-12-14 | 01 | Final pre-share review (Codex + AGY) and v1.4 wording fixes | Not measured |
 | 2026-12-14 | 00–01 | Milestone audit after submission: tracker, evaluations, security record, measurement | See "Measured values" below; Claude session time measured as a whole, not per activity |
 | 2026-12-14 | 00 | QA skills research review (GeoAssets part), in parallel with Business Analysis | Codex 39 s + 264 s, AGY 341 s (measured, relay); Claude session time not measured separately |
-| 2026-12-14 | 01 | BO answers recorded as decisions; Business Analysis v1.0 (EN + AR) | Measured afterwards from the session log (see Measured values) |
+| 2026-12-14 | 01 | BO answers recorded as decisions; Business Analysis v1.0 (EN + AR); status corrections | Codex review measured; Claude and human time not separated for this task (see the BA measured values) |
 
 ## Measurement method (from 2026-12-14 onward)
 
@@ -52,5 +52,16 @@ Three kinds of value are kept apart: **Measured** (from a machine record), **Est
 | AGY transcript-tail review | 139 s | Relay result |
 | Cross-agent skill evaluation | Claude ~24 s, Codex ~31 s, AGY ~91 s per run; 2 runs each | `methodology/evaluations/cross-agent-2026-12-14.md` |
 | Rework found by independent review | v1 questionnaire: NOT READY (Codex) → v1.1; v1.3: 6 findings; whole repo: 5 findings; Arabic copy: 15 notes; all accepted | SUBMISSION_READINESS review records |
+
+### Measured values, Business Analysis v1.0 and status corrections (2026-12-14)
+
+| Item | Value | Kind | Source |
+|---|---|---|---|
+| Codex read-only review of BA v1.0 | 95 s (19:56:49–19:58:24 UTC); 535,629 input tokens (415,360 cached), 2,775 output tokens (566 reasoning) | Measured | Relay `result.json` and `events.jsonl` |
+| Review findings → rework | 1 Major + 3 Minor, all fixed in one round in both language copies; no second review (DEC-69) | Measured (count) | ai-usage-log 2026-12-14 |
+| Human Owner review → rework | Stale gate report, BA "Submitted" before any sending was recorded, DEC-48/DEC-69 not applied everywhere: fixed in one round (A-26) | Measured (count) | CLOSEOUT_REGISTER A-26 |
+| Claude time and tokens for BA v1.0 | Not separated from the rest of the 12-14 session; the session log does not mark where this task starts | Unavailable per task | — |
+| Human time | Not recorded for this task | Unavailable | — |
+| Money cost | Not available: runs use subscriptions, with no per-run billing | Unavailable | — |
 
 **Claims this does not support:** time saved compared with working without AI. There is no measured baseline for the same work done without AI, so no saving is claimed. What the records do show is where AI output needed correction (the review rows above) and how long the independent reviews took.

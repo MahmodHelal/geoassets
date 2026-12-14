@@ -1,6 +1,7 @@
 <!--
 Sync Impact Report
-- Version: 1.0.0 → 1.1.0 (MINOR: added the "use the matching skill" workflow rule, mirroring AGENTS.md §6)
+- Version: 1.1.0 → 1.2.0 (MINOR: Principle II redefined for the BO's DEC-48 overlap; workflow rules updated for DEC-69 — skills and reviews proportional to value and risk)
+- Previous: 1.0.0 → 1.1.0 (MINOR: added the "use the matching skill" workflow rule, mirroring AGENTS.md §6)
 - Previous: template → 1.0.0 (first ratified version)
 - Principles added: I–IX (all new)
 - Sections added: Approvals and Authority, Development Workflow and Quality Gates, Governance
@@ -20,11 +21,11 @@ Every business rule in a spec MUST trace to the official requirements (`BR-1`…
 *Why:* G1 and G2 — the assignment grades asking instead of assuming; a good guess is still a failed business phase.
 
 ### II. Phase Order and Written Gates
-Work follows the order 01 Business → 02 Design → 03 Engineering Planning → 04 Implementation → 05 Testing & QA → 06 Release. A phase starts only after the previous phase's gate is recorded (`phase-gate` report with a GO or GO-with-conditions verdict, plus the required approval). Required approvals: Approved Business (BO), Approved Design (BO), Technical Specification (management).
+Work follows the order 01 Business → 02 Design → 03 Engineering Planning → 04 Implementation → 05 Testing & QA → 06 Release. A phase starts only after the previous phase's gate is recorded (`phase-gate` report with a GO or GO-with-conditions verdict, plus the required approval). Required approvals: Approved Business (BO), Approved Design (BO), Engineering Planning and Technical Specification (the manager as BO and management, DEC-48). **One exception (DEC-48):** Engineering Planning may start in parallel with the BO's visual review of Product Design, without waiting for design approval. Product Design still needs Approved Business first, and Implementation still needs the explicit approval of Engineering Planning and the Technical Specification.
 *Why:* each phase's outputs are evaluated on their own; skipping ahead hides gaps.
 
 ### III. Stop at the Technical Specification (NON-NEGOTIABLE)
-No production code, scaffolding, dependency installation for the application, or `speckit-implement` / `speckit-converge` before management approval of the Technical Specification is recorded in `docs/decisions-log.md`.
+No production code, scaffolding, dependency installation for the application, or `speckit-implement` / `speckit-converge` before explicit approval of Engineering Planning and the Technical Specification (DEC-48) is recorded in `docs/decisions-log.md`.
 *Why:* explicit management checkpoint (verbal guidance G6); implementation time is short and must not be spent on an unreviewed plan.
 
 ### IV. Traceability End to End
@@ -57,7 +58,7 @@ Every screen works in Arabic RTL and English LTR, on desktop and mobile widths, 
 |---|---|---|
 | Business rules, scope, proposals | Business Owner, in writing | `docs/decisions-log.md` (DEC-xx) |
 | Approved Business / Approved Design | Business Owner | decisions log + gate report |
-| Technical Specification → start implementation | Management | decisions log + gate report |
+| Engineering Planning + Technical Specification → start implementation | The manager (BO / management, DEC-48) | decisions log + gate report |
 | Methodology, tools, skill installation, accepting an open Critical/High bug | Human Owner | decisions log |
 | Push, merge, issues, any action on an external system | Human Owner, per action | — |
 
@@ -66,8 +67,8 @@ Agents (Claude, Codex, Antigravity) propose, draft, review and verify; they neve
 ## Development Workflow and Quality Gates
 
 - **Plan, then execute:** every task has a written Markdown plan with validations and tests.
-- **Use the matching skill:** every task starts with the skill mapped to it in `methodology/skill-selection.md`; if none fits, the agent says so and uses the matching project reference. The skill used is recorded in the AI usage log.
-- **Review:** Codex output is reviewed by Claude and the Human Owner; Claude's specs are reviewed independently by Codex (read-only in phases 01–03).
+- **Use the matching skill where it adds value (DEC-69):** substantive work uses the skill mapped to it in `methodology/skill-selection.md`; routine tasks already covered by `AGENTS.md` do not need one. If no skill fits, the agent says so and uses the matching project reference. The skill used (or "no skill: reason") is recorded in the AI usage log.
+- **Review, proportional to risk (DEC-69):** Codex output is reviewed by Claude and the Human Owner; each major Claude deliverable (business analysis, specs, plans) gets one independent Codex review (read-only in phases 01–03). The same artifact is not reviewed again without a material change or a new risk. Routine tasks are done by Claude without delegation.
 - **Open-bug policy (QA exit and release):** no open Critical or High bug unless the Human Owner accepted it in writing as a DEC-xx with a workaround. Medium/Low bugs are listed as known issues.
 - **Security:** authorization is enforced on the server; uploads are validated by real type and size; no secrets in the repository; dependencies are reviewed. Selected, testable requirements are taken from OWASP ASVS in Phase 03.
 - **Logging:** significant AI use goes to `docs/ai-usage-log.md`; time to `docs/time-log.md`.
@@ -78,4 +79,4 @@ Agents (Claude, Codex, Antigravity) propose, draft, review and verify; they neve
 
 This constitution governs every spec-kit artifact (`spec.md`, `plan.md`, `tasks.md`). The "Constitution Check" in each plan MUST list each principle above as pass, fail, or justified exception; an exception needs a recorded reason and the Human Owner's approval. Amendments are made by pull request or commit approved by the Human Owner, with a version bump: MAJOR for removing or redefining a principle, MINOR for adding a principle or section, PATCH for wording. `AGENTS.md` and this file are kept consistent in the same change.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-14 | **Last Amended**: 2026-12-14
+**Version**: 1.2.0 | **Ratified**: 2026-12-14 | **Last Amended**: 2026-12-14

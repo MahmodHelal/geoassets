@@ -20,9 +20,9 @@ A **responsive web application** (desktop and mobile browsers, Arabic and Englis
 
 **How to reply:** answer each question with an option letter (e.g. `Q-05: B`), or each subitem (`Q-24a: 5 m`), or write "agree with the recommendation". You may accept all 🟢 recommendations in one written line. No reply is not taken as agreement. Start with the 🔴 questions under "Decisions needed first" (all 16, in two batches). Do not post credentials, real asset data, sensitive locations, personal data or internal policies publicly; use an authorized private channel.
 
-**What happens next:** each answer is recorded as a decision → we write the Approved Business (features with acceptance criteria) from the official requirements plus your recorded decisions and approved changes → you approve the complete document once, by version → design → Technical Specification, which **stops for management review before any code is written**.
+**What happens next:** the answers are recorded as decisions (done) → Business Analysis v1.0 is written (done, draft) → you approve the complete document once, by version → Product Design, with Engineering Planning allowed to start during the visual design review (DEC-48) → Engineering Planning and the Technical Specification, which you approve explicitly **before any code is written**.
 
-**Decisions:** the BO answered all 52 questions and 7 proposals on 2026-12-14; each answer is a decision in [`decisions-log.md`](docs/decisions-log.md) (DEC-10–DEC-69), tracked per question in [`BO_RESPONSES.md`](docs/01-business/BO_RESPONSES.md). The [Business Analysis v1.0](docs/01-business/BUSINESS_ANALYSIS_v1.md) ([Arabic copy](docs/01-business/client-copy-ar/BUSINESS_ANALYSIS_v1_AR.md)) turns them into features, rules, acceptance criteria, flows and NFRs, with two small follow-up questions (Q-53, Q-54), for the BO's approval.
+**Decisions:** the BO answered all 52 questions and 7 proposals on 2026-12-14; each answer is a decision in [`decisions-log.md`](docs/decisions-log.md) (DEC-10–DEC-69), tracked per question in [`BO_RESPONSES.md`](docs/01-business/BO_RESPONSES.md). The [Business Analysis v1.0](docs/01-business/BUSINESS_ANALYSIS_v1.md) ([Arabic copy](docs/01-business/client-copy-ar/BUSINESS_ANALYSIS_v1_AR.md)) turns them into features, rules, acceptance criteria, flows and NFRs, with two small follow-up questions (Q-53, Q-54). It is published in this repository (`e19a2a5`); it has **not yet been sent to the BO for approval** and is **not approved**.
 
 ## Project files
 
@@ -44,9 +44,9 @@ A **responsive web application** (desktop and mobile browsers, Arabic and Englis
 | # | Phase | Status | Gate |
 |---|---|---|---|
 | 00 | Methodology & Setup | ✅ Ready for Phase 01: skills installed for the three agents (pinned in `skills-lock.json`), 3 custom skills evaluated, constitution v1.1.0. Specialised coverage for later phases (GIS, QA, API, performance, CI/CD) is planned — see the [skill register](methodology/skill-selection.md#7-skill-register-status) | — |
-| 01 | Business Analysis | 🟡 BO answered all questions on 2026-12-14 (DEC-10–DEC-69); [Business Analysis v1.0](docs/01-business/BUSINESS_ANALYSIS_v1.md) prepared for the BO's approval | Approved Business (BO) |
+| 01 | Business Analysis | 🟡 Questionnaire submitted and answered 2026-12-14 (DEC-10–DEC-69); [Business Analysis v1.0](docs/01-business/BUSINESS_ANALYSIS_v1.md) prepared and published (`e19a2a5`), not yet sent for approval; gate 01 → 02 NO-GO | Approved Business (BO) |
 | 02 | Product Design | ⏳ | Approved Design |
-| 03 | Engineering Planning | ⏳ | ⛔ Management review before implementation |
+| 03 | Engineering Planning | ⏳ (may start in parallel with the Phase 02 visual review, DEC-48) | ⛔ Explicit approval of Engineering Planning + Technical Specification before implementation (DEC-48) |
 | 04 | Implementation | ⏳ | — |
 | 05 | Testing & QA | ⏳ | Exit criteria |
 | 06 | Release & Delivery | ⏳ | A working build |

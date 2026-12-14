@@ -1,6 +1,6 @@
-# Submission Readiness — BO Review Package (submitted 2026-12-14; awaiting the BO's answers)
+# Submission Readiness — BO Review Package (submitted and answered 2026-12-14; Business Analysis v1.0 awaiting sending and approval)
 
-Date: 2026-12-14 · Prepared by: Claude (orchestrator) · Decides: Human Owner (A, B), Business Owner (C), Management (D, E)
+Date: 2026-12-14 · Prepared by: Claude (orchestrator) · Decides: Human Owner (A, B), Business Owner (C), the manager as BO / management (D, E; DEC-48)
 
 **What is being submitted:** a clarification and research package for the Business Owner. It is **not** the Approved Business and **not** the Technical Specification.
 
@@ -14,7 +14,10 @@ Date: 2026-12-14 · Prepared by: Claude (orchestrator) · Decides: Human Owner (
 | Human Owner approved sharing with the BO | Yes: the Human Owner shared the repository with the manager (confirmed in chat, 2026-12-14) | Chat, 2026-12-14 |
 | Sent to the BO | **Yes, 2026-12-14**, by the Human Owner, as a link to the public repository. **Limitation:** the exact commit the manager first saw is not recorded. The link points to `main`, which was `13441e9` (v1.3) until `ad3a785` (v1.4) was pushed the same day; v1.4 changed wording only (no question, option, recommendation, ID or priority). The questionnaire header still shows the pre-submission status line, kept unchanged to preserve the submitted text | Chat, 2026-12-14; `git log` |
 | BO answers received | **Yes, 2026-12-14**: all 52 questions and 7 proposals, in one written reply; no conflicting answer | `docs/decisions-log.md` DEC-10–DEC-69; [`BO_RESPONSES.md`](BO_RESPONSES.md) |
-| Complete Business document approved | No (not written yet) | GATE-01-2026-12-14: NO-GO |
+| Business Analysis v1.0 prepared | **Yes, 2026-12-14**: 15 features, 73 acceptance criteria, 22 rules, 6 flows, 14 NFRs, Q-53/Q-54; one Codex review, findings fixed | [`BUSINESS_ANALYSIS_v1.md`](BUSINESS_ANALYSIS_v1.md) + Arabic copy |
+| Business Analysis v1.0 published | **Yes**, at `e19a2a5` on `main`, after the Human Owner's "Commit and push" in chat | `git log`; GitHub `main` = `e19a2a5` (verified 2026-12-14) |
+| Business Analysis v1.0 sent to the BO for approval | **Not recorded.** No sending event is recorded; publication in the repository is not sending | — |
+| Business Analysis v1.0 approved | **No** | No approval DEC; GATE-01-2026-12-14: NO-GO |
 
 ## Verdicts
 
@@ -22,9 +25,9 @@ Date: 2026-12-14 · Prepared by: Claude (orchestrator) · Decides: Human Owner (
 |---|---|---|---|
 | A | Questionnaire package ready for the Human Owner's final review? | **Yes** | v1.3 corrections done (A-17 to A-20, A-22); Codex re-review findings dispositioned (A-21, below). Open items are listed in the next row |
 | B | Shared with the manager? | **Done (2026-12-14)** | See the status record above. Disclosed open items that do not block: A-04 (DGA and Cartegraph not verified), A-06 (small transcription gaps) |
-| C | Business Analysis approved? | **Not yet** | Answers recorded; [Business Analysis v1.0](BUSINESS_ANALYSIS_v1.md) prepared for the BO's approval; gate 01 → 02 stays NO-GO until it is approved |
+| C | Business Analysis approved? | **No** | Answers recorded; [Business Analysis v1.0](BUSINESS_ANALYSIS_v1.md) prepared and published, not yet sent for approval; gate 01 → 02 stays NO-GO until it is approved |
 | D | Technical Specification checkpoint ready? | **No** | Phases 02 and 03 have not started |
-| E | Implementation authorized? | **No** | Needs a recorded management approval of the Technical Specification (constitution, Principle III) |
+| E | Implementation authorized? | **No** | Needs a recorded explicit approval of Engineering Planning and the Technical Specification (DEC-48; constitution, Principle III) |
 
 A "yes" to A or B is not approval of C, D or E. Unanswered BO questions are the expected state of this package and do not block sharing it.
 
@@ -147,15 +150,15 @@ This rates the **package and the method**, not the future product. "Meets" = the
 |---|---|---|
 | A | Package quality | **Ready, submitted 2026-12-14** |
 | B | Methodology readiness | **Ready for Phase 01 continuation**; later phases planned, not exercised |
-| C | Business Analysis approval | **In progress**: answers received; BA v1.0 prepared for approval |
-| D | Product Design authorization | **No**: needs the Approved Business and gate 01 GO |
+| C | Business Analysis approval | **Not approved**: answers received; BA v1.0 prepared and published; sending to the BO not recorded |
+| D | Product Design authorization | **No**: needs the BO's approval of BA v1.0 and gate 01 GO |
 | E | Technical Specification readiness | **No**: Phase 03 |
-| F | Implementation authorization | **No**: needs management approval of the Technical Specification |
+| F | Implementation authorization | **No**: needs explicit approval of Engineering Planning and the Technical Specification (DEC-48) |
 | G | Final product readiness | **No**: no product yet |
 
 ## After the BO replies
 
-1. Each answer is recorded as a decision (DEC-xx) when it arrives.
-2. Claude writes the Approved Business (features F-xx with acceptance criteria) from the official requirements plus the recorded BO decisions and approved changes, with no unapproved additions; Codex reviews it.
-3. The BO approves the complete document once, by version; gate 01 → 02 is run again.
-4. Design, then the Technical Specification, which stops for management review before any code.
+1. ✅ Each answer is recorded as a decision (DEC-10–DEC-69).
+2. ✅ Claude wrote Business Analysis v1.0 from the official requirements plus the recorded BO decisions, with no unapproved additions (suggestions marked **Proposed**); Codex reviewed it once.
+3. ⏳ The Human Owner sends BA v1.0 to the BO; the BO approves the complete document once, by version, and answers Q-53/Q-54; gate 01 → 02 is run again.
+4. Product Design; Engineering Planning may start during the visual design review (DEC-48). Implementation waits for explicit approval of Engineering Planning and the Technical Specification.

@@ -14,7 +14,7 @@ spec-kit is the tool for specs/plan/tasks inside this lifecycle, not a replaceme
 
 ## 3. Fixed rules (non-negotiable)
 1. **Never assume a business rule.** Any ambiguity becomes a question for the BO with options, pros/cons and a recommendation. A proposal stays "Proposed" until the BO approves it in writing and it is recorded in `docs/decisions-log.md`.
-2. **Stop at the Technical Specification.** No production code before a recorded management approval. `speckit-implement` and `speckit-converge` must not run before it.
+2. **Stop at the Technical Specification.** No production code before a recorded explicit approval of Engineering Planning and the Technical Specification by the manager (BO / management, DEC-48). `speckit-implement` and `speckit-converge` must not run before it.
 3. **Plan, then execute.** Every task has a written plan in Markdown, with validations and tests, and tests come before code.
 4. **Traceability:** Feature `F-xx` ← Screen/Design `D-xx` ← Task `T-xx` ← Test `TC-xx` ← Bug `B-xx` ← Release. Every output must point to the ID it comes from.
 5. **Never say "done" without evidence** (command output, test result, screenshot). Use `verification-before-completion`.
@@ -25,7 +25,7 @@ spec-kit is the tool for specs/plan/tasks inside this lifecycle, not a replaceme
 ## 4. GIS rules (from TerraLabAI/geoai-skills, reference only)
 - Keep three choices apart: the CRS for data exchange (GeoJSON uses WGS84, lon/lat order), the CRS for storage, and the method for distances. Storage CRS and distance method are decided in a Phase 03 ADR, not assumed.
 - Compute any distance or area in meters on geography/geodesic math, never in degrees.
-- The national KSA-GRF17 frame is an open question for the BO (Q-26); do not choose it yourself.
+- The BO imposes no organizational coordinate system; WGS84 is acceptable for data exchange, and storage and distance method are engineering decisions (DEC-35).
 - Do not pick PostGIS, Leaflet or any technology before comparing alternatives in Phase 03.
 
 ## 5. Roles
@@ -36,7 +36,7 @@ spec-kit is the tool for specs/plan/tasks inside this lifecycle, not a replaceme
 | Antigravity | Recording transcription and reconciliation of spoken guidance, research and competitors, design and prototype, GIS review, browser testing |
 
 ### Orchestration (details: `methodology/orchestration.md`)
-- **Claude is the only integrator:** it routes every task, dispatches Codex (`codex-delegate`) and AGY (`agy-delegate`), reviews their output, edits `main` and commits. Codex and AGY never commit and never edit `main`'s working tree outside a delegated run.
+- **Claude is the only integrator:** it routes every task, dispatches Codex (`codex-delegate`) and AGY (`agy-delegate`) when delegation adds value, reviews their output, edits `main` and commits. Routine tasks are done directly; reviews are proportional to risk, one independent review per major deliverable unless it changes materially (DEC-69). Codex and AGY never commit and never edit `main`'s working tree outside a delegated run.
 - If the Human Owner works with Codex or AGY directly, the agent works read-only or on a branch `agent/<codex|agy>/<topic>` and leaves a handoff note in `docs/handoffs/`; Claude reviews and lands it.
 - Every push needs the Human Owner's approval.
 

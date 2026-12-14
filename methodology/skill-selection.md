@@ -8,6 +8,7 @@
 - **spec-kit** is the specs/plan/tasks tool inside that lifecycle. It is installed with one integration only (`claude`), because its documentation says only the Claude integration is multi-install safe. Codex and Antigravity read its outputs (`specs/`) as plain Markdown.
 - The smallest set of skills that covers the work, with one source per job to avoid conflicts.
 - Fixed rules (no assumptions, stop at the spec, evidence before "done") are **instructions in `AGENTS.md`**, not skills.
+- **Light method (DEC-69):** a skill is used where it adds value (mainly consistency of output); routine tasks need none. Reviews are proportional to risk, and the same output is not reviewed again without a material change.
 
 ## 2. Full map: each skill, for whom, in which phase
 
@@ -53,7 +54,7 @@
 | security-threat-model | **Codex** | Threat model for RBAC, photo upload and the API |
 | to-tickets 🔒 | **Claude** | Tasks become tickets (local; GitHub issues after approval) |
 
-### Phase 04 — Implementation (only after management approval)
+### Phase 04 — Implementation (only after explicit approval of Engineering Planning and the Technical Specification, DEC-48)
 | Skill | Owner | Why |
 |---|---|---|
 | codex-delegate | **Claude** → Codex | Codex implements, Claude reviews the diff |
@@ -129,7 +130,7 @@ npx skills@1.11.0 add pbakaus/impeccable -s impeccable -a claude-code antigravit
 | Full BMAD and BMAD TEA | 📖 Reference | **Correction:** the license is clear (MIT, with a trademark notice). Deferred because it is heavy: TEA 4.x needs BMad v7 core, `uv` and Node 22.20+, and brings a competing workflow. Its test-design/NFR/trace ideas are used as a reference for our QA workflow |
 | Full superpowers plugin | ⏸️ | Adds a bootstrap hook and imposes a competing workflow. Only specific skills are used |
 | spec-kit for Codex/AGY | ⏸️ | Those integrations are not multi-install safe per spec-kit's documentation |
-| `speckit-implement`, `speckit-converge` | ⛔ Before approval | Implementation is not allowed before management review |
+| `speckit-implement`, `speckit-converge` | ⛔ Before approval | Implementation is not allowed before explicit approval of Engineering Planning and the Technical Specification (DEC-48) |
 | gstack | ❌ | Pushes and opens PRs on its own, and overlaps with others |
 | superpowers `brainstorming`, `using-git-worktrees` | ❌ | Do not fit our flow |
 
@@ -169,7 +170,7 @@ Status words: **Installed** (files in the repo) → **Verified** (the agent list
 | codex-delegate, agy-delegate, skill-creator | Local skill (user profile, not in repo) | local | — | Claude | All | Verified; not reproducible from this repo |
 | postman:api-testing | Plugin (local) | Postman plugin | — | Claude | 05 | Available locally; not in repo |
 
-**Future QA capabilities (Proposed — not built, not installed).** From the QA skills research review ([`qa-skills-research-review.md`](qa-skills-research-review.md) §4). Each starts only after its phase gate, assumes no technology, and must beat the `AGENTS.md`-only baseline in a ≥3-run cross-agent eval before it is marked Evaluated.
+**Future QA capabilities (Proposed — not built, not installed).** From the QA skills research review ([`qa-skills-research-review.md`](qa-skills-research-review.md) §4). Each starts only after its phase gate, assumes no technology, and must beat the `AGENTS.md`-only baseline in a ≥3-run cross-agent eval before it is marked Evaluated. **Hold (DEC-69):** no QA skill or tool from this table or the candidates below (including `skill-scanner`) is installed or built before the BO approves Business Analysis v1.0, unless a specific current blocker justifies it and the Human Owner approves it.
 
 | Capability | Kind | Phase | Condition | Status |
 |---|---|---|---|---|

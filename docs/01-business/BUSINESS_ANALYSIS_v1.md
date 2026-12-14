@@ -1,6 +1,6 @@
 # GeoAssets — Business Analysis v1.0 (for Business Owner approval)
 
-> **Status:** Draft v1.0, 2026-12-14. Submitted to the Business Owner (BO) for review and approval. Nothing in this document is "Approved Business" until the BO approves this version in writing (DEC-48).
+> **Status:** Draft v1.0, 2026-12-14, prepared for the Business Owner's (BO) review and approval. Nothing in this document is "Approved Business" until the BO approves this version in writing (DEC-48).
 > **Marking:** text marked **Proposed** is our suggestion inside an approved rule; it becomes approved with this document.
 > **Sources (the only ones allowed):** the official requirements ([`BUSINESS_REQUIREMENTS.md`](../00-assignment/BUSINESS_REQUIREMENTS.md), BR-1–BR-7; the Arabic original is authoritative) and the BO's written decisions of 2026-12-14 ([`decisions-log.md`](../decisions-log.md), DEC-10–DEC-69; per question in [`BO_RESPONSES.md`](BO_RESPONSES.md)). Every rule below cites at least one of them. Anything else is marked **Proposed** or listed as a follow-up question.
 > **Formal Arabic copy for the BO:** [`client-copy-ar/BUSINESS_ANALYSIS_v1_AR.md`](client-copy-ar/BUSINESS_ANALYSIS_v1_AR.md). The English file is the source.
@@ -445,7 +445,7 @@ In later phases each `F-xx` gets its screens (`D-xx`), tasks (`T-xx`), test case
 
 | Item | Status |
 |---|---|
-| This document (v1.0) | Submitted for the BO's approval |
+| This document (v1.0) | Prepared and published in the repository; awaiting sending to the BO and approval |
 | Follow-up questions Q-53, Q-54 | Awaiting answers |
 | Approved by | — |
 | Date | — |
