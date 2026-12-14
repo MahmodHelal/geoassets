@@ -1,4 +1,4 @@
-# Submission Readiness — BO Review Package v1.1
+# Submission Readiness — BO Review Package v1.1 (updated for v1.2)
 
 Date: 2026-12-14 · Prepared by: Claude (orchestrator) · Decides: Human Owner (A, B), Business Owner (C), Management (D, E)
 
@@ -28,7 +28,8 @@ A "yes" to A or B is not approval of C, D or E.
 
 ## Counts (checked 2026-12-14)
 
-- 51 questions (Q-01–Q-51): 16 🔴, 26 🟡, 9 🟢. No question removed or renumbered.
+- 52 questions (Q-01–Q-52): 16 🔴, 27 🟡, 9 🟢. No question removed or renumbered.
+- Every option has its pros and cons (v1.2, guidance G14).
 - 19 questions have lettered subitems.
 - 7 proposals (P-01–P-07), each with cost/risk and source.
 - 11 🔴 questions listed under "Decisions needed first".

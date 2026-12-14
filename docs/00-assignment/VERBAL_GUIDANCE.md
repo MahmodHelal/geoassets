@@ -3,7 +3,10 @@
 > Source: kick-off meeting on 2026-12-08 and 5 voice notes (2026-12-09 and 2026-12-11), transcribed locally with faster-whisper.
 > The recordings and transcripts are **not published** here. This file summarizes only the points that affect the work.
 > ⚠ Automatic transcription of spoken Egyptian Arabic: the meaning is reliable, but not every word is.
-> **Coverage (2026-12-14):** the 5 voice notes are fully transcribed. The meeting recording (about 2 h 46 min) is still being transcribed locally; about the first 1 h 55 min is done. G10–G12 come from that part. The rest of the meeting has **not** been reviewed, so guidance from it may still be missing. Under DEC-07, Antigravity reviews the full transcript and Claude reviews what it extracts; that review has not started (see the closeout register, A-06).
+> **Coverage (2026-12-14, after the first AGY review under DEC-07):**
+> - Voice notes: 4 of 5 complete. The 12-11 13:33 note (143 s) has no text after 1:50; the last 33 s are unchecked.
+> - Meeting (2 h 46 min): transcribed to 2:00:00. **2:00:00–2:46:31 is not transcribed or reviewed yet**; a practical walkthrough had just started there. Inside the transcribed part, about a dozen 30–60 s passages were lost by the transcription, and 1:16–1:46 is a break.
+> - Review: Antigravity checked G1–G12 against the transcripts (all supported) and proposed new items; Claude checked those against the transcript text. Only items Claude could confirm are added below (G13–G18). Items that were interpretation or general discussion were not added.
 
 | # | Guidance | Source | Effect on our work |
 |---|---|---|---|
@@ -19,3 +22,9 @@
 | G10 | Business requirements must be written down so that any change is visible. Plans are written as Markdown and reviewed. **Plan, then execute**, and every task carries its own validations and tests. | Meeting 12-08 | `AGENTS.md` §3 |
 | G11 | The Test / Quality Matrix is **deferred** for this stage. | Meeting 12-08 | No full matrix for now |
 | G12 | Research into spec-driven development, BMAD and agent skills was viewed positively. | Meeting 12-08 | spec-kit as the spec tool |
+| G13 | For this assignment, the manager acts as **the client (Business Owner)**: business questions go back to the manager, and nobody adds or approves business scope that the manager did not give. | Voice note 12-11 | Answers to the questionnaire come from the manager; affects Q-39 |
+| G14 | When proposing, give each option's **advantages and disadvantages**, say which is best and which is weaker; do not just send questions to be answered. Research similar systems first, then come back with proposals. | Voice note 12-11 | Strengthens G2: options in the questionnaire need explicit pros and cons |
+| G15 | Design should be built on a **design system plus UX reference patterns**, not separate components; screens must be good enough to show the client or top management before any code. A government design system was given as an example of something to build on. | Meeting 12-08 | Phase 02 deliverables; possible BO question on a required design system or branding |
+| G16 | Technology and architecture are **left open**: there is no "best architecture" in general, only what fits this business. Ask, compare, and justify. | Meeting 12-08 | Phase 03 ADRs with alternatives; no stack chosen before then |
+| G17 | Order inside the build: **unit tests, then implementation**, then testers write test cases and bug reports, then the FE and BE release. | Voice note 12-09 | Refines G5; `tdd` in Phase 04 |
+| G18 | The technical specification reviews are **one by one**, and anyone who finishes earlier can ask for review sooner; the time given also covers finding the best skills. | Voice note 12-09 | Affects Q-38 (dates); skill choices will be discussed |

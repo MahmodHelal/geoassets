@@ -125,8 +125,20 @@ Status values: **Asked** = question drafted, not sent yet, no answer · **Origin
 | BR-4 | Manage categories (poles, trees, signboards) | Category data and structure; deleting a used category | Q-20a–c, Q-21 | — | Balady/GEOSA (RESEARCH_NOTES §5) | Asked |
 | BR-5 | Map: set location, show all, distinguish status, details, search and filter, nearby assets to avoid duplicates | Coverage area; location method and tolerance; nearby-asset rules; base map and providers; coordinate standards; search fields | Q-02a–b, Q-22, Q-23, Q-24a–g, Q-25a–b, Q-26, Q-27a–b, Q-28 | P-01, P-02 | Comparison: duplicates, GPS; EPSG:9333 | Asked |
 | BR-6 | Dashboard: total, by category, by status | Interactivity; combined view; export | Q-29a–b, Q-30, Q-47 | P-06, P-07 | — | Asked |
-| BR-7 | Responsive web app, Arabic/English, desktop and mobile, Saudi Arabia, 50 users, 10,000 assets, simple UX, data protection | Hosting; classification; accessibility; workload; speed; browsers; digits; backup; security policy; guide | Q-07a–b, Q-12, Q-31, Q-32a–c, Q-33a–c, Q-34, Q-35a–b, Q-36a–b, Q-37a–b, Q-48–Q-51 | — | RESEARCH_NOTES §2, §5 | Asked |
+| BR-7 | Responsive web app, Arabic/English, desktop and mobile, Saudi Arabia, 50 users, 10,000 assets, simple UX, data protection | Hosting; classification; accessibility; workload; speed; browsers; digits; backup; security policy; guide; design system and identity | Q-07a–b, Q-12, Q-31, Q-32a–c, Q-33a–c, Q-34, Q-35a–b, Q-36a–b, Q-37a–b, Q-48–Q-52 | — | RESEARCH_NOTES §2, §5 | Asked |
 | — | Delivery (verbal guidance, not BR) | Dates; approver and channel; sample data; acceptance | Q-38a–c, Q-39a–c, Q-40, Q-41 | — | — | Asked |
 | — | Existing data (not in BR) | Is there data to import? | Q-03, Q-04 | P-05 | Comparison: import | Asked |
 
 Short glossary (terms used in the questions): **Asset** — one physical item registered with a location. **Category** — the type of asset (e.g. street-light pole). **Status** — one of the three values in BR-3. **Nearby asset** — an existing asset within the Q-24a distance of a new location. **Viewer** — the read-only user type in BR-2.
+
+## 8. Review v1.2 — after the recordings review (2026-12-14)
+
+Antigravity reviewed the available recording transcripts (DEC-07); Claude confirmed new guidance G13–G18 in [`VERBAL_GUIDANCE.md`](../00-assignment/VERBAL_GUIDANCE.md). Effect on the questionnaire:
+
+| Guidance | Gap it showed | Change in v1.2 |
+|---|---|---|
+| G14: give each option's advantages and disadvantages | Options had a reasoned recommendation but no per-option pros and cons | Pros and cons on all 70 options (63 listed, including the 3 of Q-52; 7 inline under Q-24b, Q-24c, Q-29a), in both copies. Only "Other" in Q-05 has none |
+| G13: the manager acts as the client for this assignment | Q-39a asked "who is authorized?" as if unknown | Q-39a now asks to confirm, or to name another approver |
+| G15: design built on a design system; screens shown before code | No question on required identity or design system | New **Q-52** (BR-7 "simple, easy UX") |
+
+Not changed: the number of questions. The guidance asks us not to send bare questions but researched options with a recommendation, which the questionnaire already does; "Decisions needed first" keeps the 🔴 questions in front.

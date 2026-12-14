@@ -3,7 +3,7 @@
 A **responsive web application** (desktop and mobile browsers, Arabic and English) for a public-utilities organization to register field assets on a map, track their condition and view a simple dashboard. Part of the **AI-Assisted Software Development** assignment at SYAD, built with Claude Code, OpenAI Codex and Google Antigravity across a six-phase lifecycle.
 
 > **Current status (2026-12-14):** Phase 01 — Business Analysis.
-> **This submission:** a clarification and research package for the Business Owner (51 questions, 7 proposals). **No requirement is approved yet, and there is no code.**
+> **This submission:** a clarification and research package for the Business Owner (52 questions, 7 proposals; version 1.2). **No requirement is approved yet, and there is no code.**
 
 ## For the Business Owner and reviewers
 
@@ -21,7 +21,7 @@ A **responsive web application** (desktop and mobile browsers, Arabic and Englis
 
 **What happens next:** each answer is recorded as a decision → we write the Approved Business (features with acceptance criteria) from the answers only → you approve it once, by version → design → Technical Specification, which **stops for management review before any code is written**.
 
-**Open decisions:** all 51 questions and 7 proposals are awaiting answers. The most urgent: who registers assets (Q-05), what the Viewer sees (Q-08), the nearby-asset rule (Q-24), hosting (Q-35), data classification (Q-37), dates (Q-38) and who approves (Q-39).
+**Open decisions:** all 52 questions and 7 proposals are awaiting answers. The most urgent: who registers assets (Q-05), what the Viewer sees (Q-08), the nearby-asset rule (Q-24), hosting (Q-35), data classification (Q-37), dates (Q-38) and who approves (Q-39).
 
 ## Project files
 
