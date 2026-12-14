@@ -10,9 +10,9 @@ The assignment says the business requirements are incomplete **on purpose**. The
 So this skill has one job: make sure every piece of business content is either **traceable to the official requirements** or **explicitly approved by the Business Owner (BO)** — and that everything else is presented as a question or proposal, never as a fact.
 
 ## Sources of truth (read before working)
-- `docs/00-assignment/BUSINESS_REQUIREMENTS_AR.md` — official requirements, verbatim. Never edit.
+- `docs/00-assignment/BUSINESS_REQUIREMENTS.md` — official requirements (English translation, section IDs BR-1…BR-7). The Arabic original in `docs/00-assignment/original-ar/` is authoritative. Never edit either.
 - `docs/00-assignment/VERBAL_GUIDANCE.md` — what management said verbally.
-- `docs/01-business/BO_QUESTIONS_v*.md` — current questions (Q-xx) and proposals (P-xx).
+- `docs/01-business/BO_QUESTIONS_v*.md` — current questions (Q-xx) and proposals (P-xx). English is the source; `docs/01-business/client-copy-ar/` holds the formal Arabic copy sent to the BO.
 - `docs/decisions-log.md` — approved decisions (DEC-xx). Only these, plus the official text, count as approved business.
 - `docs/01-business/research/` — verified research.
 
@@ -23,19 +23,19 @@ Only `Approved` items and the official text may enter the Approved Business, fea
 ## Mode 1 — Find gaps
 Go through the official requirements line by line and ask, for each statement: who does it, what data, what rules, what limits, what happens on error, what about Arabic/English, mobile, permissions, history, deletion. Also check non-functional areas: hosting/data residency, data classification, accessibility, coordinate reference system, performance numbers, deadlines, acceptance.
 
-A gap is real only if the official text does not already answer it. Quote the line it comes from, so the BO sees we read their text.
+A gap is real only if the official text does not already answer it. Quote the line it comes from (BR-x), so the BO sees we read their text.
 
 ## Mode 2 — Write a BO question
-Use this exact shape (formal Arabic, because it goes to the client):
+Use this exact shape in the English source file:
 
 ```markdown
 **Q-NN 🔴|🟡|🟢 <short title>**
 <what the text says, quoted or referenced> + <the precise question>.
-- أ) <option>
-- ب) <option>
-- ج) <option, if any>
+- A) <option>
+- B) <option>
+- C) <option, if any>
 
-**توصيتنا:** (<letter>). <one or two sentences: why, and the main trade-off>.
+**Our recommendation:** (<letter>). <one or two sentences: why, and the main trade-off>.
 ```
 
 Rules that make a question good:
@@ -45,15 +45,16 @@ Rules that make a question good:
 - **The recommendation is a consultant's opinion with a reason**, grounded in research or in the project's constraints (simplicity, timeline, Saudi regulations) — not a default.
 - Continue the existing numbering; never renumber old questions (the BO may already be referring to them).
 - Put it in the right section of the questions file and add it to the decisions table at the end.
+- Mirror every new or changed question in the Arabic client copy (`client-copy-ar/`), in formal Arabic with options أ/ب/ج, so the two never drift apart.
 
 ## Mode 3 — Proposals (ideas beyond the text)
 Competitor features and our own ideas are **proposals**, not requirements. Write them as:
 
 ```markdown
 **P-NN <title>** — <what it is, in one line>.
-**القيمة:** <why it helps this client>. **التكلفة/المخاطرة:** <effort, scope risk>.
-**المصدر:** <verified system or reasoning>.
-الرد المطلوب: موافق / مرفوض / لاحقًا.
+**Value:** <why it helps this client>. **Cost / risk:** <effort, scope risk>.
+**Source:** <verified system or reasoning>.
+Reply needed: Approved / Rejected / Later.
 ```
 Keep proposals few and high-value; a long wish list is a scope risk and reads as padding. Cite only competitors and features you have verified (see the research notes — unverifiable products must not be cited).
 
@@ -68,7 +69,7 @@ When the BO replies:
 Only after the 🔴 questions are answered. Each feature:
 ```markdown
 ### F-NN <title>
-Source: BR §<line> | DEC-NN | P-NN (approved)
+Source: BR-x | DEC-NN | P-NN (approved)
 As a <role>, I want <capability> so that <value>.
 Acceptance criteria:
 - Given … When … Then …
@@ -79,6 +80,6 @@ Every feature must cite at least one source. A feature that cites nothing is an 
 ## Output check (before you finish)
 - Did anything get written as fact that is neither in the official text nor in a DEC? → turn it into Q-xx or P-xx.
 - Does every question have options and a reasoned recommendation?
-- Is BO-facing text in formal Arabic, internal notes in Arabic with English technical terms?
+- Is everything in the repository in English, with the BO-facing Arabic copy updated to match?
 - Did you leave the official requirements file untouched?
 - Add a line to `docs/ai-usage-log.md` for substantial work.

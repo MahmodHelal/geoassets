@@ -1,25 +1,25 @@
-# دورة العمل — 6 مراحل
+# Development Lifecycle — Six Phases
 
-المرجع: نص التكليف + `docs/00-assignment/VERBAL_GUIDANCE.md`. كل مرحلة ليها مخرجات مكتوبة في `docs/` وموافقة قبل اللي بعدها.
+Source: the assignment + [`docs/00-assignment/VERBAL_GUIDANCE.md`](../docs/00-assignment/VERBAL_GUIDANCE.md). Every phase has written outputs in `docs/` and an approval before the next phase starts.
 
-| Phase | المخرجات | الـ Skills الأساسية | Gate | هيتقيّم على |
+| Phase | Outputs | Main skills | Gate | Evaluated on |
 |---|---|---|---|---|
-| **01 Business Analysis** | بحث المنافسين · أسئلة الـ BO (options + pros/cons + توصية) · سجل إجابات الـ BO · Features `F-xx` بـ acceptance criteria (Given/When/Then) · scope in/out · NFRs · glossary | research, competitor-analysis, grilling, domain-modeling, to-questionnaire, create-prd, speckit-specify/clarify/checklist | **Approved Business** مكتوبة من الـ BO | إننا ما افترضناش، جودة الأسئلة والمقترحات، اكتمال الـ features |
-| **02 Product Design** | User flows · شاشات `D-xx` مربوطة بـ F-xx · prototype (RTL + LTR، Desktop + Mobile) · design system بسيط | prototype, Impeccable, web-design-guidelines | **Approved Design** | الربط بالـ features، البساطة، الـ UX في الميدان |
-| **03 Engineering Planning** | Architecture · ADRs (stack، الخريطة، الـ DB، الـ auth، الـ hosting) · data model · API contract · test strategy · Tasks `T-xx` · **Technical Specification** | speckit-plan/tasks/analyze, codebase-design, domain-modeling, security-threat-model, to-tickets | ⛔ **مراجعة الإدارة — STOP** | جودة القرارات وتبريرها، تجنب التعقيد |
-| **04 Implementation** | كود · unit tests قبل الكود · PR لكل task مربوط بالـ issue · CI أخضر | codex-delegate, tdd, diagnosing-bugs, code-review, verification-before-completion | Review لكل PR | جودة الكود والتحكم في مخرجات الـ AI |
-| **05 Testing & QA** | Test cases `TC-xx` · E2E (Playwright) + API (Postman) · Bugs `B-xx` · retest · traceability · test report | playwright-cli, Playwright Test, postman, security-best-practices | Exit criteria (مفيش critical مفتوح) | تغطية المتطلبات، جودة الـ bugs |
-| **06 Release** | Build الـ FE و BE · طريقة تشغيل · release notes بالـ features · tag | pr, retro, release-readiness | نسخة شغالة | إنها شغالة وكاملة |
-| **التسليم** | App شغال · repo بالـ history · مخرجات كل المراحل · الـ skills والـ instructions · تقرير (الخبرة، الوقت، التحديات، النتائج) | — | — | إدارة الوقت والمجهود |
+| **01 Business Analysis** | Competitor research · BO questions (options + pros/cons + recommendation) · log of BO answers · features `F-xx` with acceptance criteria (Given/When/Then) · scope in/out · NFRs · glossary | research, competitor-analysis, grilling, domain-modeling, to-questionnaire, create-prd, speckit-specify/clarify/checklist, geo-business-consultant | **Approved Business**, written, from the BO | No assumptions; quality of questions and proposals; completeness of features |
+| **02 Product Design** | User flows · screens `D-xx` linked to F-xx · prototype (RTL + LTR, desktop + mobile) · simple design system | prototype, impeccable, web-design-guidelines | **Approved Design** | Link to features; simplicity; UX in the field |
+| **03 Engineering Planning** | Architecture · ADRs (stack, map, DB, auth, hosting) · data model · API contract · test strategy · tasks `T-xx` · **Technical Specification** | speckit-plan/tasks/analyze, codebase-design, domain-modeling, security-threat-model, to-tickets, phase-gate | ⛔ **Management review — STOP** | Quality and justification of decisions; avoiding complexity |
+| **04 Implementation** | Code · unit tests before code · one PR per task linked to its issue · green CI | codex-delegate, tdd, diagnosing-bugs, code-review, verification-before-completion | Review of every PR | Code quality; control over AI output |
+| **05 Testing & QA** | Test cases `TC-xx` · E2E (Playwright) + API (Postman) · bugs `B-xx` · retests · traceability · test report | playwright-cli, Playwright Test, postman, security-best-practices | Exit criteria (no open critical bugs) | Requirement coverage; bug quality |
+| **06 Release** | FE and BE builds · run instructions · release notes listing features · tag | pr, retro, release-readiness | A working build | It actually runs and is complete |
+| **Final submission** | Running app · repo with history · outputs of every phase · skills and instructions · report (experience, time, challenges, results) | — | — | Time and effort management |
 
-## نظام الـ IDs (Traceability)
+## ID scheme (traceability)
 `F-xx` Feature → `D-xx` Screen → `T-xx` Task → `TC-xx` Test case → `B-xx` Bug → Release notes.
-`Q-xx` سؤال للـ BO · `P-xx` مقترح · `DEC-xx` قرار معتمد.
+`Q-xx` question to the BO · `P-xx` proposal · `DEC-xx` approved decision.
 
-## حالة المتطلب
-`Proposed` (مننا) → `Asked` (اتبعت للـ BO) → `Approved` / `Rejected` / `Deferred` (رد الـ BO، مكتوب).
-متطلب مش `Approved` ما يدخلش الـ spec.
+## Requirement status
+`Proposed` (ours) → `Asked` (sent to the BO) → `Approved` / `Rejected` / `Deferred` (the BO's written answer).
+A requirement that is not `Approved` does not enter the spec.
 
-## مؤجل عمدًا
-- Governance (Epics، boards) — G8.
-- Quality Matrix الكاملة — G11.
+## Deliberately deferred
+- Governance (epics, boards) — G8.
+- Full Quality Matrix — G11.

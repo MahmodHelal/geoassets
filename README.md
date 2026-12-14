@@ -1,63 +1,66 @@
 # GeoAssets
 
-نظام لإدارة الأصول الجغرافية للجهات الحكومية: تسجيل الأصول على الخريطة، وتتبع حالتها، ولوحة متابعة. المشروع ده جزء من تكليف **AI-Assisted Software Development** في سياد، ومتنفذ بالـ AI (Claude Code + OpenAI Codex + Google Antigravity) على دورة حياة كاملة من 6 مراحل.
+A geographic asset management system for a public-utilities organization: register assets on a map, track their condition, and view a simple dashboard. This project is part of the **AI-Assisted Software Development** assignment at SYAD, built with AI (Claude Code + OpenAI Codex + Google Antigravity) across a full six-phase lifecycle.
 
-> **الحالة الحالية (2026-12-14):** Phase 01 — Business Analysis.
-> ملف أسئلة الـ Business Owner جاهز للإرسال. **مفيش أي متطلب اتعمد لسه، ومفيش كود.**
+> **Current status (2026-12-14):** Phase 01 — Business Analysis.
+> The Business Owner questions are ready to send. **No requirement has been approved yet, and there is no code.**
 
-## ابدأ من هنا
+## Start here
 
-| عايز تشوف | الملف |
+| To see | File |
 |---|---|
-| **أسئلة الـ Business Owner (المطلوب الرد عليها)** | [`docs/01-business/BO_QUESTIONS_v1.md`](docs/01-business/BO_QUESTIONS_v1.md) |
-| نص التكليف الرسمي | [`docs/00-assignment/ASSIGNMENT_AR.md`](docs/00-assignment/ASSIGNMENT_AR.md) |
-| متطلبات الأعمال كما وصلت | [`docs/00-assignment/BUSINESS_REQUIREMENTS_AR.md`](docs/00-assignment/BUSINESS_REQUIREMENTS_AR.md) |
-| التوجيهات اللي وصلت شفهيًا (الميتنج والـ voice notes) | [`docs/00-assignment/VERBAL_GUIDANCE.md`](docs/00-assignment/VERBAL_GUIDANCE.md) |
-| بحث المنافسين والتحقق منه | [`docs/01-business/research/RESEARCH_NOTES.md`](docs/01-business/research/RESEARCH_NOTES.md) |
-| دورة العمل والـ gates | [`methodology/lifecycle.md`](methodology/lifecycle.md) |
-| اختيار الـ Skills وليه | [`methodology/skill-selection.md`](methodology/skill-selection.md) |
-| قواعد الـ agents | [`AGENTS.md`](AGENTS.md) |
-| سجل القرارات | [`docs/decisions-log.md`](docs/decisions-log.md) |
-| سجل الوقت | [`docs/time-log.md`](docs/time-log.md) |
-| سجل استخدام الـ AI | [`docs/ai-usage-log.md`](docs/ai-usage-log.md) |
+| **Questions for the Business Owner (awaiting answers)** | [`docs/01-business/BO_QUESTIONS_v1.md`](docs/01-business/BO_QUESTIONS_v1.md) · Arabic client copy: [`BO_QUESTIONS_v1_AR.md`](docs/01-business/client-copy-ar/BO_QUESTIONS_v1_AR.md) |
+| The official assignment | [`docs/00-assignment/ASSIGNMENT.md`](docs/00-assignment/ASSIGNMENT.md) |
+| The business requirements, as received | [`docs/00-assignment/BUSINESS_REQUIREMENTS.md`](docs/00-assignment/BUSINESS_REQUIREMENTS.md) |
+| Official Arabic originals (authoritative) | [`docs/00-assignment/original-ar/`](docs/00-assignment/original-ar/) |
+| Verbal guidance (meeting and voice notes) | [`docs/00-assignment/VERBAL_GUIDANCE.md`](docs/00-assignment/VERBAL_GUIDANCE.md) |
+| Competitor research and its verification | [`docs/01-business/research/RESEARCH_NOTES.md`](docs/01-business/research/RESEARCH_NOTES.md) |
+| Lifecycle and gates | [`methodology/lifecycle.md`](methodology/lifecycle.md) |
+| Skill selection and why | [`methodology/skill-selection.md`](methodology/skill-selection.md) |
+| Skill evaluations | [`methodology/evaluations/`](methodology/evaluations/) |
+| Rules for the AI agents | [`AGENTS.md`](AGENTS.md) |
+| Decisions log | [`docs/decisions-log.md`](docs/decisions-log.md) |
+| Time log | [`docs/time-log.md`](docs/time-log.md) |
+| AI usage log | [`docs/ai-usage-log.md`](docs/ai-usage-log.md) |
 
-## تقدم المراحل
+## Phase progress
 
-| # | المرحلة | الحالة | الـ Gate |
+| # | Phase | Status | Gate |
 |---|---|---|---|
-| 00 | Methodology & Setup | ✅ كل الـ skills للـ 6 مراحل متسطبة للـ 3 agents ومتسجلة في `skills-lock.json` | — |
-| 01 | Business Analysis | 🟡 الأسئلة جاهزة، مستنيين رد الـ BO | Approved Business |
+| 00 | Methodology & Setup | ✅ Skills for all six phases installed for the three agents, pinned in `skills-lock.json`; 3 custom skills built and evaluated | — |
+| 01 | Business Analysis | 🟡 Questions ready, awaiting the BO's answers | Approved Business |
 | 02 | Product Design | ⏳ | Approved Design |
-| 03 | Engineering Planning | ⏳ | ⛔ مراجعة الإدارة قبل التنفيذ |
+| 03 | Engineering Planning | ⏳ | ⛔ Management review before implementation |
 | 04 | Implementation | ⏳ | — |
 | 05 | Testing & QA | ⏳ | Exit criteria |
-| 06 | Release & Delivery | ⏳ | نسخة شغالة |
+| 06 | Release & Delivery | ⏳ | A working build |
 
-## هيكل الـ Repository
+## Repository layout
 
 ```
-AGENTS.md / CLAUDE.md     قواعد الشغل لكل الـ agents
-skills-lock.json          مصدر كل skill + commit + hash
-.claude/skills/           skills بتاعة Claude (منها spec-kit)
-.agents/skills/           skills بتاعة Codex و Antigravity
+AGENTS.md / CLAUDE.md     Working rules for all agents
+skills-lock.json          Source + commit + hash of every third-party skill
+.claude/skills/           Claude's skills (incl. spec-kit and the custom skills)
+.agents/skills/           Skills for Codex and Antigravity
 .specify/                 spec-kit (templates + constitution)
-methodology/              دورة العمل، اختيار الـ skills، الـ prompt الرئيسي
-docs/00-assignment/       التكليف والمتطلبات كما وصلت
-docs/01-business/         الأسئلة، البحث، وبعدين الـ Approved Business
-docs/02-design/ ...       المراحل الجاية
+methodology/              Lifecycle, skill selection, evaluations, master prompt
+docs/00-assignment/       Assignment and requirements (English + Arabic originals)
+docs/01-business/         Questions, research, and later the Approved Business
+docs/02-design/ ...       Later phases
 ```
 
-## الأدوار
+## Roles
 
-| الدور | المسؤولية |
+| Role | Responsibility |
 |---|---|
-| Business Owner | الإجابة على الأسئلة واعتماد المتطلبات (صاحب القرار الوحيد في البيزنس) |
-| الإدارة | مراجعة الـ Technical Specification قبل التنفيذ |
-| المشارك (Human Owner) | إدارة الدورة، التواصل مع الـ BO، مراجعة كل مخرجات الـ AI واعتمادها |
-| Claude | Orchestrator: التحليل، التخطيط، المراجعة، توزيع المهام |
-| Codex | تنفيذ ومراجعة تقنية مستقلة |
-| Antigravity | بحث، تصميم، مراجعة GIS، اختبار من المتصفح |
+| Business Owner | Answers questions and approves requirements (the only decision maker on business) |
+| Management | Reviews the Technical Specification before implementation |
+| Participant (Human Owner) | Runs the lifecycle, talks to the BO, reviews and approves all AI output |
+| Claude | Orchestrator: analysis, planning, review, assigning work |
+| Codex | Implementation and independent technical review |
+| Antigravity | Research, design, GIS review, browser testing |
 
-## ملاحظات
-- التسجيلات وتفريغها **مش موجودة هنا عمدًا** (فيها كلام داخلي). اللي يخص الشغل منها متلخص في `VERBAL_GUIDANCE.md`.
-- أي مقترح في الملفات هو **مقترح** لحد ما الـ BO يعتمده كتابةً.
+## Notes
+- The repository is written in English. Client-facing copies for the Business Owner are kept in Arabic next to their English source.
+- The recordings and their transcripts are **deliberately not included** (they contain internal discussion). What matters for the work is summarized in `VERBAL_GUIDANCE.md`.
+- Every proposal in these files stays a **proposal** until the BO approves it in writing.

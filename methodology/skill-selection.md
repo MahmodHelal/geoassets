@@ -1,84 +1,84 @@
-# اختيار الـ Skills — إيه وليه ولمين
+# Skill Selection — What, Why, and for Whom
 
-> اتقارنت 3 إجابات بحث (Claude + إجابتين من AI تاني)، وكل ادعاء اتراجع على الـ repo الأصلي على GitHub قبل القرار.
-> المصدر والـ commit والـ hash لكل skill متسطبة: [`skills-lock.json`](../skills-lock.json).
+> Three research answers were compared (Claude + two other AI assistants), and every claim was checked against the original repository on GitHub before deciding.
+> Source, commit and hash of every installed third-party skill: [`skills-lock.json`](../skills-lock.json).
 
-## 1. المبدأ
-- **الـ backbone هو الـ 6 مراحل بتاعة التكليف**، مش framework خارجي.
-- **spec-kit** أداة الـ specs/plan/tasks جوه الدورة، متسطب بـ integration واحد بس (`claude`) لأن توثيقه بيقول إن Claude integration بس هو الـ multi-install safe. Codex و Antigravity بيقروا مخرجاته (`specs/`) كـ markdown عادي.
-- أقل عدد skills يغطي الشغل. مصدر واحد لكل وظيفة عشان ما يحصلش تعارض.
-- القواعد الثابتة (ما تفترضش، وقف عند الـ spec، دليل قبل "خلصت") **instructions في `AGENTS.md`** مش skills.
+## 1. Principles
+- **The backbone is the assignment's six phases**, not an external framework.
+- **spec-kit** is the specs/plan/tasks tool inside that lifecycle. It is installed with one integration only (`claude`), because its documentation says only the Claude integration is multi-install safe. Codex and Antigravity read its outputs (`specs/`) as plain Markdown.
+- The smallest set of skills that covers the work, with one source per job to avoid conflicts.
+- Fixed rules (no assumptions, stop at the spec, evidence before "done") are **instructions in `AGENTS.md`**, not skills.
 
-## 2. الخريطة الكاملة: كل Skill لمين وفي أنهي Phase
+## 2. Full map: each skill, for whom, in which phase
 
-✅ متسطب ومتأكد منه · 🔒 بيشتغل بالطلب بالاسم بس (`disable-model-invocation`) · 🛠️ custom (لسه هيتبني)
+✅ installed and verified · 🔒 runs only when called by name (`disable-model-invocation`) · 🛠️ custom (built for this project)
 
-### Phase 00 — Methodology (طول المشروع)
-| Skill | المصدر | Claude | Codex | AGY | ليه |
+### Phase 00 — Methodology (whole project)
+| Skill | Source | Claude | Codex | AGY | Why |
 |---|---|---|---|---|---|
-| verification-before-completion | obra/superpowers | ✅ | ✅ | ✅ | ممنوع أي agent يقول "خلصت" من غير دليل |
-| handoff 🔒 | mattpocock | ✅ | ✅ | ✅ | تسليم الـ context بين الـ agents من غير ما يضيع |
-| codex-delegate / agy-delegate | محلي | ✅ | — | — | Claude بيوزّع الشغل ويراجع المخرج |
-| skill-creator | Anthropic (محلي) | ✅ | — | — | بناء الـ 3 custom skills وعمل evals ليهم |
-| speckit-constitution | spec-kit | ✅ | — | — | مبادئ المشروع في `.specify/memory/constitution.md` |
+| verification-before-completion | obra/superpowers | ✅ | ✅ | ✅ | No agent may say "done" without evidence |
+| handoff 🔒 | mattpocock | ✅ | ✅ | ✅ | Hand context between agents without losing it |
+| codex-delegate / agy-delegate | Local | ✅ | — | — | Claude assigns work and reviews the output |
+| skill-creator | Anthropic (local) | ✅ | — | — | Build the custom skills and run evals on them |
+| speckit-constitution | spec-kit | ✅ | — | — | Project principles in `.specify/memory/constitution.md` |
+| phase-gate 🛠️ | Custom | ✅ | ✅ | ✅ | Check a phase is complete and approved before moving on |
 
 ### Phase 01 — Business Analysis
-| Skill | Owner | ليه |
+| Skill | Owner | Why |
 |---|---|---|
-| research | **AGY** | بحث من مصادر primary ويتحفظ md في الـ repo |
-| competitor-analysis | **AGY** | يراجع ويكمّل بحث المنافسين (الأولي كان فيه أخطاء) |
-| grilling + domain-modeling + grill-with-docs 🔒 | **Claude** | يفصّص المتطلبات، ويطلّع glossary و ADRs. الـ 3 مع بعض لأن `grill-with-docs` بيستدعي الاتنين |
-| to-questionnaire 🔒 | **Claude** | ملف أسئلة لصاحب القرار — ده بالظبط اللي محتاجينه مع الـ BO |
-| create-prd | **Claude** | أساس الـ Approved Business بعد رد الـ BO |
-| speckit-specify / clarify / checklist | **Claude** | يحوّل الـ Approved Business لـ spec، ويكشف الغموض، ويراجع جودة المتطلبات |
-| (مراجعة مستقلة) | **Codex** read-only | يتحدى الـ gaps من زاوية تقنية |
-| geo-business-consultant 🛠️ | Claude | كل gap = سؤال + options + pros/cons + توصية |
+| research | **AGY** | Research from primary sources, saved as Markdown in the repo |
+| competitor-analysis | **AGY** | Review and extend the competitor research (the first pass had errors) |
+| grilling + domain-modeling + grill-with-docs 🔒 | **Claude** | Break down the requirements; produce a glossary and ADRs. Installed together because `grill-with-docs` calls the other two |
+| to-questionnaire 🔒 | **Claude** | A questionnaire for the decision maker — exactly what we need for the BO |
+| create-prd | **Claude** | Basis for the Approved Business once the BO answers |
+| speckit-specify / clarify / checklist | **Claude** | Turn the Approved Business into a spec, find ambiguity, check requirement quality |
+| (independent review) | **Codex**, read-only | Challenge the gaps from a technical angle |
+| geo-business-consultant 🛠️ | **Claude** | Every gap becomes a question with options, pros/cons and a recommendation |
 
 ### Phase 02 — Product Design
-| Skill | Owner | ليه |
+| Skill | Owner | Why |
 |---|---|---|
-| impeccable | **AGY** (يصمم) + **Claude** (critique) | design + critique + audit + harden (حالات الخطأ والـ i18n)، ومتأكد إنه شغال على الـ 3 |
-| prototype | **AGY** | نجرّب flow تسجيل الأصل بأكتر من طريقة قبل الاعتماد |
-| web-design-guidelines | **Codex** | review مستقل للـ accessibility والـ UX (القواعد bundled محليًا) |
+| impeccable | **AGY** (designs) + **Claude** (critique) | Design + critique + audit + harden (error states, i18n); verified to work on all three agents |
+| prototype | **AGY** | Try the asset-registration flow in more than one way before approval |
+| web-design-guidelines | **Codex** | Independent accessibility and UX review (rules bundled locally) |
 
-### Phase 03 — Engineering Planning (⛔ STOP بعدها)
-| Skill | Owner | ليه |
+### Phase 03 — Engineering Planning (⛔ STOP afterwards)
+| Skill | Owner | Why |
 |---|---|---|
-| speckit-plan / tasks / analyze | **Claude** | الخطة، والـ tasks، ومراجعة الاتساق والـ traceability |
-| codebase-design | **Claude** + Codex | تصميم modules بسيطة وقابلة للاختبار |
-| domain-modeling | **Claude** | data model و ADRs |
-| security-threat-model | **Codex** | threat model للـ RBAC ورفع الصور والـ API |
-| to-tickets 🔒 | **Claude** | الـ tasks تبقى tickets (local، وبعد الموافقة GitHub issues) |
-| phase-gate 🛠️ | Claude | يتأكد إن المرحلة كاملة قبل ما ننقل |
+| speckit-plan / tasks / analyze | **Claude** | Plan, tasks, and consistency/traceability check |
+| codebase-design | **Claude** + Codex | Simple, testable modules |
+| domain-modeling | **Claude** | Data model and ADRs |
+| security-threat-model | **Codex** | Threat model for RBAC, photo upload and the API |
+| to-tickets 🔒 | **Claude** | Tasks become tickets (local; GitHub issues after approval) |
 
-### Phase 04 — Implementation (بعد موافقة الإدارة بس)
-| Skill | Owner | ليه |
+### Phase 04 — Implementation (only after management approval)
+| Skill | Owner | Why |
 |---|---|---|
-| codex-delegate | **Claude** → Codex | Codex ينفّذ و Claude يراجع الـ diff |
-| tdd | **Codex** | الـ tests قبل الكود (توجيه G10) |
-| diagnosing-bugs | **Codex** | تشخيص منظم للـ bugs |
-| code-review | **Claude** | review على Standards + Spec |
-| security-best-practices | **Codex** | قواعد أمان حسب الـ stack اللي هيتختار |
-| speckit-implement / converge | ⛔ | ممنوعين قبل الموافقة، وغالبًا مش هنستخدمهم (التنفيذ عن طريق codex-delegate) |
+| codex-delegate | **Claude** → Codex | Codex implements, Claude reviews the diff |
+| tdd | **Codex** | Tests before code (guidance G10) |
+| diagnosing-bugs | **Codex** | Structured bug diagnosis |
+| code-review | **Claude** | Review against standards and the spec |
+| security-best-practices | **Codex** | Security rules for the chosen stack |
+| speckit-implement / converge | ⛔ | Not allowed before approval, and probably not used (implementation goes through codex-delegate) |
 
 ### Phase 05 — Testing & QA
-| Skill / Tool | Owner | ليه |
+| Skill / Tool | Owner | Why |
 |---|---|---|
-| playwright-cli | **AGY** | اختبار exploratory من المتصفح |
-| Playwright Test + TypeScript | **Codex** + Human Owner | regression suite (خبرة الـ Human Owner) |
-| postman:api-testing (plugin محلي) | **Claude** | اختبار الـ API |
-| security-best-practices | **Codex** | مراجعة أمنية |
-| diagnosing-bugs | **Codex** | إصلاح الـ bugs |
+| playwright-cli | **AGY** | Exploratory testing in the browser |
+| Playwright Test + TypeScript | **Codex** + Human Owner | Regression suite (the Human Owner's expertise) |
+| postman:api-testing (local plugin) | **Claude** | API testing |
+| security-best-practices | **Codex** | Security review |
+| diagnosing-bugs | **Codex** | Bug fixing |
 
 ### Phase 06 — Release
-| Skill | Owner | ليه |
+| Skill | Owner | Why |
 |---|---|---|
-| pr | **Claude** | وصف PR واضح ومربوط بالـ tasks |
-| gh-fix-ci | **Codex** | قراءة فشل الـ CI (أوامر `gh` read-only) |
-| retro 🔒 | **Claude** | مادة التقرير النهائي (التحديات والدروس) |
-| release-readiness 🛠️ | Claude | checklist قبل التسليم |
+| pr | **Claude** | Clear PR descriptions linked to tasks |
+| gh-fix-ci | **Codex** | Read CI failures (read-only `gh` commands) |
+| retro 🔒 | **Claude** | Material for the final report (challenges and lessons) |
+| release-readiness 🛠️ | **Claude** | Checklist before delivery |
 
-## 3. التسطيب (اتعمل 2026-12-14)
+## 3. Installation (done 2026-12-14)
 ```powershell
 pip install --user specify-cli==1.5.0
 specify init geoassets --integration claude --script ps --non-interactive --ignore-agent-tools
@@ -90,48 +90,52 @@ npx skills@1.11.0 add vercel-labs/agent-skills -s web-design-guidelines -a codex
 npx skills@1.11.0 add microsoft/playwright-cli -s playwright-cli -a antigravity codex --copy -y
 npx skills@1.11.0 add pbakaus/impeccable -s impeccable -a claude-code antigravity --copy -y
 ```
-- `npx skills` محتاج Node 22.20+. `--copy` بدل symlinks عشان Windows.
-- `.agents/skills/` مشترك بين Codex و AGY، فأي skill متسطبة لواحد التاني بيشوفها.
-- **المراجعة قبل التسطيب:** معظم الـ skills ملفات md بس. اللي فيها scripts: `gh-fix-ci` (أوامر `gh` للقراءة بس)، `diagnosing-bugs` (template لـ bash تفاعلي)، `impeccable` (launcher بيحمّل engine binary بـ checksum أول مرة يشتغل).
-- **Impeccable اتسطب من غير hooks** (`npx skills` بينسخ فولدر الـ skill بس). الـ design hook مش هيتفعل إلا بموافقة.
-- `playwright-cli` الـ skill متسطبة، لكن الأداة نفسها (Playwright 1.59+) هتتسطب في Phase 05.
+- `npx skills` needs Node 22.20+. `--copy` is used instead of symlinks because of Windows.
+- `.agents/skills/` is shared by Codex and AGY, so a skill installed for one is visible to the other.
+- **Reviewed before installing:** most skills are Markdown only. Those with scripts: `gh-fix-ci` (read-only `gh` commands), `diagnosing-bugs` (an interactive bash template), `impeccable` (a launcher that downloads a checksummed engine binary on first use).
+- **Impeccable was installed without hooks** (`npx skills` copies only the skill folder). The design hook will only be enabled with approval.
+- The `playwright-cli` skill is installed; the tool itself (Playwright 1.59+) will be installed in Phase 05.
+- The three custom skills are kept in `.claude/skills/` and copied to `.agents/skills/`. They are version-controlled in this repo, not in `skills-lock.json` (which only tracks third-party skills).
 
-**التأكيد من كل agent (read-only):**
-| Agent | عدد الـ skills | ملاحظة |
+**Confirmation from each agent (read-only check):**
+| Agent | Skills | Note |
 |---|---|---|
-| Claude | 27 (`.claude/skills/`) | 9 منهم spec-kit |
-| Codex | 23 (`.agents/skills/`) | شاف الكل، وقرا `AGENTS.md` وذكر دوره صح |
-| AGY | 18 ظاهرين من 23 | الـ 5 الباقيين 🔒 (`grill-with-docs`, `handoff`, `retro`, `to-questionnaire`, `to-tickets`) بيشتغلوا بالاسم. قرا `AGENTS.md` وذكر دوره صح |
+| Claude | 30 (`.claude/skills/`) | 9 from spec-kit, 3 custom |
+| Codex | 26 (`.agents/skills/`) | Listed all third-party skills, read `AGENTS.md` and stated its role correctly (checked before the custom skills were added) |
+| AGY | 26 in `.agents/skills/` | Lists the auto-invocable ones; the 5 🔒 skills (`grill-with-docs`, `handoff`, `retro`, `to-questionnaire`, `to-tickets`) run by name. Read `AGENTS.md` and stated its role correctly |
 
-## 4. Custom Skills (اتبنوا 2026-12-14 بـ skill-creator)
-| Skill | الوظيفة | المكان |
+## 4. Custom skills (built 2026-12-14 with skill-creator)
+| Skill | What it does | Location |
 |---|---|---|
-| **geo-business-consultant** | 5 modes: اكتشاف الـ gaps، كتابة سؤال BO (options + توصية مسببة)، المقترحات P-xx، تسجيل رد الـ BO كـ DEC-xx، كتابة الـ features بمصدر لكل واحدة | `.claude/skills/` + `.agents/skills/` |
-| **phase-gate** | فحص مخرجات المرحلة، الموافقة المكتوبة، الـ traceability في الاتجاهين، والافتراضات → تقرير `docs/gates/GATE-0N-<date>.md` بحكم GO / GO with conditions / NO-GO | نفس الشيء |
-| **release-readiness** | build للـ FE و BE، تشغيل من الصفر، tests، bugs، تغطية الـ features، release notes، باكدج التسليم → `READINESS_<version>.md`. ما بيعملش tag ولا push | نفس الشيء |
+| **geo-business-consultant** | 5 modes: find gaps, write a BO question (options + reasoned recommendation), proposals P-xx, record BO answers as DEC-xx, write features with a source for each | `.claude/skills/` + `.agents/skills/` |
+| **phase-gate** | Checks phase outputs, written approval, traceability both ways, and unsourced assumptions → report `docs/gates/GATE-0N-<date>.md` with a GO / GO with conditions / NO-GO verdict | Same |
+| **release-readiness** | FE and BE builds, clean run, tests, bugs, feature coverage, release notes, delivery package → `READINESS_<version>.md`. Never tags or pushes | Same |
 
-**Evals (Iteration 1):** 3 حالات، كل حالة اتشغلت مع الـ skill ومن غيرها على نسخة منفصلة من الـ repo. النتيجة 100% مقابل 92%. التفاصيل والتحليل في [`evaluations/custom-skills-iteration-1.md`](evaluations/custom-skills-iteration-1.md). الحالات نفسها في `evals/` جوه كل skill.
+**Evals:** each case runs with and without the skill on a separate copy of the repo.
+- [Iteration 1](evaluations/custom-skills-iteration-1.md): 3 basic cases — 100% vs 92%.
+- [Iteration 2](evaluations/custom-skills-iteration-2.md): 3 harder cases — 100% vs 100%. `AGENTS.md` already prevents the mistakes; the skills make the outputs consistent (file location, naming, verdict wording).
+- The cases themselves live in `evals/` inside each skill.
 
-## 5. مرفوض أو مؤجل — وليه
-| الاسم | القرار | السبب (بعد التحقق) |
+## 5. Rejected or deferred — and why
+| Name | Decision | Reason (after verification) |
 |---|---|---|
-| `requirements-engineering`, `prd-writer`, `postgres-postgis-architect`, `leaflet-mapbox-gis`, `playwright-e2e-testing` | ❌ | **مش موجودين** في المصدر اللي اتذكر (sickn33)، الموجود بس `database-design` |
-| sickn33/antigravity-awesome-skills (11k skill) | ❌ | جودة متفاوتة، و `geo-*` فيه معناها SEO مش GIS |
-| UI UX Pro Max | ❌ | ادعاء دعم RTL مش موجود في الـ README، وفيه Python scripts كتير و skills مش محتاجينها. Impeccable بيغطي التصميم والمراجعة |
-| TerraLabAI/geoai-skills | 📖 مرجع | موجه لـ QGIS/Python desktop مش web app. قواعده اتنقلت لـ `AGENTS.md` §4 |
-| BMAD الكامل و BMAD TEA | 📖 مرجع | تقيل (BMad v7 core + uv + Node 22.20)، والـ license مش واضح |
-| superpowers الكامل كـ plugin | ⏸️ | بيحط bootstrap hook ويفرض workflow منافس. بناخد skills بعينها بس |
-| spec-kit لـ Codex/AGY | ⏸️ | الـ integrations دي مش multi-install safe حسب توثيق spec-kit |
-| `speckit-implement`, `speckit-converge` | ⛔ قبل الموافقة | التنفيذ ممنوع قبل مراجعة الإدارة |
-| gstack | ❌ | بيعمل push و PR لوحده، وبيتداخل مع غيره |
-| superpowers `brainstorming`, `using-git-worktrees` | ❌ | مش مناسبين للـ flow بتاعنا |
+| `requirements-engineering`, `prd-writer`, `postgres-postgis-architect`, `leaflet-mapbox-gis`, `playwright-e2e-testing` | ❌ | **Do not exist** in the cited source (sickn33); only `database-design` does |
+| sickn33/antigravity-awesome-skills (11k skills) | ❌ | Uneven quality, and its `geo-*` skills mean SEO, not GIS |
+| UI UX Pro Max | ❌ | The claimed RTL support is not in its README; many Python scripts and skills we don't need. Impeccable covers design and review |
+| TerraLabAI/geoai-skills | 📖 Reference | Aimed at QGIS/Python desktop, not web apps. Its rules were moved into `AGENTS.md` §4 |
+| Full BMAD and BMAD TEA | 📖 Reference | Heavy (BMad v7 core + uv + Node 22.20) and unclear license |
+| Full superpowers plugin | ⏸️ | Adds a bootstrap hook and imposes a competing workflow. Only specific skills are used |
+| spec-kit for Codex/AGY | ⏸️ | Those integrations are not multi-install safe per spec-kit's documentation |
+| `speckit-implement`, `speckit-converge` | ⛔ Before approval | Implementation is not allowed before management review |
+| gstack | ❌ | Pushes and opens PRs on its own, and overlaps with others |
+| superpowers `brainstorming`, `using-git-worktrees` | ❌ | Do not fit our flow |
 
-## 6. توزيع الشغل بين الـ agents
-| Phase | Owner | Reviewer | الاعتماد |
+## 6. Work split between agents
+| Phase | Owner | Reviewer | Approval |
 |---|---|---|---|
-| 01 Business | Claude | Codex (read-only) + AGY (بحث) | Business Owner |
+| 01 Business | Claude | Codex (read-only) + AGY (research) | Business Owner |
 | 02 Design | AGY | Claude + Codex | Business Owner |
-| 03 Planning | Claude | Codex + AGY | الإدارة |
+| 03 Planning | Claude | Codex + AGY | Management |
 | 04 Implementation | Codex | Claude | Human Owner |
 | 05 QA | AGY + Human Owner | Claude | Human Owner |
 | 06 Release | Codex | Claude | Human Owner |

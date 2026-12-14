@@ -1,7 +1,7 @@
 # GeoAssets — Research Notes (Phase 01)
 
 > Purpose: evidence behind `BO_QUESTIONS_v1.md`. Date: 2026-12-14. Sources are a mix of primary (vendor docs, GEOSA, EPSG) and secondary (law-firm and vendor blogs); each finding below is tagged with its source type.
-> Inputs: ChatGPT competitor research (pasted by Mahmoud, 2026-12-14) + Claude's own verification searches.
+> Inputs: ChatGPT competitor research (provided by the Human Owner, 2026-12-14) + Claude's own verification searches.
 
 ## 1. Verification of ChatGPT's research
 
@@ -34,7 +34,7 @@
 - **Viewer and the dashboard (Q-08):** the Admin gets "all data **and indicators**"; the Viewer's list does not mention indicators.
 - **User / account management (Q-06, Q-09):** not mentioned at all in the BR, yet it is needed for "user permissions".
 - **Mandatory fields, asset number, registration date semantics, deletion (Q-10, Q-11, Q-14, Q-17).**
-- **"متابعة حالتها" (Q-16):** ambiguous between "current status" and "status history".
+- **"Track their condition" (Q-16):** ambiguous between "current status" and "status history".
 - **Bilingual data vs bilingual UI (Q-12).**
 - **Delivery meta (Q-38–Q-41):** deadline, approval channel, sample data, acceptance method.
 

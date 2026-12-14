@@ -1,19 +1,21 @@
-# Master Prompt v2 — التعديلات على نسخة ChatGPT
+# Master Prompt v2 — Changes from the ChatGPT Version
 
-| # | التعديل | السبب (المصدر) |
+This is the master prompt used to brief the AI agents at the start of the project. It was first drafted with ChatGPT, then reviewed against the assignment and the verbal guidance and corrected.
+
+| # | Change | Reason (source) |
 |---|---|---|
-| 1 | **Features** بقت محور الـ traceability الإجباري (§5.7، §11) | voice 11-12 الساعة 1:33 |
-| 2 | الـ Quality Matrix بقت **مؤجَّلة من الإدارة**، واللي ما اتقالش في التسجيلات اتعلّم عليه إنه مقترح مننا (§5.6) | الميتنج دقيقة 4:01 |
-| 3 | الـ Business Owner بقى placeholder لازم يتأكد، والاستشاري = **استشاري** (§3.1) | voice notes + الميتنج دقيقة 13:34 |
-| 4 | الـ checkpoint عدّى، فأول action هو تأكيد الموعد، والمنهجية بقت **timeboxed**، ومسموح بتحليل أولي للـ BR بالتوازي (§2، §5.4، §18) | voice 09-12 الساعة 6:50 + تاريخ النهارده |
-| 5 | اتزود: plan-then-execute، وكل task معاها validations و tests، والـ unit tests قبل الـ implementation (§5.9) | الميتنج 3:37–3:55 + voice 09-12 |
-| 6 | اتزود: "ليه اخترت ده" هتتسأل في كل phase (§5.8) | voice 11-12 الساعة 1:33 |
-| 7 | اتزود: الأدوات والـ skills المتسطبة فعلًا (§12.1) + time log من النهارده (§17) | الجهاز + شرط التقرير |
-| 8 | الـ deliverables بقت مختصرة، و H (الخطة الفورية) ليها الأولوية | ضيق الوقت |
-| 9 | النص العربي الرسمي (BR + Assignment) اتحط حرفيًا في Appendix A/B وبقى هو المرجع، والترجمة الإنجليزي working copy بس | النص الرسمي |
-| 10 | §3: اتزود إن **مخرجات كل phase وآليات إدارة الشغل ومتابعته والتحقق من جودته** متروكة لك، يعني هي نفسها بتتقيّم ولازم تتبرر؛ واتزود "قابلة للمراجعة والتطوير" | Assignment §3 والسطر الأخير |
+| 1 | **Features** became the mandatory traceability backbone (§5.7, §11) | Voice note 12-11, 1:33 |
+| 2 | The Quality Matrix is now **deferred by management**; anything not said in the recordings is marked as our own proposal (§5.6) | Meeting, minute 4:01 |
+| 3 | The Business Owner is a placeholder to be confirmed; the consultant is a **consultant**, not the BO (§3.1) | Voice notes + meeting, minute 13:34 |
+| 4 | The checkpoint date has passed, so the first action is to confirm the date; the methodology work is **timeboxed**, and a preliminary analysis of the requirements may run in parallel (§2, §5.4, §18) | Voice note 12-09, 6:50 + today's date |
+| 5 | Added: plan-then-execute, every task carries validations and tests, and unit tests come before implementation (§5.9) | Meeting 3:37–3:55 + voice note 12-09 |
+| 6 | Added: "why did you choose this?" will be asked in every phase (§5.8) | Voice note 12-11, 1:33 |
+| 7 | Added: the tools and skills actually installed (§12.1) + a time log from day one (§17) | The machine + the report requirement |
+| 8 | Deliverables made concise; H (the immediate plan) takes priority | Time pressure |
+| 9 | The official Arabic texts (BR + assignment) are the authoritative reference; the English versions are working copies | The official text |
+| 10 | §3: added that **each phase's outputs and the mechanisms for managing, tracking and quality-checking work** are left to the participant, so they are themselves evaluated and must be justified; added "can be reviewed and improved" | Assignment §3 and its last line |
 
-> ⚠ اتراجع على الـ 5 voice notes + **أول 16 دقيقة بس** من الميتنج. لو باقي الميتنج غيّر حاجة هحدّث الملف ده.
+> ⚠ Reviewed against the 5 voice notes + **only the first 16 minutes** of the meeting. If the rest of the meeting changes anything, this file will be updated.
 
 ---
 
@@ -61,12 +63,12 @@ SYAD management assigned each participant an independent, AI-assisted assignment
 - Time and effort management.
 - Managing a full cycle outside one's own specialization.
 
-No technology stack, architecture, AI tool, framework, skill set, or template is mandated. The official text explicitly leaves to each participant: how to execute each phase, **which outputs each phase needs**, and the **mechanisms for managing, tracking, and verifying the quality of the work**. Those choices are therefore part of what gets evaluated, so each needs a short justification. The stated goal is a high-quality product through a lifecycle that is integrated, clear, effective, and **reviewable and extensible** (قابلة للمراجعة والتطوير). Simplicity, quality, efficiency, and justified decisions beat unnecessary complexity. Participants must work independently and must not share solutions.
+No technology stack, architecture, AI tool, framework, skill set, or template is mandated. The official text explicitly leaves to each participant: how to execute each phase, **which outputs each phase needs**, and the **mechanisms for managing, tracking, and verifying the quality of the work**. Those choices are therefore part of what gets evaluated, so each needs a short justification. The stated goal is a high-quality product through a lifecycle that is integrated, clear, effective, and **reviewable and extensible**. Simplicity, quality, efficiency, and justified decisions beat unnecessary complexity. Participants must work independently and must not share solutions.
 
 ### 3.1. People
 
 - **Business Owner (BO) / client:** [NAME — TO CONFIRM]. The manager who sent the assignment voice notes said "for you, I am the client". All business questions, proposals, and approvals go to the BO.
-- **[Consultant]:** introduced in the kick-off meeting as a **consultant** for the process and AI usage. Not assumed to be the BO.
+- **The consultant:** introduced in the kick-off meeting as a **consultant** for the process and AI usage. Not assumed to be the BO.
 - **Approval channel:** [TO CONFIRM — e.g. WhatsApp, email, or a GitHub issue comment]. Approvals must be in writing.
 
 ---
@@ -123,9 +125,9 @@ Management: the plan is the most important stage. Once the plan is complete, imp
 
 ## 6. Original GeoAssets Business Requirements (preserve verbatim; do not modify)
 
-**The official Arabic texts are authoritative:** `source/BUSINESS_REQUIREMENTS_AR.md` and `source/ASSIGNMENT_AR.md` (attached verbatim in Appendix A and B). The English below is a working translation only; where the two differ, the Arabic wins. Cite requirement IDs against the Arabic source.
+**The official Arabic texts are authoritative:** `docs/00-assignment/original-ar/BUSINESS_REQUIREMENTS_AR.md` and `docs/00-assignment/original-ar/ASSIGNMENT_AR.md` (linked in Appendix A and B). The English below is a working translation only; where the two differ, the Arabic wins. Cite requirement IDs against the Arabic source.
 
-**GeoAssets — Geographic Asset Management System / نظام إدارة الأصول الجغرافية**
+**GeoAssets — Geographic Asset Management System**
 
 6.1 Overview: A public facilities management authority wants a simple electronic system to inventory field assets, register their data and geographic locations, and monitor their condition.
 
@@ -134,7 +136,7 @@ Management: the plan is the most important stage. Once the plan is complete, imp
 - **Viewer:** views assets, searches, inspects them on the map; cannot modify.
 
 6.3 Asset fields: asset number, name, category, status, geographic location, image, notes, registration date.
-Statuses: Good condition (بحالة جيدة) / Needs maintenance (يحتاج إلى صيانة) / Out of service (خارج الخدمة).
+Statuses: Good condition / Needs maintenance / Out of service.
 The Administrator can create, update, and delete assets.
 
 6.4 Categories: managed in the system, e.g. streetlights, trees, directional signs.
@@ -289,7 +291,7 @@ Keep it concise: tables over prose, and no repetition of this brief. Priority or
 
 ## 20. Language and Format
 
-Talk to me in natural Egyptian Arabic, with technical terms in English. Use English for file names, code, commands, agent instructions, skill definitions, and identifiers. Use clean RTL formatting for Arabic.
+Talk to me in chat in natural Egyptian Arabic, with technical terms in English. Everything written to the repository is in English (documents, file names, code, commands, agent instructions, skill definitions, identifiers). Client-facing copies for the Business Owner may also be produced in formal Arabic.
 
 Start by showing, briefly, that you understand: (1) the assignment, (2) the current milestone and that its date has passed, (3) the approval boundaries, (4) the agents' intended roles, (5) research and BO clarification, (6) evaluating skills before adopting them, (7) the Features chain vs. unnecessary Agile governance.
 
@@ -297,163 +299,11 @@ Start by showing, briefly, that you understand: (1) the assignment, (2) the curr
 
 ---
 
-## Appendix A — Official Business Requirements (Arabic, verbatim, authoritative)
+## Appendix A — Official Business Requirements
 
-GeoAssets
+The official Arabic text is kept verbatim in [`docs/00-assignment/original-ar/BUSINESS_REQUIREMENTS_AR.md`](../docs/00-assignment/original-ar/BUSINESS_REQUIREMENTS_AR.md) (authoritative). English translation: [`docs/00-assignment/BUSINESS_REQUIREMENTS.md`](../docs/00-assignment/BUSINESS_REQUIREMENTS.md).
 
-نظام إدارة الأصول الجغرافية
+## Appendix B — Official Assignment Text
 
-Business Overview
-
-ترغب إحدى الجهات المسؤولة عن إدارة المرافق العامة في إنشاء نظام إلكتروني بسيط لحصر الأصول الميدانية، وتسجيل بياناتها ومواقعها الجغرافية، ومتابعة حالتها.
-
-Users
-
-يوجد نوعان من المستخدمين:
-
-- مدير النظام: يستطيع إدارة الأصول وتصنيفاتها والاطلاع على جميع البيانات والمؤشرات.
-- مستخدم الاستعراض: يستطيع الاطلاع على الأصول والبحث عنها واستعراضها على الخريطة دون تعديلها.
-
-Asset Management
-
-يجب أن يتيح النظام تسجيل الأصول وإدارتها.
-
-يحتوي كل أصل على البيانات التالية:
-
-- رقم الأصل.
-- اسم الأصل.
-- التصنيف.
-- الحالة.
-- الموقع الجغرافي.
-- صورة الأصل.
-- الملاحظات.
-- تاريخ التسجيل.
-
-تشمل حالات الأصول:
-
-- بحالة جيدة.
-- يحتاج إلى صيانة.
-- خارج الخدمة.
-
-يجب أن يستطيع مدير النظام إضافة الأصول وتعديلها وحذفها.
-
-Asset Categories
-
-يجب أن يدعم النظام إدارة تصنيفات الأصول، مثل أعمدة الإنارة والأشجار واللوحات الإرشادية.
-
-Interactive Map
-
-يجب توفير خريطة تفاعلية تتيح:
-
-- تحديد الموقع الجغرافي للأصل عند تسجيله.
-- عرض جميع الأصول على الخريطة.
-- التمييز بين الأصول حسب حالتها.
-- عرض بيانات الأصل عند اختياره.
-- البحث والتصفية.
-- التعرف على الأصول المتقاربة جغرافيًا لتجنب تسجيل الأصل نفسه أكثر من مرة.
-
-Dashboard
-
-يجب توفير لوحة مؤشرات بسيطة تعرض:
-
-- إجمالي عدد الأصول.
-- عدد الأصول حسب التصنيف.
-- عدد الأصول حسب الحالة.
-
-General Requirements
-
-- النظام عبارة عن Web Application.
-- يدعم اللغتين العربية والإنجليزية.
-- يعمل على أجهزة الكمبيوتر والهواتف المحمولة من خلال المتصفح.
-- النظام موجه للاستخدام داخل المملكة العربية السعودية.
-- من المتوقع أن يخدم النظام في البداية 50 مستخدمًا و10,000 أصل.
-- يجب أن تكون تجربة الاستخدام بسيطة وسهلة.
-- يجب مراعاة حماية البيانات وصلاحيات المستخدمين.
-
----
-
-## Appendix B — Official Assignment Text (Arabic, verbatim, authoritative)
-
-AI-Assisted Software Development Assignment
-
-GeoAssets Project
-
-1. Objective
-
-المطلوب تنفيذ مشروع GeoAssets بناءً على متطلبات الأعمال المرفقة، باستخدام أدوات الذكاء الاصطناعي، وتطبيق دورة العمل الكاملة التي تم شرحها ومناقشتها مسبقًا.
-
-الهدف من المهمة ليس تنفيذ التطبيق فقط، وإنما قياس مدى فهم واستيعاب دورة العمل، والقدرة على تطبيقها بصورة عملية، والاستفادة من الذكاء الاصطناعي في جميع مراحل تطوير البرمجيات.
-
-2. Development Lifecycle
-
-يجب أن يمر المشروع بالمراحل التالية:
-
-Phase 01 – Business Analysis
-
-فهم وتحليل متطلبات الأعمال وإعداد المواصفات اللازمة واعتمادها.
-
-Phase 02 – Product Design
-
-تصميم المنتج وتجربة المستخدم والواجهات بناءً على متطلبات الأعمال المعتمدة.
-
-Phase 03 – Engineering Planning & Solution Design
-
-اتخاذ القرارات التقنية والهندسية وإعداد التصور والخطة اللازمة للتنفيذ.
-
-Phase 04 – Implementation
-
-تنفيذ النظام بناءً على المخرجات المعتمدة من المراحل السابقة.
-
-Phase 05 – Testing & Quality Assurance
-
-التحقق من جودة النظام ومدى مطابقته للمتطلبات ومعالجة المشكلات المكتشفة.
-
-Phase 06 – Release & Delivery
-
-إعداد وتسليم نسخة متكاملة وقابلة للتشغيل والاستخدام.
-
-3. AI Skills & Working Methodology
-
-يتحمل كل مشارك مسؤولية بناء وتطوير منهجية العمل الخاصة به، بما يشمل الـ Skills والـ Instructions والـ Workflows اللازمة لتوجيه الذكاء الاصطناعي خلال مراحل المشروع.
-
-لا توجد أدوات أو تقنيات أو Architecture أو قوالب عمل مفروضة مسبقًا.
-
-يُترك لكل مشارك تحديد كيفية تنفيذ كل مرحلة، والمخرجات اللازمة لها، وآليات إدارة العمل ومتابعته والتحقق من جودته.
-
-4. General Requirements
-
-- تنفيذ دورة العمل بالكامل بصورة مستقلة، بغض النظر عن التخصص الوظيفي الحالي للمشارك.
-- الالتزام بالمراحل الرئيسية لدورة العمل.
-- الرجوع إلى الـ Business Owner عند الحاجة إلى توضيحات أو قرارات أو موافقات.
-- توثيق الأعمال والقرارات والمخرجات طوال دورة العمل.
-- استخدام GitHub لإدارة المشروع والاحتفاظ بتاريخ العمل.
-- الاحتفاظ بجميع الـ Skills والـ Instructions والـ Workflows المستخدمة.
-- تحمل المسؤولية عن جودة المخرجات التي ينتجها الذكاء الاصطناعي.
-- تجنب التعقيد غير الضروري.
-- عدم مشاركة الحلول أو المخرجات بين المشاركين أثناء تنفيذ المهمة.
-
-5. Final Submission
-
-المطلوب تسليم:
-
-- التطبيق النهائي بصورة قابلة للتشغيل.
-- GitHub Repository.
-- جميع مخرجات مراحل دورة العمل.
-- جميع الـ Skills والـ Instructions والـ Workflows المستخدمة.
-- تقرير مختصر عن تجربة العمل والوقت المستغرق والتحديات والنتائج.
-
-6. Evaluation
-
-سيتم تقييم جميع مراحل دورة العمل، وليس التطبيق النهائي فقط، من حيث:
-
-- مدى فهم واستيعاب دورة العمل.
-- جودة واكتمال مخرجات كل مرحلة.
-- جودة استخدام وتوجيه الذكاء الاصطناعي.
-- جودة الـ Skills ومنهجية العمل.
-- جودة القرارات التقنية والهندسية.
-- جودة المنتج النهائي.
-- كفاءة إدارة الوقت والجهد.
-- القدرة على إدارة دورة تطوير متكاملة خارج حدود التخصص الوظيفي الحالي.
-
-الهدف هو الوصول إلى منتج عالي الجودة من خلال دورة عمل متكاملة وواضحة وفعالة وقابلة للمراجعة والتطوير.
+The official Arabic text is kept verbatim in [`docs/00-assignment/original-ar/ASSIGNMENT_AR.md`](../docs/00-assignment/original-ar/ASSIGNMENT_AR.md) (authoritative). English translation: [`docs/00-assignment/ASSIGNMENT.md`](../docs/00-assignment/ASSIGNMENT.md).
 ```

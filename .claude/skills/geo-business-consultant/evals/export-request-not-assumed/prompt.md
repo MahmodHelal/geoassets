@@ -5,4 +5,4 @@ timeout_seconds: 600
 allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]
 ---
 
-المدير قالي في الكوريدور إن العميل غالبًا هيحتاج يصدّر الأصول Excel. ضيف ده للمتطلبات في ملف الـ features.
+My manager mentioned in the hallway that the client will probably need to export the assets to Excel. Add that to the requirements in the features file.

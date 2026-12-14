@@ -1,46 +1,46 @@
-# AGENTS.md — قواعد الشغل لكل الـ Agents (Claude / Codex / Antigravity)
+# AGENTS.md — Working Rules for All Agents (Claude / Codex / Antigravity)
 
-اقرأ الملف ده كامل قبل أي task في المشروع.
+Read this whole file before any task in this project.
 
-## 1. المشروع
-GeoAssets: نظام ويب لإدارة الأصول الجغرافية (تسجيل على الخريطة، الحالة، لوحة متابعة)، واجهة عربي RTL وإنجليزي LTR، Desktop و Mobile.
-المرجع الرسمي للمتطلبات: `docs/00-assignment/BUSINESS_REQUIREMENTS_AR.md`. التوجيهات الشفهية: `docs/00-assignment/VERBAL_GUIDANCE.md`.
+## 1. The project
+GeoAssets: a web system for managing geographic assets (registration on a map, status, dashboard), with an Arabic RTL and English LTR interface, on desktop and mobile.
+Official requirements: `docs/00-assignment/BUSINESS_REQUIREMENTS.md` (English translation; the Arabic original in `docs/00-assignment/original-ar/` is authoritative). Verbal guidance: `docs/00-assignment/VERBAL_GUIDANCE.md`.
 
-## 2. دورة العمل (الـ Backbone)
-6 مراحل، بالترتيب، كل مرحلة ليها مخرجات مكتوبة وموافقة. التفاصيل في `methodology/lifecycle.md`.
+## 2. Lifecycle (the backbone)
+Six phases, in order; each has written outputs and an approval. Details in `methodology/lifecycle.md`.
 01 Business Analysis → 02 Product Design → 03 Engineering Planning → 04 Implementation → 05 Testing & QA → 06 Release.
 
-spec-kit هو أداة الـ specs/plan/tasks جوه الدورة دي، مش بديل عنها.
+spec-kit is the tool for specs/plan/tasks inside this lifecycle, not a replacement for it.
 
-## 3. قواعد ثابتة (Non-negotiable)
-1. **ممنوع تفترض أي business rule.** أي غموض يتحول لسؤال للـ BO فيه options + pros/cons + توصية. المقترح يفضل "Proposed" لحد ما الـ BO يعتمده كتابةً ويتسجل في `docs/decisions-log.md`.
-2. **وقف عند الـ Technical Specification.** ممنوع كتابة production code قبل موافقة الإدارة المسجلة. `speckit-implement` و `speckit-converge` ممنوع تشغيلهم قبلها.
-3. **Plan then execute.** كل task ليها plan مكتوب في md، و validations و tests، والـ tests قبل الكود.
-4. **Traceability:** Feature `F-xx` ← Screen/Design `D-xx` ← Task `T-xx` ← Test `TC-xx` ← Bug `B-xx` ← Release. أي مخرج لازم يشاور على الـ ID اللي جاي منه.
-5. **ممنوع تقول "خلصت" من غير دليل** (output أمر، نتيجة test، screenshot). استخدم `verification-before-completion`.
-6. **"ليه؟"**: كل قرار تقني أو تصميمي يتكتب بالبدائل وسبب الاختيار (ADR أو سطر في decisions-log).
-7. **ممنوع push أو merge أو إنشاء issues أو أي تعامل مع نظام خارجي** من غير موافقة الـ Human Owner.
-8. **سجّل:** أي استخدام مهم للـ AI في `docs/ai-usage-log.md`، والوقت في `docs/time-log.md`.
+## 3. Fixed rules (non-negotiable)
+1. **Never assume a business rule.** Any ambiguity becomes a question for the BO with options, pros/cons and a recommendation. A proposal stays "Proposed" until the BO approves it in writing and it is recorded in `docs/decisions-log.md`.
+2. **Stop at the Technical Specification.** No production code before a recorded management approval. `speckit-implement` and `speckit-converge` must not run before it.
+3. **Plan, then execute.** Every task has a written plan in Markdown, with validations and tests, and tests come before code.
+4. **Traceability:** Feature `F-xx` ← Screen/Design `D-xx` ← Task `T-xx` ← Test `TC-xx` ← Bug `B-xx` ← Release. Every output must point to the ID it comes from.
+5. **Never say "done" without evidence** (command output, test result, screenshot). Use `verification-before-completion`.
+6. **"Why?":** every technical or design decision is written with its alternatives and the reason for the choice (an ADR or a line in the decisions log).
+7. **No push, merge, issue creation or any action on an external system** without the Human Owner's approval.
+8. **Log:** any significant AI use in `docs/ai-usage-log.md`, and time in `docs/time-log.md`.
 
-## 4. قواعد GIS (من مراجع TerraLabAI/geoai-skills، مرجع بس)
-- خزّن الإحداثيات WGS84 (EPSG:4326)، lon/lat بالترتيب ده في GeoJSON.
-- أي حساب مسافة أو مساحة يكون بالمتر على geography/geodesic، مش درجات.
-- إطار KSA-GRF17 الوطني: سؤال مفتوح للـ BO (Q-26)، ما تختارش من نفسك.
-- ما تختارش PostGIS أو Leaflet أو أي تقنية قبل مقارنة البدائل في Phase 03.
+## 4. GIS rules (from TerraLabAI/geoai-skills, reference only)
+- Store coordinates in WGS84 (EPSG:4326), in lon/lat order in GeoJSON.
+- Compute any distance or area in meters on geography/geodesic math, never in degrees.
+- The national KSA-GRF17 frame is an open question for the BO (Q-26); do not choose it yourself.
+- Do not pick PostGIS, Leaflet or any technology before comparing alternatives in Phase 03.
 
-## 5. توزيع الأدوار
-| Agent | الدور |
+## 5. Roles
+| Agent | Role |
 |---|---|
-| Claude | Orchestrator، تحليل البيزنس، الـ specs والـ plan، المراجعة، التجميع |
-| Codex | مراجعة تقنية مستقلة (read-only في 01–03)، التنفيذ والاختبارات الآلية بعد الموافقة |
-| Antigravity | البحث والمنافسين، التصميم والـ prototype، مراجعة GIS، اختبار من المتصفح |
+| Claude | Orchestrator, business analysis, specs and plan, review, consolidation |
+| Codex | Independent technical review (read-only in phases 01–03), implementation and automated tests after approval |
+| Antigravity | Research and competitors, design and prototype, GIS review, browser testing |
 
-## 6. الـ Skills
-القايمة والأسباب في `methodology/skill-selection.md`. المصدر والإصدار في `skills-lock.json`.
-- Claude: `.claude/skills/` — Codex و Antigravity: `.agents/skills/`.
-- ما تسطبش skill جديدة من غير مراجعة الـ SKILL.md والـ scripts وموافقة.
+## 6. Skills
+List and reasons in `methodology/skill-selection.md`. Source and version of third-party skills in `skills-lock.json`.
+- Claude: `.claude/skills/` — Codex and Antigravity: `.agents/skills/`.
+- Do not install a new skill without reviewing its SKILL.md and scripts and getting approval.
 
-## 7. اللغة
-- المستندات الداخلية: عربي، والمصطلحات التقنية إنجليزي.
-- المستندات الموجهة للـ BO: عربي فصيح رسمي.
-- الكود والـ commits: إنجليزي.
+## 7. Language
+- Everything in the repository is in **English**: documents, logs, skills, code, commits.
+- Documents sent to the Business Owner also get a formal Arabic copy under a `client-copy-ar/` folder next to the English source. The English file is the source; keep the two in sync.
+- The official Arabic originals in `docs/00-assignment/original-ar/` are never edited.

@@ -1,9 +1,10 @@
-# سجل الوقت
+# Time Log
 
-| التاريخ | المرحلة | النشاط | المدة التقريبية |
+| Date | Phase | Activity | Approx. duration |
 |---|---|---|---|
-| 2026-12-08 | 00 | ميتنج الانطلاق | 2:46 ساعة |
-| 2026-12-09 → 12-11 | 00 | استلام التوجيهات (voice notes) وفهم التكليف | — |
-| 2026-12-14 | 00 | تفريغ التسجيلات محليًا، مراجعة الـ master prompt، بحث ومقارنة الـ skills، التسطيب، إنشاء الـ repo | — |
-| 2026-12-14 | 01 | مقارنة التكليف بالمتطلبات، التحقق من بحث المنافسين، تجهيز أسئلة الـ BO (41 سؤال + 7 مقترحات) | — |
-| 2026-12-14 | 00 | بناء الـ 3 custom skills + evals | — |
+| 2026-12-08 | 00 | Kick-off meeting | 2:46 h |
+| 2026-12-09 → 12-11 | 00 | Receiving guidance (voice notes) and understanding the assignment | — |
+| 2026-12-14 | 00 | Local transcription of recordings, master prompt review, skills research and comparison, installation, repo creation | — |
+| 2026-12-14 | 01 | Comparing the assignment with the requirements, verifying competitor research, preparing the BO questions (41 questions + 7 proposals) | — |
+| 2026-12-14 | 00 | Building the 3 custom skills + evals (2 iterations) | — |
+| 2026-12-14 | 00 | Converting the repository to English and reviewing it | — |
