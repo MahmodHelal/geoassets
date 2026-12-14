@@ -11,3 +11,4 @@
 | 2026-12-14 | 00 | Constitution, skill register and corrections after an external review | — |
 | 2026-12-14 | 00 | GIS, QA and API reference checklists | — |
 | 2026-12-14 | 00 | CI/CD and deployment reference checklist | — |
+| 2026-12-14 | 01 | Gap analysis with the consultant skill; 10 questions added | — |
