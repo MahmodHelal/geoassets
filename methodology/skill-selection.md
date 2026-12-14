@@ -11,7 +11,9 @@
 
 ## 2. Full map: each skill, for whom, in which phase
 
-✅ installed and verified · 🔒 runs only when called by name (`disable-model-invocation`) · 🛠️ custom (built for this project)
+✅ installed and verified · 🔒 runs only when called by name · 🛠️ custom (built for this project)
+
+**How 🔒 is enforced per agent (checked 2026-12-14):** Claude — `disable-model-invocation: true` in the `.claude` copy (the 9 `speckit-*` skills carry it too). Codex — `agents/openai.yaml` with `policy.allow_implicit_invocation: false` in the `.agents` copy. Antigravity — no documented field that stops the model from invoking a skill on its own (its `disable-slash-command` does the opposite: it hides the `/` command and leaves automatic use on), so on AGY 🔒 is **instruction-only**: briefs name the skills AGY may use, and AGY runs stay read-only unless a write is delegated. Details: [`qa-skills-research-review.md`](qa-skills-research-review.md) §1.
 
 ### Phase 00 — Methodology (whole project)
 | Skill | Source | Claude | Codex | AGY | Why |
@@ -92,6 +94,7 @@ npx skills@1.11.0 add pbakaus/impeccable -s impeccable -a claude-code antigravit
 ```
 - `npx skills` needs Node 22.20+. `--copy` is used instead of symlinks because of Windows.
 - `.agents/skills/` is shared by Codex and AGY, so a skill installed for one is visible to the other.
+- Skills only in `.agents/skills/` (`security-*`, `gh-fix-ci`, `playwright-cli`, `web-design-guidelines`) are not loaded natively by Claude. When Claude reviews that work it reads their `SKILL.md` as a file ("applied", §7.1).
 - **Reviewed before installing:** most skills are Markdown only. Those with scripts: `gh-fix-ci` (`gh` commands to read checks; code changes only after approval), `diagnosing-bugs` (an interactive bash template), `impeccable` (a launcher that downloads a checksummed engine binary on first use).
 - **Impeccable was installed without hooks** (`npx skills` copies only the skill folder). The design hook will only be enabled with approval.
 - The `playwright-cli` skill is installed; the tool itself (Playwright 1.59+) will be installed in Phase 05.
@@ -102,7 +105,7 @@ npx skills@1.11.0 add pbakaus/impeccable -s impeccable -a claude-code antigravit
 |---|---|---|
 | Claude | 30 (`.claude/skills/`) | 9 from spec-kit, 3 custom |
 | Codex | 26 (`.agents/skills/`) | Listed all third-party skills, read `AGENTS.md` and stated its role correctly (checked before the custom skills were added) |
-| AGY | 26 in `.agents/skills/` | Lists the auto-invocable ones; the 5 🔒 skills (`grill-with-docs`, `handoff`, `retro`, `to-questionnaire`, `to-tickets`) run by name. Read `AGENTS.md` and stated its role correctly |
+| AGY | 26 in `.agents/skills/` | Lists the auto-invocable ones; the 5 🔒 skills (`grill-with-docs`, `handoff`, `retro`, `to-questionnaire`, `to-tickets`) were only used by name in our runs. This is an observation, not a platform guarantee: AGY documents no field that blocks implicit invocation (see the 🔒 note in §2). Read `AGENTS.md` and stated its role correctly |
 
 ## 4. Custom skills (built 2026-12-14 with skill-creator)
 | Skill | What it does | Location |
@@ -166,7 +169,18 @@ Status words: **Installed** (files in the repo) → **Verified** (the agent list
 | codex-delegate, agy-delegate, skill-creator | Local skill (user profile, not in repo) | local | — | Claude | All | Verified; not reproducible from this repo |
 | postman:api-testing | Plugin (local) | Postman plugin | — | Claude | 05 | Available locally; not in repo |
 
-**Limits of the evaluation:** iterations 1–2 ran each case once per configuration, on Claude only; a bounded cross-agent round (2026-12-14, 2 runs per agent on Claude, Codex and AGY) is in `evaluations/cross-agent-2026-12-14.md`. The results show consistent output form and location; they do not prove general superiority or behaviour on Codex and AGY. Next eval round: repeat runs, a Codex/AGY run per case, and cases for implicit approval, unverified research claims and traceability gaps.
+**Future QA capabilities (Proposed — not built, not installed).** From the QA skills research review ([`qa-skills-research-review.md`](qa-skills-research-review.md) §4). Each starts only after its phase gate, assumes no technology, and must beat the `AGENTS.md`-only baseline in a ≥3-run cross-agent eval before it is marked Evaluated.
+
+| Capability | Kind | Phase | Condition | Status |
+|---|---|---|---|---|
+| safe-test-execution | Custom skill + runtime guard (operation allowlist, run ledger, fail-closed) | Design 03 · build 04 | Before the first test on any shared environment | Proposed |
+| qa-verdict-and-evidence | Custom skill + verdict schema (execution verdict ≠ defect ≠ publication eligibility; manual reproduction twice before publication) | 04–05 | — | Proposed |
+| rbac-matrix-testing | Custom skill or reference (decided by eval) | 04–05 | Roles Administrator and Viewer as recorded in the decisions log | Proposed |
+| gis-spatial-testing | Reference first (`references/gis-engineering.md` §9); skill only if evals show a gap | 03 fixtures · 05 | Distance-method ADR; nearby-asset threshold decided | Proposed |
+| workflow-state-testing | Reference section first; custom skill only if evals show a gain | 04–05 | Asset status changes are sourced (BR-3); scope set by the decisions for Q-15/Q-16/Q-42/Q-43 | Proposed, scaled to decisions |
+| github-qa-sync | Custom skill, manual-only | 05–06 | Only if the Human Owner approves GitHub issues for bugs; writes after approval | Conditional |
+
+**Limits of the evaluation:** iterations 1–2 ran each case once per configuration, on Claude only; a bounded cross-agent round (2026-12-14, 2 runs per agent on Claude, Codex and AGY) is in `evaluations/cross-agent-2026-12-14.md`. The results show consistent output form and location; they do not prove general superiority or behaviour on Codex and AGY. Next eval round: repeat runs, a Codex/AGY run per case, and cases for implicit approval, unverified research claims and traceability gaps. New QA skills use the criteria and cases E1–E15 in [`qa-skills-research-review.md`](qa-skills-research-review.md) §8 (≥3 runs per agent, deterministic graders, triggering evals for auto-invocable skills).
 
 ### 7.1 How each skill has actually been used (2026-12-14)
 
@@ -209,7 +223,7 @@ Checked on GitHub on 2026-12-14 (existence and license only; files not yet audit
 
 | Candidate | Source | License | Decision | When | Why |
 |---|---|---|---|---|---|
-| skill-scanner | getsentry/skills | Apache-2.0 | **Adopt next** | Before installing or updating any skill | Reviews skills for prompt injection, risky scripts and permissions. Runs a Python script via `uv` (needs `uv`); its findings still need human review |
+| skill-scanner | getsentry/skills @ c6bfe45 | Apache-2.0 | **Adopt next — prepared, needs approval** | Before installing or updating any skill | Reviews skills for prompt injection, risky scripts and permissions. `scripts/scan_skill.py` uses stdlib + `pyyaml` and makes no network calls; `uv run` would fetch `pyyaml` at run time, so run it with a pinned `pyyaml` instead. Its `allowed-tools` pre-approves Bash on Claude. No Windows support statement upstream. Findings are advisory. Safe adoption steps: [`qa-skills-research-review.md`](qa-skills-research-review.md) §6.1 |
 | gis-data | TerraLabAI/geoai-skills | MIT | **Reference** | Phase 01/03 | CRS, axis order, data sources, validation, licensing |
 | cartography | TerraLabAI/geoai-skills | MIT | **Reference (web parts)** | Phase 02 | Web maps (MapLibre/Leaflet), legibility, attribution; skip print/desktop parts |
 | spatial-analysis | TerraLabAI/geoai-skills | MIT | **Reference** | Phase 03/05 | Spatial checks and test cases |
@@ -217,12 +231,18 @@ Checked on GitHub on 2026-12-14 (existence and license only; files not yet audit
 | supabase-postgres-best-practices | supabase/agent-skills | MIT | **Conditional** | If PostgreSQL is chosen | Schema, indexes, queries, concurrency; does not require Supabase Cloud |
 | gha-security-review | getsentry/skills | Apache-2.0 | **Conditional** | When GitHub Actions are added | Workflow permissions, secrets exposure, pinned actions (the repo is public) |
 | security-review | getsentry/skills | Apache-2.0 | **Defer** | Only if a second independent review is justified | Overlaps with openai security skills |
-| k6-perf-test-website | grafana/skills | Apache-2.0 | **Conditional (adapt)** | Before Phase 05 performance tests | Written for public websites; must be adapted to a local test environment and approved workloads (50 users ≠ 50 concurrent users) |
+| k6 (preferred) / k6-perf-test-website | grafana/skills @ 8fb72a5 | Apache-2.0 | **Conditional (adapt)** | Before Phase 05 performance tests | `k6-perf-test-website` is written for public websites. The base `k6` skill "validates every script by running it", i.e. it generates load: run only against the isolated test environment with the approved workload (BO targets: pages ≤3 s, search/filter ≤2 s at 50 users / 10,000 assets; 50 users ≠ 50 concurrent users) |
 | docker-compose-patterns | docker/skills | Apache-2.0 | **Conditional** | If Docker delivery is approved in Phase 03 | Running FE + BE + DB together |
-| Stack-specific skills (React, .NET, Node, …) | official sources | — | **Defer** | After the stack ADR | Not installed before the technology is chosen |
+| rtl-i18n-check | mohammad-abbasi-sh/rtl-i18n-check @ a78ddbc | MIT | **Conditional** | Phase 04–05, once Arabic locale files exist in a supported format (.json/.arb/.xml/.po/.yaml) | Deterministic stdlib-only Python checks for bidi, digits, plurals, placeholders. Single maintainer; unsourced claims in its SKILL.md; manual copy only. Scanner and code read first |
+| Playwright Test Agents (planner/generator/healer) | Playwright | Apache-2.0 | **Defer** | Phase 05 | The healer may skip tests; allowed only with no automatic skip or assertion weakening and human review of any change |
+| Stack-specific skills (React, .NET, Node, …), Esri ArcGIS skills, Ant Design CLI skill | official sources | — | **Defer** | After the stack ADR | Not installed before the technology is chosen. If chosen: Esri `gather-arcgis-application-requirements` (description starts "MANDATORY") manual-only; the `antd` skill auto-installs its CLI globally and pre-approves that in `allowed-tools`, so both are removed before use |
 
 **Project references (checklists, not new skills unless evals show they are needed):**
 - Written: [GIS engineering](references/gis-engineering.md) · [Test engineering](references/test-engineering.md) (risk-based, ISTQB techniques, BMAD TEA ideas, respects G11; includes the performance approach) · [API contract review](references/api-contract-review.md) (OpenAPI + OWASP API Top 10) · [CI/CD and deployment](references/cicd-deployment.md) (secure GitHub Actions, environments, backup/restore, rollback, release)
 
-**Open items:** check that `.claude/skills` and `.agents/skills` copies of the custom skills do not drift. `THIRD_PARTY_NOTICES.md` is complete for the current skills (closeout A-07, A-08); update it whenever a skill is added.
+**Open items:** check that `.claude/skills` and `.agents/skills` copies of the custom skills do not drift. Checked 2026-12-14 on `90530d3`: all skills present in both folders are identical except `evals/`, which is kept only in the `.claude` copies (by design: evals are run from Claude). Re-check after any skill edit:
+```powershell
+foreach ($s in 'geo-business-consultant','phase-gate','release-readiness') { git diff --no-index --stat -- ".claude/skills/$s/SKILL.md" ".agents/skills/$s/SKILL.md" }
+```
+No output means no drift. `THIRD_PARTY_NOTICES.md` is complete for the current skills (closeout A-07, A-08); update it whenever a skill is added.
 

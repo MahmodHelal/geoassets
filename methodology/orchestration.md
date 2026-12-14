@@ -36,6 +36,8 @@
 | Implementation (per task) | Codex | tdd, diagnosing-bugs | Claude (code-review) | 04 | After management approval |
 | Exploratory, GIS, accessibility testing | AGY | playwright-cli; reference test-engineering | Claude + Human Owner | 05 | After build |
 | Release readiness | Claude | release-readiness | Human Owner | 06 | Before delivery |
+| QA skills research review (GeoAssets part) | Claude; Codex and AGY read-only | research, verification-before-completion | Human Owner | 00 | Done 2026-12-14, uncommitted, waiting for Human Owner review; see `qa-skills-research-review.md` |
+| Install `skill-scanner` and scan installed skills | Claude | — (steps in `qa-skills-research-review.md` §6.1) | Human Owner | 00 | Waiting for approval |
 | Third-party licence notices | Claude | — (no skill; reference cicd-deployment §7) | Human Owner | 00 | Done (closeout A-07, A-08); re-check when a skill is added |
 
 ## 4. When the Human Owner talks to Codex or AGY directly

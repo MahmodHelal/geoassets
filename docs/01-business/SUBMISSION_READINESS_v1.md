@@ -13,7 +13,7 @@ Date: 2026-12-14 · Prepared by: Claude (orchestrator) · Decides: Human Owner (
 | Human Owner approved publication | Yes for `3fd3613`, `1ed0399`, `13441e9` and `ad3a785` ("commit and push" in chat before each push) | Chat, 2026-12-14 |
 | Human Owner approved sharing with the BO | Yes: the Human Owner shared the repository with the manager (confirmed in chat, 2026-12-14) | Chat, 2026-12-14 |
 | Sent to the BO | **Yes, 2026-12-14**, by the Human Owner, as a link to the public repository. **Limitation:** the exact commit the manager first saw is not recorded. The link points to `main`, which was `13441e9` (v1.3) until `ad3a785` (v1.4) was pushed the same day; v1.4 changed wording only (no question, option, recommendation, ID or priority). The questionnaire header still shows the pre-submission status line, kept unchanged to preserve the submitted text | Chat, 2026-12-14; `git log` |
-| BO answers received | None yet; tracked per ID in [`BO_RESPONSES.md`](BO_RESPONSES.md) | `docs/decisions-log.md`: no business DEC-xx |
+| BO answers received | **Yes, 2026-12-14**: all 52 questions and 7 proposals, in one written reply; no conflicting answer | `docs/decisions-log.md` DEC-10–DEC-69; [`BO_RESPONSES.md`](BO_RESPONSES.md) |
 | Complete Business document approved | No (not written yet) | GATE-01-2026-12-14: NO-GO |
 
 ## Verdicts
@@ -22,7 +22,7 @@ Date: 2026-12-14 · Prepared by: Claude (orchestrator) · Decides: Human Owner (
 |---|---|---|---|
 | A | Questionnaire package ready for the Human Owner's final review? | **Yes** | v1.3 corrections done (A-17 to A-20, A-22); Codex re-review findings dispositioned (A-21, below). Open items are listed in the next row |
 | B | Shared with the manager? | **Done (2026-12-14)** | See the status record above. Disclosed open items that do not block: A-04 (DGA and Cartegraph not verified), A-06 (small transcription gaps) |
-| C | Business Analysis approved? | **No** | No BO answers; gate 01 → 02 is NO-GO ([GATE-01-2026-12-14](../gates/GATE-01-2026-12-14.md)) |
+| C | Business Analysis approved? | **Not yet** | Answers recorded; [Business Analysis v1.0](BUSINESS_ANALYSIS_v1.md) prepared for the BO's approval; gate 01 → 02 stays NO-GO until it is approved |
 | D | Technical Specification checkpoint ready? | **No** | Phases 02 and 03 have not started |
 | E | Implementation authorized? | **No** | Needs a recorded management approval of the Technical Specification (constitution, Principle III) |
 
@@ -147,7 +147,7 @@ This rates the **package and the method**, not the future product. "Meets" = the
 |---|---|---|
 | A | Package quality | **Ready, submitted 2026-12-14** |
 | B | Methodology readiness | **Ready for Phase 01 continuation**; later phases planned, not exercised |
-| C | Business Analysis approval | **Not started**: waiting for BO answers |
+| C | Business Analysis approval | **In progress**: answers received; BA v1.0 prepared for approval |
 | D | Product Design authorization | **No**: needs the Approved Business and gate 01 GO |
 | E | Technical Specification readiness | **No**: Phase 03 |
 | F | Implementation authorization | **No**: needs management approval of the Technical Specification |

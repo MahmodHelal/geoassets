@@ -22,7 +22,7 @@ A **responsive web application** (desktop and mobile browsers, Arabic and Englis
 
 **What happens next:** each answer is recorded as a decision → we write the Approved Business (features with acceptance criteria) from the official requirements plus your recorded decisions and approved changes → you approve the complete document once, by version → design → Technical Specification, which **stops for management review before any code is written**.
 
-**Open decisions:** all 52 questions and 7 proposals are awaiting answers. The most urgent: who registers assets (Q-05), what the Viewer sees (Q-08), the nearby-asset rule (Q-24), hosting (Q-35), data classification (Q-37), dates (Q-38) and who approves (Q-39).
+**Decisions:** the BO answered all 52 questions and 7 proposals on 2026-12-14; each answer is a decision in [`decisions-log.md`](docs/decisions-log.md) (DEC-10–DEC-69), tracked per question in [`BO_RESPONSES.md`](docs/01-business/BO_RESPONSES.md). The [Business Analysis v1.0](docs/01-business/BUSINESS_ANALYSIS_v1.md) ([Arabic copy](docs/01-business/client-copy-ar/BUSINESS_ANALYSIS_v1_AR.md)) turns them into features, rules, acceptance criteria, flows and NFRs, with two small follow-up questions (Q-53, Q-54), for the BO's approval.
 
 ## Project files
 
@@ -44,7 +44,7 @@ A **responsive web application** (desktop and mobile browsers, Arabic and Englis
 | # | Phase | Status | Gate |
 |---|---|---|---|
 | 00 | Methodology & Setup | ✅ Ready for Phase 01: skills installed for the three agents (pinned in `skills-lock.json`), 3 custom skills evaluated, constitution v1.1.0. Specialised coverage for later phases (GIS, QA, API, performance, CI/CD) is planned — see the [skill register](methodology/skill-selection.md#7-skill-register-status) | — |
-| 01 | Business Analysis | 🟡 Question package shared with the manager on 2026-12-14; awaiting answers (tracked in [`BO_RESPONSES.md`](docs/01-business/BO_RESPONSES.md)) | Approved Business (BO) |
+| 01 | Business Analysis | 🟡 BO answered all questions on 2026-12-14 (DEC-10–DEC-69); [Business Analysis v1.0](docs/01-business/BUSINESS_ANALYSIS_v1.md) prepared for the BO's approval | Approved Business (BO) |
 | 02 | Product Design | ⏳ | Approved Design |
 | 03 | Engineering Planning | ⏳ | ⛔ Management review before implementation |
 | 04 | Implementation | ⏳ | — |

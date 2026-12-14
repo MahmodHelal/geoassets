@@ -7,7 +7,7 @@ GeoAssets: a web system for managing geographic assets (registration on a map, s
 Official requirements: `docs/00-assignment/BUSINESS_REQUIREMENTS.md` (English translation; the Arabic original in `docs/00-assignment/original-ar/` is authoritative). Verbal guidance: `docs/00-assignment/VERBAL_GUIDANCE.md`.
 
 ## 2. Lifecycle (the backbone)
-Six phases, in order; each has written outputs and an approval. Details in `methodology/lifecycle.md`.
+Six phases, in order; each has written outputs and an approval. Details in `methodology/lifecycle.md`. The BO allows one overlap (DEC-48): Engineering Planning may start in parallel with the visual review of Product Design; Implementation still waits for explicit approval of Engineering Planning and the Technical Specification.
 01 Business Analysis → 02 Product Design → 03 Engineering Planning → 04 Implementation → 05 Testing & QA → 06 Release.
 
 spec-kit is the tool for specs/plan/tasks inside this lifecycle, not a replacement for it.
@@ -52,7 +52,7 @@ Antigravity owns future transcription and review of the project recordings and v
 List and reasons in `methodology/skill-selection.md`. Source and version of third-party skills in `skills-lock.json`.
 - Claude: `.claude/skills/` — Codex and Antigravity: `.agents/skills/`.
 - Do not install a new skill without reviewing its SKILL.md and scripts and getting approval.
-- **Every task uses its matching skill.** Before starting, find the task in the phase map of `methodology/skill-selection.md` §2 and invoke that skill (by name for the 🔒 manual-only ones). Examples: BO questions or answers → `geo-business-consultant`; moving to the next phase → `phase-gate`; delivery → `release-readiness`; specs/plans/tasks → `speckit-*`; claiming "done" → `verification-before-completion`.
+- **Use the matching skill where it adds value (DEC-69).** Before starting, find the task in the phase map of `methodology/skill-selection.md` §2 and use that skill (by name for the 🔒 manual-only ones) when it improves the result or its consistency; skip it for trivial tasks the rules in this file already cover. Do not review the same output more than once without a reason, and do not let routine coordination or approvals become a bottleneck. Examples: BO questions or answers → `geo-business-consultant`; moving to the next phase → `phase-gate`; delivery → `release-readiness`; specs/plans/tasks → `speckit-*`; claiming "done" → `verification-before-completion`.
 - If no installed skill fits, say so before starting and use the matching reference in `methodology/references/` instead. Do not install a skill to fill the gap without approval.
 - Record the skill (or "no skill: <reason>") in the task's entry in `docs/ai-usage-log.md`.
 

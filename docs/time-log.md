@@ -20,6 +20,8 @@
 | 2026-12-14 | 01 | Final closeout v1.3 and Codex re-review | Not measured |
 | 2026-12-14 | 01 | Final pre-share review (Codex + AGY) and v1.4 wording fixes | Not measured |
 | 2026-12-14 | 00–01 | Milestone audit after submission: tracker, evaluations, security record, measurement | See "Measured values" below; Claude session time measured as a whole, not per activity |
+| 2026-12-14 | 00 | QA skills research review (GeoAssets part), in parallel with Business Analysis | Codex 39 s + 264 s, AGY 341 s (measured, relay); Claude session time not measured separately |
+| 2026-12-14 | 01 | BO answers recorded as decisions; Business Analysis v1.0 (EN + AR) | Measured afterwards from the session log (see Measured values) |
 
 ## Measurement method (from 2026-12-14 onward)
 
