@@ -16,6 +16,7 @@ Source: the assignment + [`docs/00-assignment/VERBAL_GUIDANCE.md`](../docs/00-as
 - [GIS engineering](references/gis-engineering.md) — phases 01–05
 - [Test engineering](references/test-engineering.md) — phases 01, 03–05
 - [API contract review](references/api-contract-review.md) — phases 03–05
+- [CI/CD and deployment](references/cicd-deployment.md) — phases 03, 04, 06
 
 ## ID scheme (traceability)
 `F-xx` Feature → `D-xx` Screen → `T-xx` Task → `TC-xx` Test case → `B-xx` Bug → Release notes.

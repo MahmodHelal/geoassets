@@ -10,3 +10,4 @@
 | 2026-12-14 | 00 | Converting the repository to English and reviewing it | — |
 | 2026-12-14 | 00 | Constitution, skill register and corrections after an external review | — |
 | 2026-12-14 | 00 | GIS, QA and API reference checklists | — |
+| 2026-12-14 | 00 | CI/CD and deployment reference checklist | — |
