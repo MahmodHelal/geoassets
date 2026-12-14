@@ -39,7 +39,7 @@ Use this exact shape in the English source file:
 ```
 
 Rules that make a question good:
-- **Priority:** 🔴 blocks analysis/design, 🟡 needed before the technical plan, 🟢 we can proceed with the recommendation if the BO has no preference.
+- **Priority:** 🔴 blocks analysis/design, 🟡 needed before the technical plan, 🟢 low impact; the BO can accept it with a one-line written reply. Silence is never approval: it stays Pending until an explicit answer or a written delegation that names the decisions we may take.
 - **Options are real alternatives** that a reasonable client could pick, with the consequence visible in the wording. Pros/cons can go in a small table when options are not obvious.
 - **One decision per question.** If you need two answers, write two questions.
 - **The recommendation is a consultant's opinion with a reason**, grounded in research or in the project's constraints (simplicity, timeline, Saudi regulations) — not a default.

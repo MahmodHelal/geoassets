@@ -11,7 +11,7 @@
 - **Priority:**
   - 🔴 = blocks analysis and design; we need it first.
   - 🟡 = important before the technical plan.
-  - 🟢 = the recommendation can be adopted if you have no preference.
+  - 🟢 = low impact; you can accept our recommendation with a short written reply (e.g. "Agree with all 🟢 recommendations").
 - A **decisions table** at the end of the file can be filled in directly.
 
 ---

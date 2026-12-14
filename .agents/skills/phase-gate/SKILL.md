@@ -23,7 +23,7 @@ Your job is to inspect the repo and return an honest verdict. You do not fix thi
    - 02 Design → Business Owner
    - 03 Planning → Management (this is the STOP gate)
    - 04 Implementation → Human Owner review per PR
-   - 05 QA → exit criteria met (no open critical bugs)
+   - 05 QA → exit criteria met (no open Critical or High bugs unless the Human Owner accepted each one in writing as a DEC-xx; same policy as release-readiness)
    - 06 Release → runnable build verified
 4. **Traceability:** sample every ID in the phase outputs and check it points back:
    - F-xx cites BR line, DEC-xx or approved P-xx.

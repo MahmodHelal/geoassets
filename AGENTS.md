@@ -23,7 +23,7 @@ spec-kit is the tool for specs/plan/tasks inside this lifecycle, not a replaceme
 8. **Log:** any significant AI use in `docs/ai-usage-log.md`, and time in `docs/time-log.md`.
 
 ## 4. GIS rules (from TerraLabAI/geoai-skills, reference only)
-- Store coordinates in WGS84 (EPSG:4326), in lon/lat order in GeoJSON.
+- Keep three choices apart: the CRS for data exchange (GeoJSON uses WGS84, lon/lat order), the CRS for storage, and the method for distances. Storage CRS and distance method are decided in a Phase 03 ADR, not assumed.
 - Compute any distance or area in meters on geography/geodesic math, never in degrees.
 - The national KSA-GRF17 frame is an open question for the BO (Q-26); do not choose it yourself.
 - Do not pick PostGIS, Leaflet or any technology before comparing alternatives in Phase 03.
