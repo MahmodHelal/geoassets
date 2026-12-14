@@ -2,6 +2,7 @@
 
 | Date | Phase | Activity | Approx. duration |
 |---|---|---|---|
+| 2026-12-14 | 00 | Codex source verification and local AGY transcription-role documentation update (DEC-07) | Not measured |
 | 2026-12-08 | 00 | Kick-off meeting | 2:46 h |
 | 2026-12-09 → 12-11 | 00 | Receiving guidance (voice notes) and understanding the assignment | — |
 | 2026-12-14 | 00 | Local transcription of recordings, master prompt review, skills research and comparison, installation, repo creation | — |
@@ -12,3 +13,4 @@
 | 2026-12-14 | 00 | GIS, QA and API reference checklists | — |
 | 2026-12-14 | 00 | CI/CD and deployment reference checklist | — |
 | 2026-12-14 | 01 | Gap analysis with the consultant skill; 10 questions added | — |
+| 2026-12-14 | 00 | Orchestration protocol; first delegated runs (Codex review, AGY research) | — |

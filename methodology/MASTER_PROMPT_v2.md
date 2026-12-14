@@ -203,7 +203,7 @@ Adapt the model we already use; do not build an orchestration engine. Candidate 
 
 - **Claude:** lead, business analysis, context consolidation, planning, decision and spec review, quality-gate coordination.
 - **Codex:** technical analysis and feasibility, technical spec support, later implementation with developer tests, verification by actually running things.
-- **AGY:** research, independent requirement analysis, challenging assumptions, design alternatives, browser-based verification, independent QA.
+- **AGY:** recording transcription and spoken-guidance reconciliation (including checking partial transcripts), research, independent requirement analysis, challenging assumptions, design alternatives, browser-based verification, independent QA. Claude reviews extracted guidance. Follow the recording-handling rules in AGENTS.md and DEC-04; this responsibility does not authorize external upload or publication of raw recordings/full transcripts, and does not imply that transcription is complete.
 - **Mahmoud (human owner):** reviews outputs, approves methodology, talks to the BO, obtains real approvals, keeps scope, owns final quality.
 - **BO:** clarifies, decides, approves or rejects proposals and scope.
 

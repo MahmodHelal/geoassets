@@ -58,7 +58,7 @@ docs/02-design/ ...       Later phases
 | Participant (Human Owner) | Runs the lifecycle, talks to the BO, reviews and approves all AI output |
 | Claude | Orchestrator: analysis, planning, review, assigning work |
 | Codex | Implementation and independent technical review |
-| Antigravity | Research, design, GIS review, browser testing |
+| Antigravity | Recording transcription and spoken-guidance reconciliation; research, design, GIS review, browser testing |
 
 ## Notes
 - The repository is written in English. Client-facing copies for the Business Owner are kept in Arabic next to their English source.

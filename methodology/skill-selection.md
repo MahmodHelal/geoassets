@@ -131,6 +131,8 @@ npx skills@1.11.0 add pbakaus/impeccable -s impeccable -a claude-code antigravit
 | superpowers `brainstorming`, `using-git-worktrees` | ❌ | Do not fit our flow |
 
 ## 6. Work split between agents
+
+How tasks move between agents (routing, briefs, review, landing): [`orchestration.md`](orchestration.md).
 | Phase | Owner | Reviewer | Approval |
 |---|---|---|---|
 | 00 Recording transcription / guidance reconciliation | AGY | Claude; Human Owner resolves uncertain or conflicting guidance | Human Owner; business approvals retain their existing authority |

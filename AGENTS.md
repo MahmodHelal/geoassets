@@ -33,7 +33,20 @@ spec-kit is the tool for specs/plan/tasks inside this lifecycle, not a replaceme
 |---|---|
 | Claude | Orchestrator, business analysis, specs and plan, review, consolidation |
 | Codex | Independent technical review (read-only in phases 01–03), implementation and automated tests after approval |
-| Antigravity | Research and competitors, design and prototype, GIS review, browser testing |
+| Antigravity | Recording transcription and reconciliation of spoken guidance, research and competitors, design and prototype, GIS review, browser testing |
+
+### Orchestration (details: `methodology/orchestration.md`)
+- **Claude is the only integrator:** it routes every task, dispatches Codex (`codex-delegate`) and AGY (`agy-delegate`), reviews their output, edits `main` and commits. Codex and AGY never commit and never edit `main`'s working tree outside a delegated run.
+- If the Human Owner works with Codex or AGY directly, the agent works read-only or on a branch `agent/<codex|agy>/<topic>` and leaves a handoff note in `docs/handoffs/`; Claude reviews and lands it.
+- Every push needs the Human Owner's approval.
+
+### Recording transcription ownership
+Antigravity owns future transcription and review of the project recordings and voice notes, including checking existing partial transcripts. Claude reviews the extracted guidance and its impact on requirements and methodology. This assignment does not change the historical record of transcription already performed by Claude.
+- Use only recordings made available for this project through an authorized workflow. This role assignment does not authorize uploading private recordings or transcripts to an external service.
+- Keep raw recordings and full transcripts outside the public repository under DEC-04. Publish only the reviewed, appropriate project-guidance summary in `docs/00-assignment/VERBAL_GUIDANCE.md`.
+- Track each recording's coverage and timestamped evidence privately; identify uncertain words, missing segments, and conflicting statements rather than guessing.
+- Distinguish verbatim transcription, interpretation, and proposed changes. Escalate unresolved ambiguity to the Human Owner.
+- Do not mark a recording complete without checking its full duration. Do not treat transcription or an agent's interpretation as a new business approval.
 
 ## 6. Skills
 List and reasons in `methodology/skill-selection.md`. Source and version of third-party skills in `skills-lock.json`.
