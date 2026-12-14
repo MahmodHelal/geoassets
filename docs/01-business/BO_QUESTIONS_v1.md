@@ -1,6 +1,10 @@
 # GeoAssets — Questions and Proposals for the Business Owner
 
-> **Status:** Draft v1 — not sent yet. To be reviewed by the Human Owner before sending. Updated 2026-12-14 after a gap analysis ([`GAP_ANALYSIS_v1.md`](GAP_ANALYSIS_v1.md)): Q-42–Q-51 added, Q-28 and Q-33 recommendations revised.
+> **Status:** Draft v1.1 — not sent yet. To be reviewed by the Human Owner before sending.
+> **Revision notes:**
+> - v1.0 (2026-12-14): Q-01–Q-41 and P-01–P-07, written before the project's consultant skill existed.
+> - v1.0 + gap pass (2026-12-14): Q-42–Q-51 added with the `geo-business-consultant` skill ([`GAP_ANALYSIS_v1.md`](GAP_ANALYSIS_v1.md)); Q-28 and Q-33 revised.
+> - v1.1 (2026-12-14): after an independent read-only review by Codex and a review by Claude. No question was removed or renumbered. Questions that held several decisions now have lettered subitems (e.g. Q-24a–Q-24g) so each can be answered on its own. Changed: Q-01, Q-02, Q-03, Q-04, Q-07, Q-08, Q-09, Q-10, Q-14–Q-21, Q-23–Q-30, Q-32–Q-47, Q-49–Q-51. Priorities raised to 🟡: Q-04, Q-09, Q-15, Q-19, Q-33, Q-36. Proposals now state cost and source.
 > **Reference:** the official business requirements ([`BUSINESS_REQUIREMENTS.md`](../00-assignment/BUSINESS_REQUIREMENTS.md)), as received, unmodified.
 > **Principle:** we have not assumed any answer. Every "recommendation" below is a consultant's opinion based on a study of similar systems, and it only applies once you approve it.
 > **Client copy:** the formal Arabic version for sending is [`client-copy-ar/BO_QUESTIONS_v1_AR.md`](client-copy-ar/BO_QUESTIONS_v1_AR.md). This English file is the source; any change here must be mirrored there.
@@ -11,8 +15,16 @@
 - **Priority:**
   - 🔴 = blocks analysis and design; we need it first.
   - 🟡 = important before the technical plan.
-  - 🟢 = low impact; you can accept our recommendation with a short written reply (e.g. "Agree with all 🟢 recommendations").
+  - 🟢 = low impact; you can accept our recommendation with a short written reply (e.g. "Agree with all 🟢 recommendations"). No reply is not taken as agreement.
+- Where a question has subitems, answer each one (e.g. `Q-24a: 5 m`, `Q-24c: B`), or write "Q-24: agree with the recommendation".
+- Each answer is recorded as a decision when it arrives; the complete Approved Business document is then approved once, by version (see Q-39).
 - A **decisions table** at the end of the file can be filled in directly.
+
+---
+
+## Decisions needed first
+
+These 🔴 questions block the analysis; if time is short, please start with them: **Q-05** (who registers assets), **Q-08** (what the Viewer sees), **Q-10** (asset number), **Q-16** (history), **Q-17** (deletion), **Q-24** (nearby assets), **Q-32** (mobile use), **Q-35** (hosting), **Q-37** (data classification), **Q-38** (dates) and **Q-39** (approval). The rest are listed in the decisions table at the end.
 
 ---
 
@@ -22,26 +34,31 @@
 The text says "inventory field assets, record their data and locations, and track their condition".
 Is this version **inventory and condition tracking only**, or is maintenance management (reports or work orders) expected later?
 - A) Inventory and condition tracking only.
-- B) Inventory and condition tracking, designed so maintenance can be added later.
+- B) Inventory and condition tracking now; maintenance may be requested later as a separate scope.
 - C) Includes maintenance from now.
 
-**Our recommendation:** (B). Keeps the first version simple without closing the door on expansion.
+**Our recommendation:** (B). Keeps the first version simple. It does not commit us to extra design work for maintenance now; if you want specific future compatibility, please name it.
 
 **Q-02 🟡 Geographic coverage**
-What area does the organization cover (a city, a municipality, or several regions)? Should registering an asset outside that area be prevented?
-- A) No restriction.
-- B) Warning when registering outside the boundary.
-- C) Block registration outside the boundary.
+- **Q-02a** What area does the organization cover (a city, a municipality, or several regions)? Please send the approved boundary if one exists.
+- **Q-02b** What happens when an asset is registered outside that area?
+  - A) No restriction.
+  - B) Warning when registering outside the boundary.
+  - C) Block registration outside the boundary.
 
-**Our recommendation:** (B) if you have an approved boundary, otherwise (A).
+**Our recommendation:** Q-02b (B) if you have an approved boundary, otherwise (A).
 
 **Q-03 🟡 Existing data**
 Are assets already recorded somewhere (Excel, a GIS system, or on paper)? Roughly how many?
 **Why we ask:** if so, **importing the data** with validation before saving becomes very valuable (proposal P-05). If not, we defer it.
+**Our recommendation:** please tell us what exists; we suggest import (P-05) only if there are more records than can reasonably be entered by hand.
 
-**Q-04 🟢 Integration**
+**Q-04 🟡 Integration**
 Is integration with any other platform or system required (the organization's GIS platform, or municipal systems)?
-**Our recommendation:** no integration in the first version.
+- A) No integration in the first version.
+- B) Integration required (please name the system and what must be exchanged).
+
+**Our recommendation:** (A). Any integration needs access, data agreements and its own testing, so it should be a separate, explicit decision.
 
 ---
 
@@ -66,11 +83,13 @@ Who creates user accounts and assigns their roles?
 **Our recommendation:** (A). Integrating with Nafath requires approval through official channels and does not suit a first version.
 
 **Q-07 🟡 Login and security**
-Does the organization have a specific policy for passwords, session timeout, locking an account after failed attempts, or two-factor authentication?
-**Our recommendation:** a standard policy: strong passwords, session timeout after inactivity, and a temporary lock after failed attempts. Two-factor authentication optional.
+- **Q-07a** Does your organization have a security policy that applies to this system (passwords, session timeout, account lock after failed attempts, two-factor authentication)? If yes, please share the relevant parts.
+- **Q-07b** If there is none: may we propose a policy in the technical plan for your approval?
+
+**Our recommendation:** Q-07b yes. We would propose strong passwords, a session timeout after inactivity and a temporary lock after failed attempts, with exact values for your approval.
 
 **Q-08 🔴 What can the Viewer see?**
-The text gives the administrator "all data **and indicators**", and gives the Viewer "assets, search and the map" without mentioning indicators. Please specify what is allowed:
+The text gives the administrator "all data **and indicators**", and gives the Viewer "assets, search and the map" without mentioning indicators. Please answer each item:
 
 | Item | Allowed? |
 |---|---|
@@ -80,23 +99,30 @@ The text gives the administrator "all data **and indicators**", and gives the Vi
 | All areas (or a specific area) | ? |
 | Data export (if approved) | ? |
 
-**Our recommendation:** the Viewer sees the indicators, photos and notes for all areas, and cannot export data. The data here is for viewing and is not personal, but the decision is yours depending on the data classification (Q-37).
+**Our recommendation:** the Viewer sees the indicators for all areas and cannot export data. Whether the Viewer sees **photos and notes** depends on your data classification (Q-37) and the photo rules (Q-13): photos and free-text notes can contain personal or sensitive details (people, vehicle plates, names), so we do not assume they are safe to show.
 
-**Q-09 🟢 Multiple administrators**
-Is there more than one System Administrator? Does the administrator also manage user accounts (add, disable, change role)?
-**Our recommendation:** yes to both.
+**Q-09 🟡 Administrators**
+- **Q-09a** Is there more than one System Administrator? Does the administrator also manage user accounts (add, disable, change role)? (Who creates accounts is asked in Q-06.)
+- **Q-09b** If two administrators edit the same asset at the same time, what should happen?
+  - A) The later save replaces the earlier one.
+  - B) The second person is warned that the asset changed and reviews it before saving.
+  - C) Only one person can edit an asset at a time.
+
+**Our recommendation:** Q-09a: yes to both, so the organization does not depend on one person. Q-09b: (B), so no condition update is lost without anyone noticing, without the complexity of locking. How this is built is decided later in the technical plan.
 
 ---
 
 ## C. Asset data
 
-**Q-10 🔴 Asset number**
-- A) Entered manually (does the organization have existing numbering or tags?).
-- B) Generated automatically by the system (e.g. `LGT-000123` per category).
-- C) Automatic, with an optional field for an old reference number.
+**Q-10 🔴 Asset number and name**
+- **Q-10a** How is the asset number created?
+  - A) Entered manually (does the organization have existing numbering or tags?).
+  - B) Generated automatically by the system (e.g. `LGT-000123`).
+  - C) Automatic, with an optional field for an old reference number (an addition to the text).
+- **Q-10b** Must the asset number be **unique** across the system, and stay unchanged if the asset's category is corrected later?
+- **Q-10c** May two assets have the **same name** (e.g. "Street light")?
 
-In all cases: must it be **unique** across the system?
-**Our recommendation:** (C), unique. Prevents duplicate numbers and keeps any previous numbering.
+**Our recommendation:** Q-10a (C); Q-10b yes to both, so a number always points to the same asset; Q-10c yes, names may repeat, because the number identifies the asset and similar assets often share a name.
 
 **Q-11 🔴 Mandatory fields**
 Which fields are mandatory at registration?
@@ -126,15 +152,16 @@ The system is bilingual. Are the **asset name and notes** written in one languag
 **Our recommendation:** one photo in the first version, from the camera or a file, with a reasonable maximum size and a simple privacy notice.
 
 **Q-14 🟡 Registration date**
-- A) Date entered into the system (automatic).
-- B) Date of the field survey (entered by the user).
+- **Q-14a** What does the date mean?
+  - A) The date the asset was entered into the system (automatic).
+  - B) The date of the field survey (entered by the user).
+- **Q-14b** How is it displayed: Gregorian, Hijri, or both?
 
-Display: Gregorian, Hijri, or both?
-**Our recommendation:** (A) automatic, displayed in Gregorian with the option to show Hijri.
+**Our recommendation:** Q-14a (A) automatic; Q-14b Gregorian, with Hijri as an optional display (this adds some work).
 
-**Q-15 🟢 Statuses**
+**Q-15 🟡 Statuses**
 Is the list of three statuses **fixed**, or can the administrator add statuses? What is the default status of a new asset?
-**Our recommendation:** fixed. No default status; the user chooses.
+**Our recommendation:** fixed, because the indicators, map colors and filters are built on these three. No default status; the user chooses.
 
 **Q-16 🔴 Condition tracking and change history**
 The text says "track their condition". Is showing the **current status** enough, or is a **history** of status changes required (who changed it and when)?
@@ -142,60 +169,65 @@ The text says "track their condition". Is showing the **current status** enough,
 - B) History of status changes.
 - C) History of all changes to the asset.
 
-**Our recommendation:** (C) in a simple form: who changed it, when, and what changed. Low cost and high value for accountability.
+**Our recommendation:** (C) in a simple form: who changed it, when, and what changed. It supports accountability; it adds storage, a history view and tests, so it is an addition you should approve explicitly. Several other answers (Q-18, Q-42, Q-43) depend on this choice.
 
 **Q-17 🔴 Deletion**
-- A) Permanent deletion (with confirmation).
-- B) Soft deletion (archiving) with the ability to restore.
+- **Q-17a** How is an asset deleted?
+  - A) Permanent deletion (with confirmation).
+  - B) Soft deletion (archiving) with the ability to restore.
+- **Q-17b** Do deleted assets count in the indicators?
 
-Should deleted assets count in the indicators?
-**Our recommendation:** (B), and they are not counted in the indicators.
+**Our recommendation:** Q-17a (B); Q-17b no.
 
 **Q-18 🟢 Moving an asset's location**
-Can an existing asset's location change (relocation or correction)? Should the previous location be kept?
-**Our recommendation:** editing is allowed, and the change is kept in the change history (Q-16).
+Can an existing asset's location change (relocation or correction)?
+**Our recommendation:** yes. Whether the previous location is kept depends on your answer to Q-16 (kept if you choose B or C).
 
-**Q-19 🟢 Location geometry**
+**Q-19 🟡 Location geometry**
 Are all assets **points**, or are there linear or area assets (such as networks or parks)?
-**Our recommendation:** points only in the first version, which is what the examples in the text suggest (poles, trees, signboards).
+**Our recommendation:** points only in the first version, which is what the examples in the text suggest (poles, trees, signboards). Lines or areas would change the data model, the map and the duplicate check.
 
-**Q-42 🟡 Replacing an asset**
+**Q-42 🟡 Replacing an asset** — *type: clarification*
 The text lists "Out of service" as a status (BR-3) but does not say what happens when an asset is **replaced** (e.g. a pole knocked down and a new one installed in the same place).
-- A) Edit the same record (new photo and status); the change history keeps the old data.
-- B) Mark the old asset "Out of service" (or delete it) and register the new one as a new asset with a new number.
-- C) (B), plus a "replaced by / replaces" link between the two records.
+- A) Edit the same record (new photo and status).
+- B) Keep the old asset as "Out of service" and register the new one as a new asset with a new number.
+- C) Delete the old asset and register the new one.
+- D) (B), plus a "replaced by / replaces" link between the two records (an addition).
 
-**Our recommendation:** (B). Each number stays tied to one physical asset, and the nearby-asset check (Q-24) shows the old record so the user confirms a replacement instead of creating an accidental duplicate. (C) is worth it only if you need replacement reports.
+**Our recommendation:** (B). Each number stays tied to one physical asset, the old record still counts under "Out of service", and the nearby-asset check (Q-24) shows it so the user confirms the replacement instead of creating an accidental duplicate. Whether the old data is visible as history depends on Q-16.
 
-**Q-43 🟢 Changing the status of many assets at once**
+**Q-43 🟢 Changing the status of many assets at once** — *type: optional addition*
 After an event (e.g. a storm), many assets may need the same status. Is a bulk status change needed?
 - A) No, one asset at a time.
-- B) Yes, for assets selected from a search result (administrator only), with each change kept in the history.
+- B) Yes, for assets selected from a search result (administrator only).
 
 **Our recommendation:** (A) in the first version, to keep it simple. (B) can be added later if this situation is common.
 
-**Q-44 🟢 Note when the status changes**
+**Q-44 🟢 Note when the status changes** — *type: optional addition*
 When an asset's status changes (e.g. to "Needs maintenance"), must the user explain it?
 - A) Nothing required.
-- B) A note is required when changing to "Needs maintenance" or "Out of service".
-- C) A note and a new photo are required.
+- B) A short reason is required when changing to "Needs maintenance" or "Out of service".
+- C) A reason and a new photo are required.
 
-**Our recommendation:** (B). The reason for the change is what maintenance teams need, and it costs one line. A new photo every time slows field work.
+**Our recommendation:** (B). We expect the reason to help whoever follows up on the asset (our assumption); it is stored with the status change, separate from the asset's notes. A new photo every time would slow field work.
 
 ---
 
 ## D. Categories
 
 **Q-20 🟡 Category data**
-What is needed for each category? (Arabic and English name, a map icon or symbol, a description.) Are categories a single level, or are there sub-categories? Does each category have its own fields (e.g. lamp type or tree species)?
-**Our recommendation:** a bilingual name and an icon, single level, and no category-specific fields in the first version. Category-specific fields multiply the complexity of registration and reporting.
+- **Q-20a** What is needed for each category? (Arabic and English name, a map icon, a description.)
+- **Q-20b** Are categories a single level, or are there sub-categories?
+- **Q-20c** Does each category need its own fields (e.g. lamp type or tree species)?
+
+**Our recommendation:** Q-20a bilingual name and icon; Q-20b single level; Q-20c no in the first version, because category-specific fields multiply the complexity of registration and reporting.
 
 **Q-21 🔴 Deleting a category that has assets**
-- A) Deletion is blocked while assets are linked to it.
-- B) The category is deactivated (hidden for new assets) and existing assets keep it.
+- A) Deletion is blocked while assets are linked to it; nothing else.
+- B) Deletion is blocked, but the category can be deactivated (hidden for new assets) while existing assets keep it.
 - C) The assets must be moved to another category before deletion.
 
-**Our recommendation:** (A) together with (B).
+**Our recommendation:** (B). No asset is left without a category, and unused categories stop appearing.
 
 ---
 
@@ -209,76 +241,83 @@ The text says "set the asset's geographic location when registering it". Which m
 
 **Our recommendation:** (B), showing the location accuracy and allowing the pin to be adjusted before saving.
 
-**Q-23 🟡 Required accuracy**
-Is normal phone accuracy (a few meters) enough, or is higher accuracy required (GNSS devices or the KSA-CORS network)?
-**Why we ask:** low accuracy weakens detection of nearby assets.
-**Our recommendation:** phone accuracy is enough for the first version, with the accuracy value shown to the user.
+**Q-23 🟡 Location tolerance**
+How far can a recorded location be from the real one and still be acceptable (e.g. 3 m, 10 m)? If a phone reports a worse accuracy than that, should the system warn the user or prevent saving?
+**Why we ask:** phone GPS accuracy varies (often several meters); the tolerance affects the nearby-asset check (Q-24).
+**Our recommendation:** show the accuracy reported by the phone and warn (not block) when it is worse than the tolerance you set; higher-accuracy equipment only if you require it.
 
-**Q-24 🔴 Nearby assets (duplicate prevention)** — the most important rule that needs your decision:
-1. **Distance:** at what distance are two assets considered "nearby"? (e.g. 3 m, 5 m, 10 m, or different per category.)
-2. **Scope:**
-   - A) Same category only.
-   - B) All assets.
-3. **System behavior:**
-   - A) Block saving.
-   - B) A warning showing the nearby assets (photo, number and distance), with the choice to "open the existing asset" or "confirm it is a new asset".
-   - C) Show nearby assets without a warning.
-4. Does the rule also apply when an asset's location is **edited**?
-5. Should the reason for continuing despite the warning be recorded?
+**Q-24 🔴 Nearby assets (duplicate prevention)** — the most important rule that needs your decision. Please answer each part:
+- **Q-24a Distance:** at what distance are two assets "nearby"? (e.g. 3 m, 5 m, 10 m, or different per category.)
+- **Q-24b Scope:** A) same category only; B) all assets.
+- **Q-24c Behavior:** A) block saving; B) a warning showing the nearby assets (photo, number and distance), with the choice to open the existing asset or confirm it is new; C) show nearby assets without a warning.
+- **Q-24d Override:** if saving continues despite the warning, must a reason be recorded? Who may continue?
+- **Q-24e Edit:** does the rule also apply when an asset's location is **edited**?
+- **Q-24f Changing the distance later:** may the administrator change the distance after delivery?
+- **Q-24g Restricted areas (only if Q-08 limits areas):** when the nearby asset is in an area the user may not see, what should the warning reveal? A) nothing; B) a general warning asking an administrator to check, without showing the other asset's details.
 
-**Our recommendation:** same category, with **5 m** as an initial value the administrator can change. Behavior (B) without blocking, because blocking could reject real neighboring assets (consecutive street-light poles, for example). Applies on add and edit, and the reason for continuing is saved. **The distance is a number that needs your decision.**
+**Our recommendation:** Q-24a **5 m** as a starting value (a number that needs your decision); Q-24b same category; Q-24c (B), because blocking could reject real neighboring assets (consecutive street-light poles, for example); Q-24d yes, a short reason, by anyone allowed to register assets; Q-24e yes; Q-24f yes; Q-24g (B).
 
 **Q-25 🟡 Base map**
-Does the organization have an approved base map or license (such as ArcGIS or the General Authority for Survey and Geospatial Information maps)? Is a street map, aerial imagery, or both required?
-**Our recommendation:** streets + aerial imagery, from a source to be chosen in the technical plan based on your answer.
+- **Q-25a** Does the organization have an approved base map or license (such as ArcGIS or the General Authority for Survey and Geospatial Information maps)? Is a street map, aerial imagery, or both required?
+- **Q-25b** May real asset locations be sent to an external map provider when the map is displayed?
+  - A) Only to providers your organization approves.
+  - B) No external processing of real asset data.
+  - C) External services for demonstration data only, until you approve one for real data.
 
-**Q-26 🟡 Coordinate reference system**
-Must coordinates be stored or exported in the national reference frame **KSA-GRF17** (General Authority for Survey and Geospatial Information), or is WGS84, used by web and mobile maps, enough?
-**Our recommendation:** WGS84 for the first version, unless you require otherwise.
+**Our recommendation:** Q-25a streets + aerial imagery, from a source chosen in the technical plan based on your answer; Q-25b (A), with the provider named for your approval.
+
+**Q-26 🟡 Coordinate standards**
+Does your organization require a specific coordinate reference system for **data you receive or deliver** (for example the national frame **KSA-GRF17** of the General Authority for Survey and Geospatial Information), or must the system exchange data with a GIS platform that uses one?
+- A) No specific requirement; standard web/GPS coordinates (WGS84) are acceptable for exchange.
+- B) Data must be deliverable in a named system (please specify).
+- C) Must match an existing organizational GIS (please name it).
+
+**Our recommendation:** (A) unless you have an organizational standard. How coordinates are stored and how distances are calculated inside the system are technical decisions we will document in the technical plan.
 
 **Q-27 🟡 Search and filtering**
-Which fields are searched? (Asset number, name, notes.) Which criteria are used for filtering? (Category, status, registration date, area or district, an area drawn on the map.)
-**Our recommendation:** search by number and name, handling Arabic spelling variants (أ/إ/ا, ة/ه, ى/ي), and filter by category, status and date. Filtering by a drawn area is deferred.
+- **Q-27a** Which fields are searched? (Asset number, name, notes.)
+- **Q-27b** Which filters are needed? (Category, status, registration date, area or district, an area drawn on the map.)
+
+**Our recommendation:** Q-27a number and name, handling Arabic spelling variants (أ/إ/ا, ة/ه, ى/ي); Q-27b category, status and date. Filtering by a drawn area is deferred.
 
 **Q-28 🟢 Distinguishing assets on the map**
-Status is shown by color (green = good, orange = needs maintenance, red = out of service), and category by icon. When zoomed out, nearby points are grouped (clustering) showing their count. Is this acceptable?
-**Our recommendation:** yes, with one addition: status is also shown by the marker's shape or a label, not by color alone (for color-blind users and screens in bright sunlight; see Q-36). 10,000 points without clustering slow the display and make it hard to read.
+We propose: status shown by color **and** by the marker's shape or a label (green = good, orange = needs maintenance, red = out of service), and category by icon. When zoomed out, nearby points are grouped (clustering) showing their count. Is this acceptable?
+**Our recommendation:** yes. Not relying on color alone helps color-blind users and screens in bright sunlight (see Q-36); 10,000 points without clustering slow the display and make it hard to read.
 
-**Q-45 🟡 Duplicates found after registration**
+**Q-45 🟡 Duplicates found after registration** — *type: clarification*
 Even with the nearby-asset check (Q-24), two records for the same asset may be discovered later. How are they resolved?
 - A) The administrator deletes one of them, under the deletion rule in Q-17.
-- B) A "merge" that keeps one record and moves the other's history and photo to it.
+- B) A "merge" that keeps one record and moves the other's data to it (an addition).
 
-**Our recommendation:** (A). Merging is complex for a first version, and with soft deletion (Q-17) a wrong deletion can be restored.
+**Our recommendation:** (A). Merging is complex for a first version; if you choose soft deletion in Q-17, a wrong deletion can be restored.
 
-**Q-46 🟢 Asset list next to the map**
-The text asks for search and browsing on the map (BR-2, BR-5). Is a list (table) view of assets also needed, with the same search and filters, and sorting?
+**Q-46 🟢 Asset list next to the map** — *type: clarification*
+The text asks for search and browsing on the map (BR-2, BR-5). Should search results also appear in a list (table) with sorting?
 - A) Map only.
 - B) Map and list, with switching between them.
 
-**Our recommendation:** (B). A list is faster for finding an asset by number, works better on small screens and with screen readers, and is where export happens (Q-30).
+**Our recommendation:** (B). A list is faster for finding an asset by number and works better on small screens and with screen readers.
 
 ---
 
 ## F. Dashboard
 
 **Q-29 🟡 Interactive indicators**
-- A) Static numbers and charts, as in the text.
-- B) Clicking an indicator (e.g. "Needs maintenance") shows the related assets on the map or in a list.
+- **Q-29a** A) Counts only, as in the text. B) Clicking an indicator (e.g. "Needs maintenance") shows the related assets on the map or in a list.
+- **Q-29b** Are dashboard filters (date, area) needed?
 
-Are filters (date, area) needed?
-**Our recommendation:** (B), without extra filters. High value at limited cost.
+**Our recommendation:** Q-29a (B), an addition with high value at limited cost; Q-29b no.
 
 **Q-30 🟡 Export and reports**
 Does the administrator need to export the asset list (Excel/CSV) or search results? Or printed reports?
-**Our recommendation:** Excel/CSV export of search results for the administrator only, and no printed reports in the first version.
+**Our recommendation:** Excel/CSV export of search results for the administrator only (an addition to the text), and no printed reports in the first version. Export does not depend on the list view in Q-46.
 
-**Q-47 🟢 Dashboard: category by status**
+**Q-47 🟢 Dashboard: category by status** — *type: optional addition*
 The text asks for the number of assets by category and by status separately (BR-6). Is a combined view needed (e.g. how many street-light poles need maintenance)?
 - A) Separate counts only, as in the text.
 - B) Also a small category × status table.
 
-**Our recommendation:** (B). It answers the most common question ("what needs maintenance, and of which type?") with one small table.
+**Our recommendation:** (B). We expect "what needs maintenance, and of which type?" to be a frequent question (our assumption); one small table answers it.
 
 ---
 
@@ -289,33 +328,48 @@ What is the default language? Can the user switch at any time, with the choice s
 **Our recommendation:** Arabic by default (right-to-left), with switching and the choice saved.
 
 **Q-32 🔴 Mobile use**
-Who uses the system on mobile, and for what? (Field registration, or viewing only.) Do users work in areas with weak connectivity?
-- A) Connectivity is usually available.
-- B) Frequent outages that require working offline.
+- **Q-32a** Who uses the system on mobile, and for what? (Field registration, or viewing only.)
+- **Q-32b** How is connectivity in the field? A) usually available; B) frequent outages.
+- **Q-32c** If outages are frequent: is working offline required in the first version?
 
-**Our recommendation:** if (A): no offline mode in the first version, but protect data entry when saving fails (no data loss, and retry without creating duplicates). Full offline support is complex and needs its own study.
+**Our recommendation:** if Q-32b is (A): no offline mode in the first version, but data entry is protected when saving fails (no data loss, and retry without creating duplicates). Full offline support is complex and needs its own study.
 
-**Q-33 🟢 The 50 users**
-Is this the total number of registered users or concurrent users? How many are administrators? Is growth expected?
-**Our recommendation:** plan for 50 registered users in total (fewer at the same time), a small scale that needs no complex architecture. Please confirm, or tell us how many users may work at the same time.
+**Q-33 🟡 The 50 users**
+- **Q-33a** How many user accounts in total, and how many are administrators?
+- **Q-33b** At the busiest time, how many users may be working at the same moment, and when does that happen (e.g. start of a shift)?
+- **Q-33c** Is growth expected in users or assets?
 
-**Q-34 🟡 Performance**
-Are there specific response-time expectations?
-**Our recommendation:** the map and lists load within a few seconds on a normal mobile connection.
+**Our recommendation:** please confirm the numbers. Until you do, we will not treat "50 users" as 50 users working at the same time; the performance tests will use the figure you give in Q-33b.
+
+**Q-34 🟡 Performance expectations**
+For each action, which expectation fits your users? Please also say the usual connection (office network, or 4G in the field).
+
+| Action | A) about 2 seconds | B) about 5 seconds | C) no specific expectation |
+|---|---|---|---|
+| Opening the map with all assets | | | |
+| Search results | | | |
+| Saving an asset with its photo | | | |
+| Opening the dashboard | | | |
+
+**Our recommendation:** (B) for opening the map on 4G and (A) for the other actions. After your answer we turn it into measurable test criteria (for example, the share of requests that must meet the time, with 10,000 assets and the users from Q-33b) and present them in the technical plan for your approval.
 
 **Q-35 🔴 Hosting**
-Must hosting be inside the Kingdom (the organization's data center or an approved government cloud)?
-**Why we ask:** Saudi regulations restrict processing government data on servers outside the Kingdom.
-For this assignment: is delivering a version that runs locally (e.g. Docker), with the hosting requirements documented, enough?
-**Our recommendation:** yes, deliver a locally runnable version and document the in-Kingdom hosting requirements.
+- **Q-35a** Does your organization require the system and its data to be hosted inside the Kingdom (its own data center or an approved government cloud)? Please tell us which policies apply to you; Saudi government entities are commonly subject to data-residency and cybersecurity requirements (for example from the National Cybersecurity Authority and the National Data Management Office), but applicability is for you to confirm.
+- **Q-35b** For this assignment, is delivering a version that runs locally (e.g. with Docker), with the hosting requirements documented, acceptable?
 
-**Q-36 🟢 Accessibility**
-Is compliance with WCAG 2.1 level AA, adopted by government entities, required?
-**Our recommendation:** follow the basics (color contrast, not relying on color alone to show status, keyboard navigation) without a full formal audit.
+**Our recommendation:** Q-35a: we follow your answer; Q-35b: yes.
+
+**Q-36 🟡 Accessibility**
+- **Q-36a** Does your organization require a specific accessibility standard or level? (WCAG level AA, version 2.1 or 2.2, is commonly referenced for Saudi government digital services; please confirm what applies to you.)
+- **Q-36b** Is a formal accessibility audit or report required at delivery?
+
+**Our recommendation:** Q-36a: follow the basics (color contrast, not relying on color alone, keyboard navigation, labels) unless you require a level; Q-36b no formal audit in the first version.
 
 **Q-37 🔴 Data classification and protection**
-Locations and photos of infrastructure assets may be classified as **restricted** data under national data classification policies. How do you classify them? Is an audit log of logins and operations required?
-**Our recommendation:** treat them as "restricted": no access without login, encrypted connections, and an audit log of sensitive operations (add, edit, delete, permission changes).
+- **Q-37a** How does your organization classify asset locations and photos? (National data classification policies define levels such as Public and Restricted; infrastructure locations may need protection.)
+- **Q-37b** Is an audit log of logins and operations required?
+
+**Our recommendation:** until you classify the data, treat it as restricted: no access without login, encrypted connections; Q-37b yes, for sensitive operations (add, edit, delete, permission changes).
 
 **Q-48 🟢 Digits in the Arabic interface**
 In Arabic, which digits are shown: Arabic-Indic (١٢٣) or Western (123)? This affects asset numbers, counts, dates and coordinates.
@@ -325,36 +379,44 @@ In Arabic, which digits are shown: Arabic-Indic (١٢٣) or Western (123)? This 
 
 **Our recommendation:** (B). Asset numbers and coordinates are typed, searched and copied, and mixing two digit sets causes search and data-entry errors.
 
-**Q-49 🟡 Supported browsers and devices**
+**Q-49 🟡 Supported browsers and devices** — *type: clarification*
 The system runs in the browser on desktop and mobile (BR-7). Which browsers and devices must be supported? Does the organization use any old devices or a specific browser?
-**Our recommendation:** the latest two versions of Chrome, Edge and Safari, on desktop and on Android and iPhone phones. We will test on this list; anything else needs your request.
+**Our recommendation:** the latest two major versions, at the delivery date, of Chrome and Edge on desktop and Android, and Safari on iPhone and desktop. If you approve this list, we test on it; anything else needs your request.
 
-**Q-50 🟡 Backup, retention and recovery**
-The text asks for data protection (BR-7) but not for recovery. Please confirm:
-- How often data and photos are backed up (e.g. daily).
-- The maximum acceptable data loss after a failure (e.g. one day of entries) and the time to restore (e.g. one working day).
-- How long deleted assets and change history are kept.
+**Q-50 🟡 Backup, recovery and retention** — *type: clarification*
+The text asks for data protection (BR-7) but not for recovery.
+- **Q-50a** Recovery targets: the maximum acceptable data loss after a failure, and the time to restore service.
+- **Q-50b** Backup: how often data and photos are backed up, and for how long backups are kept.
+- **Q-50c** Retention: how long deleted assets and change history are kept.
 
-**Our recommendation:** daily backup of data and photos, kept for 30 days, with a restore tested before delivery. Deleted assets and history are kept until you decide otherwise. For this assignment, the procedure is documented and demonstrated on the locally runnable version (Q-35).
+**Our recommendation:** Q-50a at most one day of entries lost, and service restored within one working day; Q-50b daily, kept 30 days, with a restore tested before delivery; Q-50c please decide: keeping them indefinitely helps accountability but keeps personal or sensitive data longer. For this assignment, the procedure is documented and demonstrated on the locally runnable version (Q-35b).
 
 ---
 
 ## H. Delivery and approval
 
 **Q-38 🔴 Dates**
-The technical specification review was planned for Sunday 13/12. What are the approved dates now for the review and for final delivery?
+The technical specification review was planned for Sunday 13/12, which has passed. Please give the current dates for:
+- **Q-38a** your answers to these questions;
+- **Q-38b** the technical specification review (management checkpoint);
+- **Q-38c** final delivery.
 
-**Q-39 🔴 Approval channel**
-How do we record your approval of each phase (written message, email, or a GitHub comment)? Who is authorized to approve?
+**Q-39 🔴 Approval**
+- **Q-39a** Who is authorized to approve business decisions and each phase?
+- **Q-39b** Which written channel counts as approval (email, written message, or a GitHub comment)?
+- **Q-39c** Do you approve answers one by one, followed by one approval of the complete Approved Business version?
+
+**Our recommendation:** Q-39b email from the authorized approver; Q-39c yes: each answer is recorded as a decision when it arrives, and the complete document is approved once, by version.
 
 **Q-40 🟡 Sample data**
 Will you provide sample data (assets and categories), or should we create realistic test data for demos and testing?
+**Our recommendation:** we create synthetic test data (no real locations) unless you provide an approved sample.
 
 **Q-41 🟡 Acceptance criteria**
 How will you accept the system? (A demo with defined scenarios, or a list of requirements reviewed one by one.)
-**Our recommendation:** a demo with scenarios built on the approved features, plus a matrix linking each requirement to its test.
+**Our recommendation:** a demo with scenarios built on the approved features, plus a simple list linking each requirement to the test that shows it. This is lightweight traceability, not the full quality matrix, which is deferred.
 
-**Q-51 🟢 User guide and training**
+**Q-51 🟢 User guide and training** — *type: optional addition*
 Is anything needed at delivery to help users start?
 - A) Nothing; the interface should be self-explanatory.
 - B) A short user guide in Arabic and English, for the administrator and the viewer.
@@ -368,15 +430,17 @@ Is anything needed at delivery to help users start?
 
 > Based on a study of similar systems. **Nothing is added to the scope without your approval.** Ordered by value versus cost, limited to what directly serves the system's goal.
 
-| ID | Proposal | Problem it solves | Related to |
-|---|---|---|---|
-| P-01 | **Smart duplicate review:** a screen showing nearby assets with their photos and distances before saving | Duplicate assets (a recurring problem in field inventory systems) | Q-24 |
-| P-02 | **Capture current location (GPS)** with accuracy shown and an adjustable pin | Slow registration and inaccurate locations | Q-22, Q-23 |
-| P-03 | **Asset change history:** who changed it, when, and what changed | "Condition tracking" and accountability | Q-16 |
-| P-04 | **Safe deletion and restore** | Accidental deletion | Q-17 |
-| P-05 | **Excel/CSV import** with a preview of errors and duplicates before saving (only if existing data exists) | Re-entering thousands of assets by hand | Q-03 |
-| P-06 | **Link indicators to the map:** clicking an indicator shows its assets | Moving from a number to the actual assets | Q-29 |
-| P-07 | **Export search results** (Excel/CSV) | Administrative use | Q-30 |
+| ID | Proposal | Problem it solves | Cost / risk | Source | Related to |
+|---|---|---|---|---|---|
+| P-01 | **Smart duplicate review:** a screen showing nearby assets with their photos and distances before saving | Duplicate assets | Medium: needs the Q-24 rules; one more step when registering | Business reasoning from BR-4; see the [comparison](research/FEATURE_COMPARISON.md) | Q-24 |
+| P-02 | **Capture current location (GPS)** with accuracy shown and an adjustable pin | Slow registration and inaccurate locations | Low to medium: accuracy depends on the device | Common in field collection apps; see the [comparison](research/FEATURE_COMPARISON.md) | Q-22, Q-23 |
+| P-03 | **Asset change history:** who changed it, when, and what changed | "Condition tracking" and accountability | Medium: storage, a history view, tests. Q-16 decides the scope; this proposal does not override it | Business reasoning from BR-3 | Q-16 |
+| P-04 | **Safe deletion and restore** | Accidental deletion | Low to medium: deleted items need excluding from counts and the nearby check | Business reasoning | Q-17 |
+| P-05 | **Excel/CSV import** with a preview of errors and duplicates before saving (only if existing data exists) | Re-entering many assets by hand | Medium to high: validation and duplicate rules; only worth it if Q-03 shows existing data | Business reasoning; see the [comparison](research/FEATURE_COMPARISON.md) | Q-03 |
+| P-06 | **Link indicators to the map:** clicking an indicator shows its assets | Moving from a number to the actual assets | Low | Business reasoning from BR-6 | Q-29 |
+| P-07 | **Export search results** (Excel/CSV) | Administrative use | Low; exported files leave the system, so it depends on Q-37 | Business reasoning | Q-30 |
+
+Where a proposal and a question cover the same topic, the answer to the question decides the scope.
 
 **Deferred — we suggest not including these in the first version** (for information only): offline mode, QR codes for assets, category-specific fields, filtering by a drawn area, AI recognition of assets from photos, maintenance and inspection management, integration with external GIS systems, issue reporting by Viewers. **Reason:** high cost, need their own study, or go beyond the goal of "a simple inventory system".
 
@@ -389,22 +453,22 @@ Is anything needed at delivery to help users start?
 | Q-01 | 🔴 | | |
 | Q-02 | 🟡 | | |
 | Q-03 | 🟡 | | |
-| Q-04 | 🟢 | | |
+| Q-04 | 🟡 | | |
 | Q-05 | 🔴 | | |
 | Q-06 | 🔴 | | |
 | Q-07 | 🟡 | | |
 | Q-08 | 🔴 | | |
-| Q-09 | 🟢 | | |
+| Q-09 | 🟡 | | |
 | Q-10 | 🔴 | | |
 | Q-11 | 🔴 | | |
 | Q-12 | 🟡 | | |
 | Q-13 | 🟡 | | |
 | Q-14 | 🟡 | | |
-| Q-15 | 🟢 | | |
+| Q-15 | 🟡 | | |
 | Q-16 | 🔴 | | |
 | Q-17 | 🔴 | | |
 | Q-18 | 🟢 | | |
-| Q-19 | 🟢 | | |
+| Q-19 | 🟡 | | |
 | Q-20 | 🟡 | | |
 | Q-21 | 🔴 | | |
 | Q-22 | 🔴 | | |
@@ -418,10 +482,10 @@ Is anything needed at delivery to help users start?
 | Q-30 | 🟡 | | |
 | Q-31 | 🟢 | | |
 | Q-32 | 🔴 | | |
-| Q-33 | 🟢 | | |
+| Q-33 | 🟡 | | |
 | Q-34 | 🟡 | | |
 | Q-35 | 🔴 | | |
-| Q-36 | 🟢 | | |
+| Q-36 | 🟡 | | |
 | Q-37 | 🔴 | | |
 | Q-38 | 🔴 | | |
 | Q-39 | 🔴 | | |
@@ -438,5 +502,7 @@ Is anything needed at delivery to help users start?
 | Q-50 | 🟡 | | |
 | Q-51 | 🟢 | | |
 | P-01 … P-07 | — | | Approved / Rejected / Later for each proposal |
+
+For questions with subitems (Q-02, Q-07, Q-09, Q-10, Q-14, Q-17, Q-20, Q-24, Q-25, Q-27, Q-29, Q-32, Q-33, Q-35, Q-36, Q-37, Q-38, Q-39, Q-50), write each subitem's answer in the same row.
 
 > 🟢 questions can be answered in one line: "Agree with all 🟢 recommendations".

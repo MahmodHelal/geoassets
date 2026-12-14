@@ -1,34 +1,49 @@
 # GeoAssets
 
-A geographic asset management system for a public-utilities organization: register assets on a map, track their condition, and view a simple dashboard. This project is part of the **AI-Assisted Software Development** assignment at SYAD, built with AI (Claude Code + OpenAI Codex + Google Antigravity) across a full six-phase lifecycle.
+A **responsive web application** (desktop and mobile browsers, Arabic and English) for a public-utilities organization to register field assets on a map, track their condition and view a simple dashboard. Part of the **AI-Assisted Software Development** assignment at SYAD, built with Claude Code, OpenAI Codex and Google Antigravity across a six-phase lifecycle.
 
 > **Current status (2026-12-14):** Phase 01 — Business Analysis.
-> The Business Owner questions are ready to send. **No requirement has been approved yet, and there is no code.**
+> **This submission:** a clarification and research package for the Business Owner (51 questions, 7 proposals). **No requirement is approved yet, and there is no code.**
 
-## Start here
+## For the Business Owner and reviewers
 
 | To see | File |
 |---|---|
-| **Questions for the Business Owner (awaiting answers)** | [`docs/01-business/BO_QUESTIONS_v1.md`](docs/01-business/BO_QUESTIONS_v1.md) · Arabic client copy: [`BO_QUESTIONS_v1_AR.md`](docs/01-business/client-copy-ar/BO_QUESTIONS_v1_AR.md) |
+| **Questions to answer (formal Arabic)** | [`BO_QUESTIONS_v1_AR.md`](docs/01-business/client-copy-ar/BO_QUESTIONS_v1_AR.md) |
+| Same questions, English source (canonical) | [`BO_QUESTIONS_v1.md`](docs/01-business/BO_QUESTIONS_v1.md) |
+| Original requirements, as received (Arabic is authoritative) | [`original-ar/`](docs/00-assignment/original-ar/) · English: [`BUSINESS_REQUIREMENTS.md`](docs/00-assignment/BUSINESS_REQUIREMENTS.md) |
+| Proposals P-01–P-07 | Section I of the questionnaire |
+| Feature comparison with similar products | [`FEATURE_COMPARISON.md`](docs/01-business/research/FEATURE_COMPARISON.md) |
+| Gap analysis and traceability (requirement → question → proposal) | [`GAP_ANALYSIS_v1.md`](docs/01-business/GAP_ANALYSIS_v1.md) |
+| Readiness of this package, and open items | [`SUBMISSION_READINESS_v1.md`](docs/01-business/SUBMISSION_READINESS_v1.md) · [`CLOSEOUT_REGISTER.md`](docs/01-business/CLOSEOUT_REGISTER.md) |
+
+**How to reply:** answer each question with an option letter (e.g. `Q-05: B`), or each subitem (`Q-24a: 5 m`), or write "agree with the recommendation". You may accept all 🟢 recommendations in one written line. No reply is not taken as agreement. Start with the 🔴 questions under "Decisions needed first".
+
+**What happens next:** each answer is recorded as a decision → we write the Approved Business (features with acceptance criteria) from the answers only → you approve it once, by version → design → Technical Specification, which **stops for management review before any code is written**.
+
+**Open decisions:** all 51 questions and 7 proposals are awaiting answers. The most urgent: who registers assets (Q-05), what the Viewer sees (Q-08), the nearby-asset rule (Q-24), hosting (Q-35), data classification (Q-37), dates (Q-38) and who approves (Q-39).
+
+## Project files
+
+| To see | File |
+|---|---|
 | The official assignment | [`docs/00-assignment/ASSIGNMENT.md`](docs/00-assignment/ASSIGNMENT.md) |
-| The business requirements, as received | [`docs/00-assignment/BUSINESS_REQUIREMENTS.md`](docs/00-assignment/BUSINESS_REQUIREMENTS.md) |
-| Official Arabic originals (authoritative) | [`docs/00-assignment/original-ar/`](docs/00-assignment/original-ar/) |
 | Verbal guidance (meeting and voice notes) | [`docs/00-assignment/VERBAL_GUIDANCE.md`](docs/00-assignment/VERBAL_GUIDANCE.md) |
-| Competitor research and its verification | [`docs/01-business/research/RESEARCH_NOTES.md`](docs/01-business/research/RESEARCH_NOTES.md) |
+| Research notes and their verification | [`docs/01-business/research/RESEARCH_NOTES.md`](docs/01-business/research/RESEARCH_NOTES.md) |
 | Lifecycle and gates | [`methodology/lifecycle.md`](methodology/lifecycle.md) |
+| How the three AI agents work together | [`methodology/orchestration.md`](methodology/orchestration.md) |
 | Skill selection and why | [`methodology/skill-selection.md`](methodology/skill-selection.md) |
 | Skill evaluations | [`methodology/evaluations/`](methodology/evaluations/) |
 | Rules for the AI agents | [`AGENTS.md`](AGENTS.md) |
-| Decisions log | [`docs/decisions-log.md`](docs/decisions-log.md) |
-| Time log | [`docs/time-log.md`](docs/time-log.md) |
-| AI usage log | [`docs/ai-usage-log.md`](docs/ai-usage-log.md) |
+| Decisions, time and AI usage logs | [`decisions-log.md`](docs/decisions-log.md) · [`time-log.md`](docs/time-log.md) · [`ai-usage-log.md`](docs/ai-usage-log.md) |
+| Third-party licences | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) |
 
 ## Phase progress
 
 | # | Phase | Status | Gate |
 |---|---|---|---|
-| 00 | Methodology & Setup | ✅ Ready for Phase 01: skills installed for the three agents (pinned in `skills-lock.json`), 3 custom skills evaluated, constitution v1.0.0. Specialised coverage for later phases (GIS, QA, API, performance, CI/CD) is planned — see the [skill register](methodology/skill-selection.md#7-skill-register-status) | — |
-| 01 | Business Analysis | 🟡 Questions ready, awaiting the BO's answers | Approved Business |
+| 00 | Methodology & Setup | ✅ Ready for Phase 01: skills installed for the three agents (pinned in `skills-lock.json`), 3 custom skills evaluated, constitution v1.1.0. Specialised coverage for later phases (GIS, QA, API, performance, CI/CD) is planned — see the [skill register](methodology/skill-selection.md#7-skill-register-status) | — |
+| 01 | Business Analysis | 🟡 Question package v1.1 ready; awaiting the BO's answers | Approved Business (BO) |
 | 02 | Product Design | ⏳ | Approved Design |
 | 03 | Engineering Planning | ⏳ | ⛔ Management review before implementation |
 | 04 | Implementation | ⏳ | — |
@@ -56,7 +71,7 @@ docs/02-design/ ...       Later phases
 | Business Owner | Answers questions and approves requirements (the only decision maker on business) |
 | Management | Reviews the Technical Specification before implementation |
 | Participant (Human Owner) | Runs the lifecycle, talks to the BO, reviews and approves all AI output |
-| Claude | Orchestrator: analysis, planning, review, assigning work |
+| Claude | Orchestrator and only integrator: analysis, planning, review, assigning work, committing reviewed changes |
 | Codex | Implementation and independent technical review |
 | Antigravity | Recording transcription and spoken-guidance reconciliation; research, design, GIS review, browser testing |
 

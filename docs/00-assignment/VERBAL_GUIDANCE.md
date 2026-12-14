@@ -2,7 +2,8 @@
 
 > Source: kick-off meeting on 2026-12-08 and 5 voice notes (2026-12-09 and 2026-12-11), transcribed locally with faster-whisper.
 > The recordings and transcripts are **not published** here. This file summarizes only the points that affect the work.
-> ⚠ Automatic transcription of spoken Egyptian Arabic: the meaning is reliable, but not every word is. The meeting transcript is still being processed, and this file will be updated.
+> ⚠ Automatic transcription of spoken Egyptian Arabic: the meaning is reliable, but not every word is.
+> **Coverage (2026-12-14):** the 5 voice notes are fully transcribed. The meeting recording (about 2 h 46 min) is still being transcribed locally; about the first 1 h 55 min is done. G10–G12 come from that part. The rest of the meeting has **not** been reviewed, so guidance from it may still be missing. Under DEC-07, Antigravity reviews the full transcript and Claude reviews what it extracts; that review has not started (see the closeout register, A-06).
 
 | # | Guidance | Source | Effect on our work |
 |---|---|---|---|

@@ -42,3 +42,18 @@
 
 - Retrieve primary texts: DGA accessibility guideline, NCA Cloud Cybersecurity Controls (CCC), NDMO classification policy.
 - Saudi municipal or asset-register references (Balady GIS, GEOSA national geospatial platform) for terminology and categories.
+
+## 5. Corrections and re-verification — 2026-12-14 (appended; the sections above are kept as written)
+
+Antigravity re-checked §1's "Not re-verified" row and §4 in a read-only run (skills: competitor-analysis + research). Claude reviewed its report and re-checked the claims marked "Claude: confirmed". The others are AGY-reported: Claude's own fetch could not open those pages (403 on DGA, a gateway block on the SDAIA PDF, an error page on NCA, a 404 on the Esri redirect), so they are **not** treated as verified.
+
+| Item | Earlier text | Current finding | Status |
+|---|---|---|---|
+| KSA-GRF17 EPSG code (§2) | Linked to epsg.io/10775 | EPSG:10775 is a transformation (KSA-GRF17 to KSA-VRF14 height). The KSA-GRF17 geographic 2D CRS is **EPSG:9333** | **Correction. Claude: confirmed** (epsg.io/9333, epsg.io/10775) |
+| Field Maps QR (§1) | "Partly wrong: QR is for the portal URL" | AGY reports Field Maps smart forms have a barcode scanner input for asset attributes | **Unresolved:** AGY-reported; the Esri page did not open for Claude. Do not cite either way |
+| Accessibility (§2) | DGA baseline "WCAG 2.1 AA" (secondary) | AGY reports the current DGA Digital Accessibility Policy names **WCAG 2.2 AA** | AGY-reported; not confirmed by Claude. Q-36 asks the BO what applies |
+| Hosting (§2) | "NCA ECC/CCC apply" for residency | AGY reports CCC-2:2024 replaced CCC-1:2020 and that residency now rests mainly on SDAIA/NDMO and sector rules | AGY-reported; not confirmed by Claude. Q-35 asks the BO which policies apply; no legal claim is made |
+| Data classification (§2) | "Official text not retrieved" | AGY reports the NDMO policy (2020) defines Top Secret / Secret / Restricted / Public, ties harm to national infrastructure to Secret or higher, and treats unclassified data as Restricted until reviewed | AGY-reported; not confirmed by Claude. Q-37 asks the BO to classify |
+| GIS Cloud, QField, MRF, OpenGov Cartegraph, Trimble Cityworks, Cloudpermit, gWorks | Not re-verified | All exist (AGY). No spatial nearby-asset warning at registration was found in their public docs; Arabic/RTL interface not found except QField community translations | AGY-reported; used only as "Reported (AGY)" in [FEATURE_COMPARISON.md](FEATURE_COMPARISON.md) |
+| Alpine Energy case study; FHWA study | Not re-verified | Exist (Fulcrum case study; FHWA-IF-08-018). Not used in the BO package | AGY-reported |
+| Balady / GEOSA references (§4) | Open | Balady Atlas and the GEOSA national geospatial platform exist; layer schemas need a login | AGY-reported; may help with category names later (Q-20) |

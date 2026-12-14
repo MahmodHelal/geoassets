@@ -20,7 +20,7 @@
 | handoff 🔒 | mattpocock | ✅ | ✅ | ✅ | Hand context between agents without losing it |
 | codex-delegate / agy-delegate | Local | ✅ | — | — | Claude assigns work and reviews the output |
 | skill-creator | Anthropic (local) | ✅ | — | — | Build the custom skills and run evals on them |
-| speckit-constitution | spec-kit | ✅ | — | — | Project principles in `.specify/memory/constitution.md` (v1.0.0 written 2026-12-14) |
+| speckit-constitution | spec-kit | ✅ | — | — | Project principles in `.specify/memory/constitution.md` (v1.0.0 written 2026-12-14; current v1.1.0) |
 | phase-gate 🛠️ | Custom | ✅ | ✅ | ✅ | Check a phase is complete and approved before moving on |
 
 ### Phase 01 — Business Analysis
