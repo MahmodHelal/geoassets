@@ -46,7 +46,7 @@ A **responsive web application** (desktop and mobile browsers, Arabic and Englis
 | 00 | Methodology & Setup | ✅ Ready for Phase 01: skills installed for the three agents (pinned in `skills-lock.json`), 3 custom skills evaluated, constitution v1.1.0. Specialised coverage for later phases (GIS, QA, API, performance, CI/CD) is planned — see the [skill register](methodology/skill-selection.md#7-skill-register-status) | — |
 | 01 | Business Analysis | ✅ [Business Analysis v1.0](docs/01-business/BUSINESS_ANALYSIS_v1.md) approved by the BO on 2026-12-15 (DEC-72); gate 01 → 02: [GO](docs/gates/GATE-01-2026-12-15.md) | Approved Business (BO) ✅ |
 | 02 | Product Design | 🟡 In progress: [Design Spec v1](docs/02-design/DESIGN_SPEC_v1.md) + [interactive prototype](docs/02-design/prototype/index.html) (draft, not yet sent for the BO's visual review) | Approved Design |
-| 03 | Engineering Planning | ⏳ (may start in parallel with the Phase 02 visual review, DEC-48) | ⛔ Explicit approval of Engineering Planning + Technical Specification before implementation (DEC-48) |
+| 03 | Engineering Planning | 🟡 Draft v1 ready for the BO: [approval pack](docs/03-technical/APPROVAL_PACK_v1.md) ([Arabic](docs/03-technical/client-copy-ar/APPROVAL_PACK_v1_AR.md)), [project spec](docs/03-technical/TECH_SPEC_PROJECT_v1.md), [ADRs](docs/03-technical/adr/), [feature design](docs/03-technical/FEATURE_DESIGN_v1.md), [tasks](docs/03-technical/TASKS_v1.md), [plan](docs/03-technical/EXECUTION_PLAN_v1.md); started during the Phase 02 review (DEC-48) | ⛔ Explicit approval of Engineering Planning + Technical Specification before implementation (DEC-48) |
 | 04 | Implementation | ⏳ | — |
 | 05 | Testing & QA | ⏳ | Exit criteria |
 | 06 | Release & Delivery | ⏳ | A working build |
