@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GeoAssets — Prototype (design review only)</title>
+<!--
+  PROTOTYPE — design artifact for the BO's visual review (DESIGN_SPEC_v1.md). Not production code.
+  Synthetic data only. The map is a schematic drawing in metres, not a real basemap; the real map
+  library, basemap and Kingdom boundary are chosen in Engineering Planning (DEC-34, DEC-11).
+-->
+<style>
+:root{
+  --ink:#17212b;--ink-2:#4a5866;--surface:#fff;--surface-2:#f2f5f7;--line:#d5dde4;
+  --accent:#0f6b74;--accent-ink:#fff;--accent-soft:#e3f1f2;
+  --good:#1f7a3e;--maint:#a35a00;--out:#b3261e;--warn-bg:#fff4e0;--err-bg:#fdeceb;--ok-bg:#e8f5ec;
+  --r:8px;--r2:12px;--sh:0 4px 16px rgba(23,33,43,.12);
+  font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,system-ui,sans-serif;
+  color:var(--ink);font-size:15px;line-height:1.5;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--surface-2)}
+::selection{background:var(--accent-soft)}
+button,input,select,textarea{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:600;transition:background .15s,border-color .15s}
+.btn:hover{background:var(--surface-2)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{background:#0b5960}
+.btn.danger{background:var(--out);border-color:var(--out);color:#fff}
+.btn.text{border-color:transparent;background:transparent;color:var(--accent)}
+.btn.sm{min-height:44px;padding:0 12px;font-size:14px}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:14px}
+.field label{font-weight:600;font-size:14px}
+.field .hint{font-size:13px;color:var(--ink-2)}
+.field .err{font-size:13px;color:var(--out);font-weight:600}
+.input{min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);width:100%}
+.input[aria-invalid=true]{border-color:var(--out)}
+textarea.input{min-height:88px;resize:vertical}
+.alert{border-radius:var(--r);padding:12px 14px;margin-bottom:14px;border:1px solid}
+.alert.warn{background:var(--warn-bg);border-color:#e9c27f}
+.alert.err{background:var(--err-bg);border-color:#efb5b0}
+.alert.ok{background:var(--ok-bg);border-color:#a9d7b6}
+.alert.info{background:var(--accent-soft);border-color:#a9d3d6}
+.alert h3{margin:0 0 6px;font-size:15px}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;white-space:nowrap}
+.badge svg{flex:none}
+.muted{color:var(--ink-2)}
+
+/* sign-in */
+#signin{min-height:100%;display:grid;place-items:center;padding:24px}
+.signin-box{width:100%;max-width:380px;background:var(--surface);border-radius:var(--r2);box-shadow:var(--sh);padding:28px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
+.brand svg{flex:none}
+.signin-box h1{font-size:22px;margin:18px 0 4px}
+.demo{margin-top:16px;font-size:13px;color:var(--ink-2);border-top:1px solid var(--line);padding-top:12px}
+
+/* shell */
+#app{height:100%;display:flex;flex-direction:column}
+header.top{display:flex;align-items:center;gap:16px;padding:0 16px;height:56px;background:var(--surface);border-bottom:1px solid var(--line);flex:none}
+nav.tabs{display:flex;gap:4px;margin-inline-start:16px}
+nav.tabs button,.bottom button{border:0;background:none;cursor:pointer;font-weight:600;color:var(--ink-2)}
+nav.tabs button{padding:8px 12px;border-radius:var(--r)}
+nav.tabs button[aria-current=page]{background:var(--accent-soft);color:var(--accent)}
+.spacer{flex:1}
+.acct{font-size:14px;text-align:end;line-height:1.2}
+.acct small{display:block;color:var(--ink-2)}
+main{flex:1;min-height:0;position:relative}
+.bottom{display:none}
+.view{position:absolute;inset:0;overflow:auto}
+
+/* assets view */
+#v-assets{display:grid;grid-template-columns:360px 1fr;grid-template-rows:auto 1fr;overflow:hidden}
+.toolbar{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
+.search{flex:1 1 240px;max-width:420px;position:relative}
+.search input{padding-inline-start:38px}
+.search svg{position:absolute;inset-inline-start:12px;top:50%;transform:translateY(-50%)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--surface-2);border-radius:999px;padding:4px 6px 4px 10px;font-size:13px}
+[dir=rtl] .chip{padding:4px 10px 4px 6px}
+.chip button{border:0;background:none;cursor:pointer;width:44px;height:44px;margin:-10px -8px;border-radius:50%}
+.chip button:hover{background:var(--line)}
+.filters{grid-column:1/-1;background:var(--surface);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.filters .field{margin:0;min-width:160px}
+.list{background:var(--surface);border-inline-end:1px solid var(--line);overflow:auto;min-height:0}
+.list-head{position:sticky;top:0;background:var(--surface);padding:10px 16px;border-bottom:1px solid var(--line);font-size:14px;color:var(--ink-2);display:flex;justify-content:space-between;align-items:center;z-index:1}
+.row{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:10px 16px;border-bottom:1px solid var(--line);cursor:pointer;width:100%;text-align:start;background:none;border-inline:0;border-top:0}
+.row:hover{background:var(--surface-2)}
+.row[aria-selected=true]{background:var(--accent-soft)}
+.row .nm{font-weight:600;unicode-bidi:plaintext}
+.row .meta{grid-column:1/-1;font-size:13px;color:var(--ink-2)}
+.empty{padding:32px 20px;text-align:center;color:var(--ink-2)}
+.empty strong{display:block;color:var(--ink);margin-bottom:6px}
+.skel{height:56px;margin:10px 16px;border-radius:var(--r);background:linear-gradient(90deg,var(--surface-2),#e6ebef,var(--surface-2));background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+.mapwrap{position:relative;min-height:0;overflow:hidden;background:#dfe7e3}
+#map{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#map.pick{cursor:crosshair}
+.mapctl{position:absolute;inset-inline-end:12px;top:12px;display:flex;flex-direction:column;gap:6px}
+.mapctl .btn{width:44px;padding:0;background:var(--surface);box-shadow:var(--sh)}
+.legend{position:absolute;inset-inline-end:12px;bottom:40px;background:var(--surface);border-radius:var(--r);box-shadow:var(--sh);padding:8px 12px;display:flex;flex-direction:column;gap:4px}
+.pickbar{position:absolute;inset-inline:12px;top:12px;margin-inline-end:64px;background:var(--surface);border-radius:var(--r);box-shadow:var(--sh);padding:10px 14px;font-size:14px}
+.scale{position:absolute;inset-inline-end:12px;bottom:12px;background:rgba(255,255,255,.9);padding:2px 8px;border-radius:4px;font-size:12px}
+
+/* side panel */
+.panel{position:absolute;top:65px;bottom:0;inset-inline-start:0;width:400px;max-width:100%;background:var(--surface);box-shadow:var(--sh);display:flex;flex-direction:column;z-index:5}
+.panel-head{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.panel-head h2{font-size:18px;margin:0;flex:1}
+.panel-body{padding:16px;overflow:auto;flex:1}
+.panel-foot{padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap}
+.panel-foot .btn.primary{flex:1}
+dl.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0}
+dl.kv dt{color:var(--ink-2);font-size:14px}
+dl.kv dd{margin:0;font-weight:600;unicode-bidi:plaintext}
+.photo{width:100%;min-height:96px;border-radius:var(--r);background:var(--surface-2);display:grid;place-items:center;color:var(--ink-2);margin-bottom:14px;border:1px solid var(--line);overflow:hidden}
+.photo img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.near{list-style:none;padding:0;margin:8px 0}
+.near li{background:var(--surface);border:1px solid #e9c27f;border-radius:var(--r);padding:8px 10px;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px}
+.readonly{background:var(--surface-2);border-radius:var(--r);padding:10px 12px;margin-bottom:14px;font-size:14px}
+
+/* pages */
+.page{max-width:960px;margin:0 auto;padding:24px 16px 40px}
+.page h1{font-size:22px;margin:0 0 4px}
+.page .sub{color:var(--ink-2);margin:0 0 20px}
+.sect{background:var(--surface);border-radius:var(--r2);border:1px solid var(--line);padding:20px;margin-bottom:16px}
+.sect h2{font-size:16px;margin:0 0 14px}
+.total{font-size:28px;font-weight:700}
+.bars{display:flex;flex-direction:column;gap:10px}
+.bar{display:grid;grid-template-columns:160px 1fr 48px;gap:10px;align-items:center;font-size:14px}
+.bar .track{height:14px;background:var(--surface-2);border-radius:999px;overflow:hidden}
+.bar .fill{height:100%;background:var(--accent);border-radius:999px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:start;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--ink-2);font-weight:600}
+td .actions{display:flex;gap:4px;flex-wrap:wrap}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--surface-2)}
+.tag.on{background:var(--ok-bg);color:var(--good)}
+.tag.off{background:var(--err-bg);color:var(--out)}
+
+dialog{border:0;border-radius:var(--r2);box-shadow:var(--sh);padding:24px;max-width:420px;width:calc(100% - 32px)}
+dialog::backdrop{background:rgba(23,33,43,.45)}
+dialog h2{margin:0 0 8px;font-size:18px}
+dialog .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:var(--r);box-shadow:var(--sh);z-index:50;font-weight:600}
+.proto{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:40;font-size:13px}
+.proto summary{cursor:pointer;background:#2d2a26;color:#fff;border-radius:999px;padding:6px 12px;list-style:none}
+.proto div{background:#fff;border:1px dashed #2d2a26;border-radius:var(--r);padding:10px;margin-top:6px;display:flex;flex-direction:column;gap:6px;width:250px}
+.proto label{display:flex;gap:6px;align-items:center}
+
+@media (max-width:760px){
+  header.top nav.tabs{display:none}
+  .acct{display:none}
+  .bottom{display:flex;flex:none;border-top:1px solid var(--line);background:var(--surface)}
+  .bottom button{flex:1;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;gap:2px}
+  .bottom button[aria-current=page]{color:var(--accent)}
+  #v-assets{grid-template-columns:1fr;grid-template-rows:auto auto 1fr}
+  #v-assets .list{display:none}
+  #v-assets.show-list .list{display:block;grid-row:3}
+  #v-assets.show-list .mapwrap{display:none}
+  .mapwrap{grid-row:3}
+  .filters{grid-row:2}
+  .panel{top:auto;width:100%;max-height:58%;border-radius:var(--r2) var(--r2) 0 0}
+  .legend{display:none}
+  .form-grid{grid-template-columns:1fr}
+  .bar{grid-template-columns:110px 1fr 40px}
+  .proto{top:12px}
+  #toast{bottom:76px}
+  .hide-sm{display:none}
+}
+@media (min-width:761px){.only-sm{display:none!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<!-- D-01 Sign in -->
+<section id="signin" aria-labelledby="si-title">
+  <form class="signin-box" id="siForm" novalidate>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#0f6b74"/><path d="M14 6c-3.3 0-6 2.6-6 5.9C8 16.3 14 22 14 22s6-5.7 6-10.1C20 8.6 17.3 6 14 6zm0 8.2a2.3 2.3 0 1 1 0-4.6 2.3 2.3 0 0 1 0 4.6z" fill="#fff"/></svg>GeoAssets</div>
+      <button type="button" class="btn text sm" data-lang-toggle></button>
+    </div>
+    <h1 id="si-title" data-t="signinTitle"></h1>
+    <p class="muted" data-t="signinSub" style="margin-top:0"></p>
+    <div class="alert err" id="siErr" role="alert" hidden></div>
+    <div class="field"><label for="siUser" data-t="username"></label><input class="input" id="siUser" autocomplete="username" dir="ltr" required></div>
+    <div class="field"><label for="siPass" data-t="password"></label><input class="input" id="siPass" type="password" autocomplete="current-password" dir="ltr" required></div>
+    <button class="btn primary" style="width:100%" data-t="signin"></button>
+    <p class="demo" data-t="demoAccounts"></p>
+  </form>
+</section>
+
+<!-- D-02 Shell -->
+<div id="app" hidden>
+  <header class="top">
+    <div class="brand"><svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#0f6b74"/><path d="M14 6c-3.3 0-6 2.6-6 5.9C8 16.3 14 22 14 22s6-5.7 6-10.1C20 8.6 17.3 6 14 6zm0 8.2a2.3 2.3 0 1 1 0-4.6 2.3 2.3 0 0 1 0 4.6z" fill="#fff"/></svg><span class="hide-sm">GeoAssets</span></div>
+    <nav class="tabs" aria-label="main" id="tabs"></nav>
+    <span class="spacer"></span>
+    <button class="btn text sm" data-lang-toggle></button>
+    <div class="acct" id="acct"></div>
+    <button class="btn sm" id="signout" data-t="signout"></button>
+  </header>
+  <main>
+    <!-- D-03/D-04/D-05/D-06/D-07 Assets -->
+    <section class="view" id="v-assets">
+      <div class="toolbar">
+        <div class="search">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="#4a5866" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="#4a5866" stroke-width="2" stroke-linecap="round"/></svg>
+          <input class="input" id="q" type="search" data-tp="searchPh" aria-label="search">
+        </div>
+        <button class="btn" id="fBtn" aria-expanded="false" aria-controls="filters"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span data-t="filters"></span></button>
+        <div class="chips" id="chips"></div>
+        <span class="spacer"></span>
+        <button class="btn only-sm" id="mlToggle"></button>
+        <button class="btn primary" id="addBtn"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span data-t="register"></span></button>
+      </div>
+      <div class="filters" id="filters" hidden>
+        <div class="field"><label for="fCat" data-t="category"></label><select class="input" id="fCat"></select></div>
+        <div class="field"><label for="fSt" data-t="status"></label><select class="input" id="fSt"></select></div>
+        <div class="field"><label for="fFrom" data-t="regFrom"></label><input class="input num" type="date" id="fFrom"></div>
+        <div class="field"><label for="fTo" data-t="regTo"></label><input class="input num" type="date" id="fTo" aria-describedby="fErr"></div>
+        <button class="btn text" id="fClear" data-t="clearFilters"></button>
+        <p class="err" id="fErr" role="alert" hidden style="flex-basis:100%;margin:0;color:var(--out);font-weight:600"></p>
+      </div>
+      <div class="list" id="list" aria-label="assets"></div>
+      <div class="mapwrap">
+        <svg id="map" role="application" aria-label="map" tabindex="0"></svg>
+        <div class="pickbar" id="pickbar" hidden></div>
+        <div class="mapctl">
+          <button class="btn" id="zin" aria-label="zoom in"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+          <button class="btn" id="zout" aria-label="zoom out"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+        </div>
+        <div class="legend" id="legend"></div>
+        <div class="scale num" id="scale" dir="ltr"></div>
+      </div>
+      <aside class="panel" id="panel" hidden aria-live="polite" aria-label="panel"></aside>
+    </section>
+
+    <!-- D-09 Dashboard -->
+    <section class="view" id="v-dash" hidden><div class="page" id="dash"></div></section>
+    <!-- D-10 Categories -->
+    <section class="view" id="v-cats" hidden><div class="page" id="cats"></div></section>
+    <!-- D-11 Users -->
+    <section class="view" id="v-users" hidden><div class="page" id="users"></div></section>
+  </main>
+  <nav class="bottom" id="bottom" aria-label="main"></nav>
+</div>
+
+<!-- D-08 Delete confirmation -->
+<dialog id="dlg" aria-labelledby="dlgT" aria-describedby="dlgB"><h2 id="dlgT"></h2><p id="dlgB" class="muted"></p><div class="acts"><button class="btn" id="dlgNo"></button><button class="btn danger" id="dlgYes"></button></div></dialog>
+<div id="toast" role="status" hidden></div>
+
+<details class="proto" id="proto">
+  <summary data-t="protoPanel"></summary>
+  <div>
+    <label><input type="checkbox" id="pFail"><span data-t="pFail"></span></label>
+    <label><input type="checkbox" id="pConflict"><span data-t="pConflict"></span></label>
+    <label><input type="checkbox" id="pGps"><span data-t="pGps"></span></label>
+    <button class="btn sm" id="pLoad" data-t="pLoad"></button>
+    <button class="btn sm" id="pReset" data-t="pReset"></button>
+  </div>
+</details>
+
+<script>
+"use strict";
+/* ---------- strings (F-13) ---------- */
+const T={
+ar:{signinTitle:"تسجيل الدخول",signinSub:"نظام حصر الأصول الميدانية",username:"اسم المستخدم",password:"كلمة المرور",signin:"دخول",
+ demoAccounts:"نموذج أولي — حسابات تجريبية: admin / Demo-123 (مدير النظام)، viewer / Demo-123 (مستخدم استعراض)، sara.ali موقوف.",
+ badLogin:"اسم المستخدم أو كلمة المرور غير صحيحة.",inactive:"هذا الحساب موقوف. تواصل مع مدير النظام.",
+ assets:"الأصول",dashboard:"لوحة المؤشرات",categories:"التصنيفات",users:"المستخدمون",manage:"الإدارة",signout:"تسجيل الخروج",
+ admin:"مدير النظام",viewer:"مستخدم الاستعراض",searchPh:"ابحث باسم الأصل أو رقمه",filters:"الفلاتر",register:"تسجيل أصل",
+ category:"التصنيف",status:"الحالة",all:"الكل",regFrom:"تاريخ التسجيل من",regTo:"إلى",clearFilters:"مسح الفلاتر",
+ badRange:"تاريخ البداية بعد تاريخ النهاية. صحّح النطاق.",results:n=>`${n} أصل`,map:"الخريطة",listV:"القائمة",
+ noResults:"لا توجد أصول مطابقة",noResultsHint:"جرّب كلمة بحث أخرى أو امسح الفلاتر.",noAssets:"لا توجد أصول بعد",noAssetsHint:"ابدأ بتسجيل أول أصل من زر «تسجيل أصل».",
+ s1:"بحالة جيدة",s2:"يحتاج إلى صيانة",s3:"خارج الخدمة",number:"رقم الأصل",name:"اسم الأصل",location:"الموقع",photo:"الصورة",notes:"الملاحظات",regDate:"تاريخ التسجيل",
+ noPhoto:"لا توجد صورة",edit:"تعديل",del:"حذف",close:"إغلاق",details:"تفاصيل الأصل",newAsset:"تسجيل أصل جديد",editAsset:"تعديل الأصل",
+ pickHint:"اضغط على الخريطة لتحديد موقع الأصل، أو استخدم موقعك الحالي. يمكنك تحريك النقطة بالأسهم.",pickDone:"تم تحديد الموقع. يمكنك الضغط مرة أخرى لتغييره.",
+ useGps:"استخدام موقعي",gpsAcc:a=>`دقة الموقع تقريبًا ±${a} م (معلومة فقط)`,pointSet:"تم تحديد النقطة",pointNone:"لم يُحدَّد الموقع بعد",choose:"اختر…",
+ photoHint:"اختياري — JPG أو PNG، حتى 5 ميجابايت",camera:"التقاط بالكاميرا",save:"حفظ",saving:"جارٍ الحفظ…",cancel:"إلغاء",
+ req:"هذا الحقل مطلوب.",reqLoc:"حدّد موقع الأصل على الخريطة.",maxName:"الاسم أطول من 100 حرف.",maxNotes:"الملاحظات أطول من 1,000 حرف.",
+ outside:"الموقع خارج حدود المملكة العربية السعودية. اختر نقطة داخل الحدود.",badType:"الصيغة غير مدعومة. استخدم JPG أو PNG.",tooBig:"حجم الصورة أكبر من 5 ميجابايت.",
+ nearT:"توجد أصول قريبة من التصنيف نفسه",nearB:n=>`وُجد ${n} أصل نشط من التصنيف نفسه على بعد 10 أمتار أو أقل. تأكد أنك لا تسجّل الأصل نفسه مرتين.`,
+ back:"العودة للتعديل",saveAnyway:"الحفظ على أي حال",m:d=>`${d} م`,failT:"لم يتم الحفظ",failB:"تعذّر الاتصال. بياناتك ما زالت هنا — حاول مرة أخرى. لن يُنشأ أصل مكرر.",retry:"حاول مرة أخرى",
+ conflictT:"عدّل مستخدم آخر هذا الأصل",conflictB:"لم نحفظ تعديلك حتى لا يُلغى تعديل الآخر. راجع البيانات الحالية ثم أعد التعديل. (السلوك النهائي يُحدَّد في التخطيط الهندسي)",reload:"عرض البيانات الحالية",
+ saved:"تم حفظ الأصل",savedEdit:"تم حفظ التعديلات",deleted:"تم حذف الأصل",
+ delT:"حذف الأصل؟",delB:(n,nm)=>`سيُحذف الأصل ${n} «${nm}» ولن يظهر في البحث أو الخريطة أو لوحة المؤشرات. لا يمكن استعادته في هذا الإصدار.`,
+ readonlyInfo:(n,d)=>`رقم الأصل ${n} — تاريخ التسجيل ${d} (لا يتغيران)`,legend:"دليل الحالات",
+ dashSub:"الأصول النشطة فقط، لجميع المناطق",total:"إجمالي الأصول",byCat:"حسب التصنيف",bySt:"حسب الحالة",
+ catSub:"يجب إدخال الاسم بالعربية والإنجليزية. لا يمكن حذف تصنيف مرتبط بأي أصل.",nameAr:"الاسم العربي",nameEn:"الاسم الإنجليزي",assetsCount:"عدد الأصول",
+ addCat:"إضافة تصنيف",rename:"تعديل",inUse:"مرتبط بأصول — لا يمكن حذفه",dupAr:"يوجد تصنيف بالاسم العربي نفسه.",dupEn:"يوجد تصنيف بالاسم الإنجليزي نفسه.",catSaved:"تم حفظ التصنيف",catDeleted:"تم حذف التصنيف",
+ usersSub:"الحسابات لا تُحذف. يمكن إيقافها أو إعادة تفعيلها.",fullName:"الاسم الكامل",role:"الدور",active:"نشط",inactiveL:"موقوف",
+ addUser:"إضافة مستخدم",deactivate:"إيقاف",activate:"تفعيل",resetPw:"إعادة تعيين كلمة المرور",newPw:"كلمة المرور الجديدة",
+ selfLock:"لا يمكنك إيقاف حسابك أو تغيير دورك",lastAdmin:"آخر مدير نظام نشط — لا يمكن إيقافه أو تغيير دوره",
+ unameRule:"3–30 حرفًا: حروف إنجليزية وأرقام و . - _",unameBad:"اسم المستخدم يجب أن يكون 3–30 حرفًا من الحروف الإنجليزية والأرقام و . - _",unameDup:"اسم المستخدم مستخدم بالفعل (لا فرق بين الأحرف الكبيرة والصغيرة).",
+ fullMax:"الاسم الكامل أطول من 100 حرف.",userSaved:"تم حفظ المستخدم",pwSaved:"تم تعيين كلمة المرور الجديدة",unameFixed:"لا يتغير اسم المستخدم بعد الإنشاء",
+ noPerm:"ليست لديك صلاحية لهذا الإجراء.",protoPanel:"لوحة النموذج الأولي",pFail:"محاكاة فشل الحفظ التالي",pConflict:"محاكاة تعديل متزامن",pLoad:"عرض حالة التحميل",pGps:"محاكاة رفض إذن الموقع",gpsDenied:"تعذّر الوصول إلى موقعك (الإذن مرفوض أو غير متاح). حدّد النقطة على الخريطة يدويًا.",gpsSim:"موقع محاكى للنموذج الأولي",photoAlt:n=>`صورة الأصل ${n}`,pReset:"إعادة البيانات",
+ lang:"English",zoomOutside:"خارج الحدود (محاكاة)"},
+en:{signinTitle:"Sign in",signinSub:"Field asset inventory",username:"Username",password:"Password",signin:"Sign in",
+ demoAccounts:"Prototype — demo accounts: admin / Demo-123 (Administrator), viewer / Demo-123 (Viewer), sara.ali is deactivated.",
+ badLogin:"The username or password is incorrect.",inactive:"This account is deactivated. Contact an Administrator.",
+ assets:"Assets",dashboard:"Dashboard",categories:"Categories",users:"Users",manage:"Manage",signout:"Sign out",
+ admin:"Administrator",viewer:"Viewer",searchPh:"Search by asset name or number",filters:"Filters",register:"Register asset",
+ category:"Category",status:"Status",all:"All",regFrom:"Registered from",regTo:"to",clearFilters:"Clear filters",
+ badRange:"The start date is after the end date. Correct the range.",results:n=>`${n} asset${n==1?"":"s"}`,map:"Map",listV:"List",
+ noResults:"No assets match",noResultsHint:"Try another search or clear the filters.",noAssets:"No assets yet",noAssetsHint:"Register the first asset with “Register asset”.",
+ s1:"Good condition",s2:"Needs maintenance",s3:"Out of service",number:"Asset number",name:"Asset name",location:"Location",photo:"Photo",notes:"Notes",regDate:"Registration date",
+ noPhoto:"No photo",edit:"Edit",del:"Delete",close:"Close",details:"Asset details",newAsset:"Register a new asset",editAsset:"Edit asset",
+ pickHint:"Tap the map to place the asset, or use your current location. Arrow keys move the point.",pickDone:"Location set. Tap again to change it.",
+ useGps:"Use my location",gpsAcc:a=>`Location accuracy about ±${a} m (information only)`,pointSet:"Point set",pointNone:"No location yet",choose:"Choose…",
+ photoHint:"Optional — JPG or PNG, up to 5 MB",camera:"Take a photo",save:"Save",saving:"Saving…",cancel:"Cancel",
+ req:"This field is required.",reqLoc:"Place the asset on the map.",maxName:"The name is longer than 100 characters.",maxNotes:"The notes are longer than 1,000 characters.",
+ outside:"This location is outside the Kingdom of Saudi Arabia. Choose a point inside the border.",badType:"Unsupported format. Use JPG or PNG.",tooBig:"The photo is larger than 5 MB.",
+ nearT:"Nearby assets of the same category",nearB:n=>`${n} active asset${n==1?"":"s"} of the same category ${n==1?"is":"are"} 10 m away or less. Make sure you are not registering the same asset twice.`,
+ back:"Back to edit",saveAnyway:"Save anyway",m:d=>`${d} m`,failT:"Not saved",failB:"The connection failed. Your data is still here — try again. No duplicate asset will be created.",retry:"Try again",
+ conflictT:"Another user changed this asset",conflictB:"Your edit was not saved, so the other change is not lost. Review the current data, then edit again. (Final behaviour is set in Engineering Planning.)",reload:"Show current data",
+ saved:"Asset saved",savedEdit:"Changes saved",deleted:"Asset deleted",
+ delT:"Delete asset?",delB:(n,nm)=>`Asset ${n} “${nm}” will be deleted and will no longer appear in search, on the map or on the dashboard. It cannot be restored in this version.`,
+ readonlyInfo:(n,d)=>`Asset number ${n} — registered ${d} (never change)`,legend:"Status legend",
+ dashSub:"Active assets only, all areas",total:"Total assets",byCat:"By category",bySt:"By status",
+ catSub:"Names are required in Arabic and English. A category used by any asset cannot be deleted.",nameAr:"Arabic name",nameEn:"English name",assetsCount:"Assets",
+ addCat:"Add category",rename:"Edit",inUse:"Used by assets — cannot be deleted",dupAr:"A category already has this Arabic name.",dupEn:"A category already has this English name.",catSaved:"Category saved",catDeleted:"Category deleted",
+ usersSub:"Accounts are never deleted. They can be deactivated or activated again.",fullName:"Full name",role:"Role",active:"Active",inactiveL:"Deactivated",
+ addUser:"Add user",deactivate:"Deactivate",activate:"Activate",resetPw:"Reset password",newPw:"New password",
+ selfLock:"You cannot deactivate your own account or change your own role",lastAdmin:"Last active Administrator — cannot be deactivated or demoted",
+ unameRule:"3–30 characters: English letters, digits and . - _",unameBad:"The username must be 3–30 English letters, digits or . - _",unameDup:"This username is already taken (letter case does not matter).",
+ fullMax:"The full name is longer than 100 characters.",userSaved:"User saved",pwSaved:"New password set",unameFixed:"The username does not change after creation",
+ noPerm:"You do not have permission for this action.",protoPanel:"Prototype panel",pFail:"Simulate failure of the next save",pConflict:"Simulate a concurrent edit",pLoad:"Show loading state",pGps:"Simulate location permission denied",gpsDenied:"Your location is not available (permission denied or unavailable). Place the point on the map yourself.",gpsSim:"simulated location for the prototype",photoAlt:n=>`Photo of asset ${n}`,pReset:"Reset data",
+ lang:"العربية",zoomOutside:"Outside the border (simulated)"}
+};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let lang=store.get("ga-lang")||"ar";
+const t=(k,...a)=>{const v=T[lang][k];return typeof v=="function"?v(...a):v};
+
+/* ---------- synthetic data ---------- */
+const SEA=[[960,0],[1200,0],[1200,800],[1040,800],[1000,640],[1070,470],[985,300],[1030,140]]; // simulated "outside the Kingdom"
+let S;
+function seed(){
+  const cats=[{id:1,ar:"عمود إنارة",en:"Street-light pole"},{id:2,ar:"شجرة",en:"Tree"},{id:3,ar:"لوحة إرشادية",en:"Signboard"},{id:4,ar:"حنفية حريق",en:"Fire hydrant"}];
+  const names=[["عمود إنارة شارع الملك فهد",1],["Light pole – Corniche 3",1],["عمود إنارة الحديقة",1],["عمود إنارة دوار 7",1],["شجرة سدر",2],["نخلة الممشى",2],["شجرة غاف",2],["Neem tree – school gate",2],["لوحة مخرج 12",3],["Signboard – Hospital",3],["لوحة السرعة 60",3],["لوحة اسم الحي",3]];
+  const assets=[];let n=1001,r=7;const rnd=()=>(r=(r*9301+49297)%233280)/233280;
+  for(let i=0;i<34;i++){const [nm,c]=names[i%names.length];const d=new Date(2026,9+Math.floor(i/12),1+((i*5)%27));
+    assets.push({id:i+1,num:String(i==33?1050:n++),name:nm+(i>=12?` (${Math.floor(i/12)+1})`:""),cat:c,st:1+Math.floor(rnd()*3),x:Math.round(80+rnd()*820),y:Math.round(60+rnd()*680),notes:i%4==0?"تم الفحص في الزيارة الميدانية الأخيرة.":"",photo:null,reg:d,deleted:false,ver:1});}
+  assets.push({id:35,num:"1034",name:"عمود إنارة السوق",cat:1,st:2,x:418,y:309,notes:"",photo:null,reg:new Date(2026,11,10),deleted:false,ver:1});
+  assets.push({id:36,num:"1035",name:"عمود إنارة قديم",cat:1,st:3,x:410,y:300,notes:"",photo:null,reg:new Date(2026,10,2),deleted:true,ver:1});
+  const users=[{u:"admin",full:"مدير النظام التجريبي",role:"admin",active:true,pw:"Demo-123"},{u:"Ali.Saleh",full:"Ali Saleh",role:"admin",active:false,pw:"Demo-123"},
+    {u:"viewer",full:"مستخدم استعراض",role:"viewer",active:true,pw:"Demo-123"},{u:"sara.ali",full:"سارة علي",role:"viewer",active:false,pw:"Demo-123"}];
+  S={cats,assets,users,me:null,view:"assets",sel:null,form:null,q:"",f:{cat:"",st:"",from:"",to:""},nextId:37,nextNum:1051,showList:false,sentIds:new Set()};
+}
+seed();
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ryDay=d=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Riyadh",year:"numeric",month:"2-digit",day:"2-digit"}).format(d); // YYYY-MM-DD in Riyadh time (BRL-09)
+const fmt=d=>{const[y,m,dd]=ryDay(d).split("-");return `${dd}/${m}/${y}`};const fmtIso=s=>{const[y,m,dd]=s.split("-");return `${dd}/${m}/${y}`};
+const catName=id=>{const c=S.cats.find(c=>c.id==id);return c?c[lang]:"—"};
+const isAdmin=()=>S.me&&S.me.role=="admin";
+const norm=s=>String(s).toLowerCase().replace(/[ً-ٰٟ]/g,"").replace(/ـ/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي"); // DEC-71
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y); // compare unrounded; round only for display
+function inPoly(p,poly){let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const[xi,yi]=poly[i],[xj,yj]=poly[j];if((yi>p.y)!=(yj>p.y)&&p.x<(xj-xi)*(p.y-yi)/(yj-yi)+xi)c=!c}return c}
+const insideKingdom=p=>!inPoly(p,SEA);
+const shape=(st,size=14,x=size/2,y=size/2)=>{const c=["","var(--good)","var(--maint)","var(--out)"][st],h=size/2-1;
+  if(st==1)return `<circle cx="${x}" cy="${y}" r="${h}" fill="${c}" stroke="#fff" stroke-width="1.5"/>`;
+  if(st==2)return `<path d="M${x} ${y-h}L${x+h} ${y+h*0.8}L${x-h} ${y+h*0.8}Z" fill="${c}" stroke="#fff" stroke-width="1.5"/>`;
+  return `<rect x="${x-h*0.85}" y="${y-h*0.85}" width="${h*1.7}" height="${h*1.7}" fill="${c}" stroke="#fff" stroke-width="1.5"/>`};
+const badge=st=>`<span class="badge"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">${shape(st)}</svg>${t("s"+st)}</span>`;
+function toast(m){const e=$("#toast");e.textContent=m;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,2600)}
+
+/* ---------- filtering (F-10, BRL-17, BRL-24) ---------- */
+function rangeError(){return S.f.from&&S.f.to&&S.f.from>S.f.to}
+function visible(){
+  const q=norm(S.q.trim());const bad=rangeError();
+  return S.assets.filter(a=>{if(a.deleted)return false;const day=ryDay(a.reg); // inclusive Riyadh-day bounds (BRL-24)
+    return (!q||norm(a.name).includes(q)||a.num.includes(q))&&(!S.f.cat||a.cat==S.f.cat)&&(!S.f.st||a.st==S.f.st)&&(bad||((!S.f.from||day>=S.f.from)&&(!S.f.to||day<=S.f.to)))});
+}
+
+/* ---------- i18n apply ---------- */
+function applyLang(){
+  document.documentElement.lang=lang;document.documentElement.dir=lang=="ar"?"rtl":"ltr";
+  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));
+  document.querySelectorAll("[data-tp]").forEach(e=>e.placeholder=t(e.dataset.tp));
+  document.querySelectorAll("[data-lang-toggle]").forEach(e=>{e.textContent=t("lang");e.lang=lang=="ar"?"en":"ar"});
+  if(S.me)render();
+}
+document.querySelectorAll("[data-lang-toggle]").forEach(b=>b.onclick=()=>{lang=lang=="ar"?"en":"ar";store.set("ga-lang",lang);applyLang()});
+
+/* ---------- D-01 sign in (F-01, BRL-23) ---------- */
+$("#siForm").onsubmit=e=>{e.preventDefault();const u=$("#siUser").value.trim(),p=$("#siPass").value;const er=$("#siErr");
+  const acc=S.users.find(x=>x.u.toLowerCase()==u.toLowerCase());
+  if(!acc||acc.pw!==p){er.textContent=t("badLogin");er.hidden=false;return}
+  if(!acc.active){er.textContent=t("inactive");er.hidden=false;return}
+  er.hidden=true;S.me=acc;$("#signin").hidden=true;$("#app").hidden=false;S.view="assets";render();fitMap()};
+$("#signout").onclick=()=>{S.me=null;S.sel=null;S.form=null;$("#app").hidden=true;$("#signin").hidden=false;$("#siPass").value=""};
+
+/* ---------- shell ---------- */
+function nav(){
+  const items=[["assets",t("assets")],["dash",t("dashboard")]].concat(isAdmin()?[["cats",t("categories")],["users",t("users")]]:[]);
+  $("#tabs").innerHTML=items.map(([k,l])=>`<button data-v="${k}" ${S.view==k?'aria-current="page"':""}>${l}</button>`).join("");
+  const ic={assets:'<path d="M12 3c-3.9 0-7 3-7 6.9C5 15 12 21 12 21s7-6 7-11.1C19 6 15.9 3 12 3z" fill="none" stroke="currentColor" stroke-width="2"/>',dash:'<path d="M5 20V10M12 20V4M19 20v-7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',cats:'<path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',users:'<circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6" fill="none" stroke="currentColor" stroke-width="2"/>'};
+  $("#bottom").innerHTML=items.map(([k,l])=>`<button data-v="${k}" ${S.view==k?'aria-current="page"':""}><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">${ic[k]}</svg>${l}</button>`).join("");
+  document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{S.view=b.dataset.v;render();if(S.view=="assets")fitMap()});
+  $("#acct").innerHTML=`<span dir="auto">${esc(S.me.full)}</span><small>${t(S.me.role)}</small>`;
+}
+function render(){
+  nav();
+  for(const v of["assets","dash","cats","users"])$("#v-"+v).hidden=S.view!=v;
+  if(S.view=="assets")renderAssets();if(S.view=="dash")renderDash();if(S.view=="cats")renderCats();if(S.view=="users")renderUsers();
+}
+
+/* ---------- D-03/D-04 assets view ---------- */
+function renderAssets(loading){
+  $("#addBtn").hidden=!isAdmin()||!!S.form;
+  const fc=$("#fCat"),fs=$("#fSt");
+  fc.innerHTML=`<option value="">${t("all")}</option>`+S.cats.map(c=>`<option value="${c.id}" ${S.f.cat==c.id?"selected":""}>${esc(c[lang])}</option>`).join("");
+  fs.innerHTML=`<option value="">${t("all")}</option>`+[1,2,3].map(s=>`<option value="${s}" ${S.f.st==s?"selected":""}>${t("s"+s)}</option>`).join("");
+  $("#fFrom").value=S.f.from;$("#fTo").value=S.f.to;
+  const fe=$("#fErr");fe.hidden=!rangeError();fe.textContent=t("badRange");$("#fTo").setAttribute("aria-invalid",rangeError());
+  const chips=[];
+  if(S.f.cat)chips.push(["cat",catName(S.f.cat)]);if(S.f.st)chips.push(["st",t("s"+S.f.st)]);
+  if(S.f.from)chips.push(["from",t("regFrom")+" "+fmtIso(S.f.from)]);if(S.f.to)chips.push(["to",t("regTo")+" "+fmtIso(S.f.to)]);
+  $("#chips").innerHTML=chips.map(([k,l])=>`<span class="chip num">${esc(l)}<button aria-label="${t("close")}" data-chip="${k}">×</button></span>`).join("");
+  document.querySelectorAll("[data-chip]").forEach(b=>b.onclick=()=>{S.f[b.dataset.chip]="";renderAssets()});
+  const list=visible();const L=$("#list");
+  $("#mlToggle").textContent=S.showList?t("map"):t("listV");$("#v-assets").classList.toggle("show-list",S.showList);
+  if(loading){L.innerHTML=`<div class="list-head">…</div>`+'<div class="skel"></div>'.repeat(6)}
+  else{
+    const anyActive=S.assets.some(a=>!a.deleted);
+    L.innerHTML=`<div class="list-head"><span class="num">${t("results",list.length)}</span></div>`+
+    (list.length?list.map(a=>`<button class="row" data-id="${a.id}" aria-selected="${S.sel==a.id}"><span class="nm" dir="auto">${esc(a.name)}</span>${badge(a.st)}<span class="meta num">${a.num} · ${esc(catName(a.cat))} · ${fmt(a.reg)}</span></button>`).join("")
+     :`<div class="empty"><strong>${anyActive?t("noResults"):t("noAssets")}</strong>${anyActive?t("noResultsHint"):(isAdmin()?t("noAssetsHint"):"")}${anyActive?`<div style="margin-top:12px"><button class="btn" id="emptyClear">${t("clearFilters")}</button></div>`:""}</div>`);
+    L.querySelectorAll(".row").forEach(r=>r.onclick=()=>{select(+r.dataset.id,true)});
+    const ec=$("#emptyClear");if(ec)ec.onclick=clearAll;
+  }
+  $("#legend").innerHTML=`<strong style="font-size:13px">${t("legend")}</strong>`+[1,2,3].map(badge).join("");
+  drawMap(list);renderPanel();
+}
+function clearAll(){S.q="";$("#q").value="";S.f={cat:"",st:"",from:"",to:""};renderAssets()}
+$("#q").oninput=e=>{S.q=e.target.value;renderAssets()};
+$("#fBtn").onclick=()=>{const f=$("#filters");f.hidden=!f.hidden;$("#fBtn").setAttribute("aria-expanded",!f.hidden)};
+$("#fCat").onchange=e=>{S.f.cat=e.target.value;renderAssets()};$("#fSt").onchange=e=>{S.f.st=e.target.value;renderAssets()};
+$("#fFrom").onchange=e=>{S.f.from=e.target.value;renderAssets()};$("#fTo").onchange=e=>{S.f.to=e.target.value;renderAssets()};
+$("#fClear").onclick=clearAll;$("#mlToggle").onclick=()=>{S.showList=!S.showList;renderAssets()};
+$("#addBtn").onclick=()=>{if(!isAdmin())return toast(t("noPerm"));S.sel=null;S.form={mode:"new",name:"",cat:"",st:"",notes:"",photo:null,pt:null,err:{},near:null,fail:false,reqId:"r"+Date.now()};S.showList=false;renderAssets()};
+function select(id,center){S.sel=id;S.form=null;S.showList=false;const a=S.assets.find(a=>a.id==id);if(center&&a)centerOn(a);renderAssets()}
+
+/* ---------- map (schematic) ---------- */
+const svg=$("#map");let vb={x:0,y:0,w:1200,h:800};
+function fitMap(){const r=svg.getBoundingClientRect();if(!r.width)return;const asp=r.width/r.height;vb=asp>1.5?{x:0,y:400-600/asp,w:1200,h:1200/asp}:{x:0,y:0,w:800*asp,h:800};if(asp<=1.5)vb.x=Math.max(0,450-vb.w/2);setVB()}
+function setVB(){svg.setAttribute("viewBox",`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);const k=vb.w/(svg.clientWidth||1);$("#scale").textContent=`100 px ≈ ${Math.round(100*k)} m`;if(S.view=="assets")drawMap(visible())}
+function centerOn(p){vb.x=p.x-vb.w/2;vb.y=p.y-vb.h/2;setVB()}
+function zoom(f,cx,cy){cx??=vb.x+vb.w/2;cy??=vb.y+vb.h/2;const nw=Math.min(2400,Math.max(60,vb.w*f));const k=nw/vb.w;vb={x:cx-(cx-vb.x)*k,y:cy-(cy-vb.y)*k,w:nw,h:vb.h*k};setVB()}
+$("#zin").onclick=()=>zoom(.6);$("#zout").onclick=()=>zoom(1/.6);
+const base=(()=>{let g=`<rect x="-2000" y="-2000" width="5200" height="4800" fill="#e7ece4"/>`;
+  g+=`<path d="M${SEA.map(p=>p.join(" ")).join("L")}Z" fill="#cfe1ea"/><path d="M${SEA.slice(-6).concat([SEA[0]]).map(p=>p.join(" ")).join("L")}" fill="none" stroke="#8fb3c4" stroke-width="3" stroke-dasharray="10 6"/>`;
+  for(let i=0;i<9;i++)for(let j=0;j<7;j++){const x=40+i*104,y=30+j*108;if(x<930)g+=`<rect x="${x}" y="${y}" width="84" height="88" rx="6" fill="#f6f7f2" stroke="#dfe4dc"/>`}
+  g+=`<path d="M0 420H960M470 0V800M0 150L960 640" stroke="#fff" stroke-width="16" fill="none"/><path d="M0 420H960M470 0V800M0 150L960 640" stroke="#f0d79a" stroke-width="2" fill="none"/>`;
+  return g})();
+function drawMap(list){
+  const k=vb.w/(svg.clientWidth||1);let g=base+`<text x="1060" y="60" font-size="${13*k}" fill="#3f6b80">${t("zoomOutside")}</text>`;
+  for(const a of list){const sz=(S.sel==a.id?22:15)*k;g+=`<g data-id="${a.id}" style="cursor:pointer" role="button" tabindex="0" aria-label="${esc(a.num)} ${esc(a.name)}">${S.sel==a.id?`<circle cx="${a.x}" cy="${a.y}" r="${sz*0.9}" fill="none" stroke="var(--accent)" stroke-width="${3*k}"/>`:""}${shape(a.st,sz,a.x,a.y)}</g>`}
+  const F=S.form;if(F&&F.pt){if(F.acc)g+=`<circle cx="${F.pt.x}" cy="${F.pt.y}" r="${F.acc}" fill="rgba(15,107,116,.12)" stroke="var(--accent)" stroke-width="${k}"/>`;
+    if(F.near)F.near.forEach(n=>g+=`<line x1="${F.pt.x}" y1="${F.pt.y}" x2="${n.a.x}" y2="${n.a.y}" stroke="var(--maint)" stroke-width="${2*k}" stroke-dasharray="${4*k}"/>`);
+    g+=`<g transform="translate(${F.pt.x} ${F.pt.y}) scale(${k})"><path d="M0 0c-6-8-12-13-12-20a12 12 0 0 1 24 0c0 7-6 12-12 20z" fill="${insideKingdom(F.pt)?"var(--accent)":"var(--out)"}" stroke="#fff" stroke-width="2"/><circle cy="-20" r="4.5" fill="#fff"/></g>`}
+  svg.innerHTML=g;svg.classList.toggle("pick",!!F);if(F)svg.setAttribute("aria-describedby",F.err&&F.err.loc?"pickbar e-loc":"pickbar");else svg.removeAttribute("aria-describedby");
+  const pb=$("#pickbar");pb.hidden=!F;if(F){pb.textContent=F.pt?t("pickDone"):t("pickHint")}
+}
+let drag=null;
+svg.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,vx:vb.x,vy:vb.y,moved:false};svg.setPointerCapture(e.pointerId)});
+svg.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>5)drag.moved=true;if(drag.moved){const k=vb.w/svg.clientWidth;vb.x=drag.vx-dx*k;vb.y=drag.vy-dy*k;setVB()}});
+svg.addEventListener("pointerup",e=>{const d=drag;drag=null;if(!d||d.moved)return;
+  const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());
+  if(S.form){S.form.pt={x:Math.round(p.x),y:Math.round(p.y)};S.form.acc=null;S.form.near=null;S.form.err.loc=null;renderAssets();return}
+  const tg=e.target.closest("[data-id]");if(tg)select(+tg.dataset.id,false)});
+svg.addEventListener("wheel",e=>{e.preventDefault();const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());zoom(e.deltaY>0?1.2:1/1.2,p.x,p.y)},{passive:false});
+svg.addEventListener("keydown",e=>{const mk=e.target.closest&&e.target.closest("[data-id]");if(mk&&!S.form&&(e.key=="Enter"||e.key==" ")){e.preventDefault();select(+mk.dataset.id,false);return}
+  if(S.form&&e.key=="Enter"){e.preventDefault();const F=S.form;F.pt??={x:Math.round(vb.x+vb.w/2),y:Math.round(vb.y+vb.h/2)};F.near=null;F.err.loc=null;F.acc=null;renderAssets();svg.focus();return}
+  const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+  if(S.form&&m){e.preventDefault();const F=S.form;F.pt??={x:Math.round(vb.x+vb.w/2),y:Math.round(vb.y+vb.h/2)};F.pt.x+=m[0]*2;F.pt.y+=m[1]*2;F.near=null;F.err.loc=null;renderAssets();return}
+  if(m){e.preventDefault();vb.x+=m[0]*vb.w*.1;vb.y+=m[1]*vb.h*.1;setVB()}if(e.key=="+")zoom(.6);if(e.key=="-")zoom(1/.6)});
+new ResizeObserver(()=>{if(S.me&&S.view=="assets")setVB()}).observe(svg);
+
+/* ---------- D-05 details / D-06 form / D-07 nearby ---------- */
+function renderPanel(){
+  const P=$("#panel");const F=S.form;const a=S.assets.find(x=>x.id==S.sel&&!x.deleted);
+  if(!F&&!a){P.hidden=true;return}P.hidden=false;
+  if(!F){
+    P.innerHTML=`<div class="panel-head"><h2>${t("details")}</h2><button class="btn text sm" id="pClose">${t("close")}</button></div>
+    <div class="panel-body"><div class="photo">${a.photo?`<img src="${a.photo}" alt="${esc(t("photoAlt",a.num))}">`:t("noPhoto")}</div>
+    <dl class="kv"><dt>${t("number")}</dt><dd class="num">${a.num}</dd><dt>${t("name")}</dt><dd dir="auto">${esc(a.name)}</dd><dt>${t("category")}</dt><dd>${esc(catName(a.cat))}</dd>
+    <dt>${t("status")}</dt><dd>${badge(a.st)}</dd><dt>${t("location")}</dt><dd class="num" dir="ltr" style="text-align:start">X ${a.x} m, Y ${a.y} m</dd>
+    <dt>${t("notes")}</dt><dd dir="auto">${a.notes?esc(a.notes):"—"}</dd><dt>${t("regDate")}</dt><dd class="num">${fmt(a.reg)}</dd></dl></div>
+    ${isAdmin()?`<div class="panel-foot"><button class="btn primary" id="pEdit">${t("edit")}</button><button class="btn" id="pDel" style="color:var(--out)">${t("del")}</button></div>`:""}`;
+    $("#pClose").onclick=()=>{S.sel=null;renderAssets()};
+    if(isAdmin()){$("#pEdit").onclick=()=>{S.form={mode:"edit",id:a.id,ver:a.ver,name:a.name,cat:String(a.cat),st:String(a.st),notes:a.notes,photo:a.photo,pt:{x:a.x,y:a.y},orig:{x:a.x,y:a.y,cat:a.cat},err:{},near:null,fail:false,reqId:"r"+Date.now()};renderAssets()};$("#pDel").onclick=()=>askDelete(a)}
+    return;
+  }
+  const e=F.err;const fe=k=>e[k]?`<span class="err" id="e-${k}">${e[k]}</span>`:"";const inv=k=>e[k]?`aria-invalid="true" aria-describedby="e-${k}"`:"";
+  const ed=F.mode=="edit"?S.assets.find(x=>x.id==F.id):null;
+  P.innerHTML=`<div class="panel-head"><h2>${F.mode=="new"?t("newAsset"):t("editAsset")}</h2></div>
+  <form class="panel-body" id="aForm" novalidate>
+   ${F.fail?`<div class="alert err" role="alert"><h3>${t("failT")}</h3>${t("failB")}</div>`:""}
+   ${F.conflict?`<div class="alert err" role="alert"><h3>${t("conflictT")}</h3>${t("conflictB")}<div style="margin-top:8px"><button type="button" class="btn sm" id="cReload">${t("reload")}</button></div></div>`:""}
+   ${F.near?`<div class="alert warn" role="alert"><h3>${t("nearT")}</h3>${t("nearB",F.near.length)}<ul class="near">${F.near.map(n=>`<li><span><strong class="num">${n.a.num}</strong> · <span dir="auto">${esc(n.a.name)}</span><br>${badge(n.a.st)}</span><span class="num" style="font-weight:700;white-space:nowrap">${t("m",Math.round(n.d*10)/10)}</span></li>`).join("")}</ul>
+     <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="nBack">${t("back")}</button><button type="button" class="btn primary" id="nGo">${t("saveAnyway")}</button></div></div>`:""}
+   ${ed?`<div class="readonly num">${t("readonlyInfo",ed.num,fmt(ed.reg))}</div>`:""}
+   <div class="field"><label>${t("location")}</label>
+     <div class="readonly" style="margin:0;${e.loc?"border:1px solid var(--out)":""}" id="locBox">${F.pt?`${t("pointSet")}: <span class="num" dir="ltr">X ${F.pt.x} m, Y ${F.pt.y} m</span>`:t("pointNone")}${F.acc?`<br><span class="muted">${t("gpsAcc",F.acc)} — ${t("gpsSim")}</span>`:""}</div>
+     ${F.gpsErr?`<span class="err" role="alert">${t("gpsDenied")}</span>`:""}${fe("loc")}<button type="button" class="btn sm" id="gps" style="align-self:flex-start;margin-top:6px"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/></svg>${t("useGps")}</button></div>
+   <div class="field"><label for="fName">${t("name")} *</label><input class="input" id="fName" dir="auto" value="${esc(F.name)}" ${inv("name")}>${fe("name")}</div>
+   <div class="field"><label for="fC">${t("category")} *</label><select class="input" id="fC" ${inv("cat")}><option value="">${t("choose")}</option>${S.cats.map(c=>`<option value="${c.id}" ${F.cat==c.id?"selected":""}>${esc(c[lang])}</option>`).join("")}</select>${fe("cat")}</div>
+   <div class="field"><label for="fS">${t("status")} *</label><select class="input" id="fS" ${inv("st")}><option value="">${t("choose")}</option>${[1,2,3].map(s=>`<option value="${s}" ${F.st==s?"selected":""}>${t("s"+s)}</option>`).join("")}</select>${fe("st")}</div>
+   <div class="field"><label for="fP">${t("photo")}</label><span class="hint">${t("photoHint")}</span>
+     ${F.photo?`<div class="photo" style="margin:4px 0"><img src="${F.photo}" alt="${esc(t("photoAlt",ed?ed.num:""))}"></div><button type="button" class="btn sm text" id="pRm" style="align-self:flex-start">${t("del")}</button>`:""}
+     <input class="input" type="file" id="fP" accept="image/jpeg,image/png" ${inv("photo")}><button type="button" class="btn sm only-sm" id="camBtn" style="align-self:flex-start">${t("camera")}</button><input type="file" accept="image/jpeg,image/png" capture="environment" hidden id="fCam">${fe("photo")}</div>
+   <div class="field"><label for="fN">${t("notes")}</label><textarea class="input" id="fN" dir="auto" ${inv("notes")}>${esc(F.notes)}</textarea><span class="hint num">${F.notes.length} / 1000</span>${fe("notes")}</div>
+  </form>
+  <div class="panel-foot"><button class="btn primary" id="fSave" type="submit" form="aForm" ${F.saving||F.near?"disabled":""}>${F.saving?t("saving"):(F.fail?t("retry"):t("save"))}</button><button type="button" class="btn" id="fCancel">${t("cancel")}</button></div>`;
+  const sync=()=>{F.name=$("#fName").value;F.cat=$("#fC").value;F.st=$("#fS").value;F.notes=$("#fN").value};
+  ["fName","fC","fS","fN"].forEach(id=>$("#"+id).addEventListener("change",()=>{sync();if(id=="fC"&&F.near){F.near=null;renderAssets();$("#fC").focus()}}));
+  $("#fN").addEventListener("input",()=>{sync();P.querySelector(".hint.num").textContent=`${F.notes.length} / 1000`});
+  $("#fName").addEventListener("input",sync);
+  $("#gps").onclick=()=>{sync();if($("#pGps").checked){F.gpsErr=true;renderAssets();svg.focus();return}F.gpsErr=false;F.pt={x:412,y:305};F.acc=8;F.near=null;F.err.loc=null;centerOn(F.pt);renderAssets()};
+  const onFile=inp=>{sync();const f=inp.files[0];if(!f)return;if(!/^image\/(jpeg|png)$/.test(f.type)){F.err.photo=t("badType")}else if(f.size>5*1024*1024){F.err.photo=t("tooBig")}else{F.err.photo=null;const r=new FileReader();r.onload=()=>{F.photo=r.result;renderAssets()};r.readAsDataURL(f);return}renderAssets()};
+  $("#fP").onchange=e=>onFile(e.target);$("#fCam").onchange=e=>onFile(e.target);$("#camBtn").onclick=()=>$("#fCam").click();
+  if($("#pRm"))$("#pRm").onclick=()=>{sync();F.photo=null;renderAssets()};
+  $("#fCancel").onclick=()=>{S.form=null;renderAssets()};
+  $("#aForm").onsubmit=e=>{e.preventDefault();sync();save(false)};
+  if(F.near){$("#nBack").onclick=()=>{F.near=null;renderAssets()};$("#nGo").onclick=()=>save(true)}
+  if($("#cReload"))$("#cReload").onclick=()=>{const id=F.id;S.form=null;select(id,true)};
+}
+function validate(F){const e={};
+  if(!F.pt)e.loc=t("reqLoc");else if(!insideKingdom(F.pt))e.loc=t("outside");
+  if(!F.name.trim())e.name=t("req");else if(F.name.length>100)e.name=t("maxName");
+  if(!F.cat)e.cat=t("req");if(!F.st)e.st=t("req");if(F.notes.length>1000)e.notes=t("maxNotes");if(F.err.photo)e.photo=F.err.photo;return e}
+function save(confirmed){
+  const F=S.form;F.err=validate(F);if(Object.keys(F.err).length){renderAssets();const first=document.querySelector("#panel [aria-invalid=true]");if(F.err.loc)svg.focus();else if(first)first.focus();return}
+  const moved=F.mode=="new"||F.pt.x!=F.orig.x||F.pt.y!=F.orig.y||+F.cat!=F.orig.cat;
+  const key=`${F.pt.x},${F.pt.y},${F.cat}`;if(confirmed&&F.nearKey!==key)confirmed=false;
+  if(!confirmed&&moved){const near=S.assets.filter(a=>!a.deleted&&a.cat==+F.cat&&a.id!=F.id).map(a=>({a,d:dist(a,F.pt)})).filter(n=>n.d<=10).sort((x,y)=>x.d-y.d);
+    if(near.length){F.near=near;F.nearKey=key;renderAssets();$("#nBack").focus();return}}
+  F.near=null;F.saving=true;F.fail=false;renderAssets();
+  setTimeout(()=>{F.saving=false;
+    if($("#pFail").checked){$("#pFail").checked=false;F.fail=true;renderAssets();return}
+    if(F.mode=="edit"&&$("#pConflict").checked){$("#pConflict").checked=false;F.conflict=true;renderAssets();return}
+    if(S.sentIds.has(F.reqId))return;S.sentIds.add(F.reqId); // BRL-20: one request id → one asset
+    if(F.mode=="new"){const a={id:S.nextId++,num:String(S.nextNum++),name:F.name.trim(),cat:+F.cat,st:+F.st,x:F.pt.x,y:F.pt.y,notes:F.notes,photo:F.photo,reg:new Date(),deleted:false,ver:1};S.assets.push(a);S.form=null;S.sel=a.id;toast(t("saved"))}
+    else{const a=S.assets.find(x=>x.id==F.id);Object.assign(a,{name:F.name.trim(),cat:+F.cat,st:+F.st,x:F.pt.x,y:F.pt.y,notes:F.notes,photo:F.photo,ver:a.ver+1});S.form=null;S.sel=a.id;toast(t("savedEdit"))}
+    renderAssets()},700);
+}
+function askDelete(a){const d=$("#dlg");$("#dlgT").textContent=t("delT");$("#dlgB").textContent=t("delB",a.num,a.name);$("#dlgNo").textContent=t("cancel");$("#dlgYes").textContent=t("del");
+  $("#dlgNo").onclick=()=>d.close();$("#dlgYes").onclick=()=>{a.deleted=true;S.sel=null;d.close();toast(t("deleted"));renderAssets()};d.showModal();$("#dlgNo").focus()}
+
+/* ---------- D-09 dashboard ---------- */
+function renderDash(){
+  const act=S.assets.filter(a=>!a.deleted);const max=Math.max(1,...S.cats.map(c=>act.filter(a=>a.cat==c.id).length),...[1,2,3].map(s=>act.filter(a=>a.st==s).length));
+  const bar=(label,n)=>`<div class="bar"><span>${label}</span><div class="track" role="img" aria-label="${n}"><div class="fill" style="width:${n/max*100}%"></div></div><strong class="num">${n}</strong></div>`;
+  $("#dash").innerHTML=`<h1>${t("dashboard")}</h1><p class="sub">${t("dashSub")}</p>
+  <div class="sect"><h2>${t("total")}</h2><div class="total num">${act.length}</div></div>
+  <div class="sect"><h2>${t("byCat")}</h2><div class="bars">${S.cats.map(c=>bar(esc(c[lang]),act.filter(a=>a.cat==c.id).length)).join("")}</div></div>
+  <div class="sect"><h2>${t("bySt")}</h2><div class="bars">${[1,2,3].map(s=>bar(badge(s),act.filter(a=>a.st==s).length)).join("")}</div></div>`;
+}
+
+/* ---------- D-10 categories ---------- */
+let catEdit=null;
+function renderCats(){
+  if(!isAdmin()){$("#cats").innerHTML=`<p class="alert err">${t("noPerm")}</p>`;return}
+  const used=id=>S.assets.filter(a=>a.cat==id).length; // includes deleted assets (BRL-16)
+  const ce=catEdit;
+  $("#cats").innerHTML=`<h1>${t("categories")}</h1><p class="sub">${t("catSub")}</p>
+  <div class="sect"><h2>${ce&&ce.id?t("rename"):t("addCat")}</h2><form id="cForm" class="form-grid" novalidate>
+   <div class="field"><label for="cAr">${t("nameAr")} *</label><input class="input" id="cAr" dir="rtl" value="${esc(ce?ce.ar:"")}" ${ce&&ce.e.ar?'aria-invalid="true" aria-describedby="ce-ar"':""}>${ce&&ce.e.ar?`<span class="err" id="ce-ar">${ce.e.ar}</span>`:""}</div>
+   <div class="field"><label for="cEn">${t("nameEn")} *</label><input class="input" id="cEn" dir="ltr" value="${esc(ce?ce.en:"")}" ${ce&&ce.e.en?'aria-invalid="true" aria-describedby="ce-en"':""}>${ce&&ce.e.en?`<span class="err" id="ce-en">${ce.e.en}</span>`:""}</div>
+   <div style="display:flex;gap:8px"><button class="btn primary">${t("save")}</button>${ce&&ce.id?`<button type="button" class="btn" id="cCancel">${t("cancel")}</button>`:""}</div></form></div>
+  <div class="sect"><table><thead><tr><th>${t("nameAr")}</th><th>${t("nameEn")}</th><th>${t("assetsCount")}</th><th></th></tr></thead><tbody>
+  ${S.cats.map(c=>{const u=used(c.id);return`<tr><td dir="rtl">${esc(c.ar)}</td><td dir="ltr">${esc(c.en)}</td><td class="num">${S.assets.filter(a=>a.cat==c.id&&!a.deleted).length}</td><td><div class="actions"><button class="btn sm" data-ce="${c.id}">${t("rename")}</button><button class="btn sm" data-cd="${c.id}" ${u?`disabled title="${t("inUse")}" aria-describedby="cu${c.id}"`:""} style="color:var(--out)">${t("del")}</button></div>${u?`<span class="muted" id="cu${c.id}" style="font-size:12px">${t("inUse")}</span>`:""}</td></tr>`}).join("")}
+  </tbody></table></div>`;
+  $("#cForm").onsubmit=e=>{e.preventDefault();const ar=$("#cAr").value.trim(),en=$("#cEn").value.trim();const id=ce&&ce.id;const er={};
+    if(!ar)er.ar=t("req");else if(S.cats.some(c=>c.id!=id&&c.ar==ar))er.ar=t("dupAr");
+    if(!en)er.en=t("req");else if(S.cats.some(c=>c.id!=id&&c.en.toLowerCase()==en.toLowerCase()))er.en=t("dupEn");
+    if(Object.keys(er).length){catEdit={id,ar,en,e:er};renderCats();const f=document.querySelector("#cats [aria-invalid=true]");if(f)f.focus();return}
+    if(id)Object.assign(S.cats.find(c=>c.id==id),{ar,en});else S.cats.push({id:Math.max(...S.cats.map(c=>c.id))+1,ar,en});catEdit=null;toast(t("catSaved"));renderCats()};
+  if($("#cCancel"))$("#cCancel").onclick=()=>{catEdit=null;renderCats()};
+  document.querySelectorAll("[data-ce]").forEach(b=>b.onclick=()=>{const c=S.cats.find(c=>c.id==b.dataset.ce);catEdit={id:c.id,ar:c.ar,en:c.en,e:{}};renderCats();$("#cAr").focus()});
+  document.querySelectorAll("[data-cd]").forEach(b=>b.onclick=()=>{S.cats=S.cats.filter(c=>c.id!=b.dataset.cd);toast(t("catDeleted"));renderCats()});
+}
+
+/* ---------- D-11 users (F-02, BRL-03/04/05, BRL-23) ---------- */
+let uEdit=null;
+function renderUsers(){
+  if(!isAdmin()){$("#users").innerHTML=`<p class="alert err">${t("noPerm")}</p>`;return}
+  const activeAdmins=S.users.filter(u=>u.role=="admin"&&u.active).length;
+  const guard=u=>u===S.me?t("selfLock"):(u.role=="admin"&&u.active&&activeAdmins==1?t("lastAdmin"):"");
+  const ue=uEdit;
+  $("#users").innerHTML=`<h1>${t("users")}</h1><p class="sub">${t("usersSub")}</p>
+  <div class="sect"><h2>${ue&&ue.ref?ue.ref.u:t("addUser")}</h2><form id="uForm" class="form-grid" novalidate>
+   <div class="field"><label for="uU">${t("username")} *</label><input class="input" id="uU" dir="ltr" value="${esc(ue?ue.u:"")}" ${ue&&ue.ref?"disabled":""} ${ue&&ue.e.u?'aria-invalid="true" aria-describedby="ue-u"':""}><span class="hint">${ue&&ue.ref?t("unameFixed"):t("unameRule")}</span>${ue&&ue.e.u?`<span class="err" id="ue-u">${ue.e.u}</span>`:""}</div>
+   <div class="field"><label for="uF">${t("fullName")} *</label><input class="input" id="uF" dir="auto" value="${esc(ue?ue.full:"")}" ${ue&&ue.e.full?'aria-invalid="true" aria-describedby="ue-full"':""}>${ue&&ue.e.full?`<span class="err" id="ue-full">${ue.e.full}</span>`:""}</div>
+   <div class="field"><label for="uR">${t("role")} *</label><select class="input" id="uR" ${ue&&ue.ref&&guard(ue.ref)?"disabled":""}><option value="viewer" ${ue&&ue.role=="viewer"?"selected":""}>${t("viewer")}</option><option value="admin" ${ue&&ue.role=="admin"?"selected":""}>${t("admin")}</option></select>${ue&&ue.ref&&guard(ue.ref)?`<span class="hint">${guard(ue.ref)}</span>`:""}</div>
+   ${ue&&ue.ref===S.me?"":`<div class="field"><label for="uP">${ue&&ue.ref?t("newPw"):t("password")} ${ue&&ue.ref?"":"*"}</label><input class="input" id="uP" type="password" dir="ltr" autocomplete="new-password" value="${esc(ue&&ue.p||"")}" ${ue&&ue.e.p?'aria-invalid="true" aria-describedby="ue-p"':""}>${ue&&ue.e.p?`<span class="err" id="ue-p">${ue.e.p}</span>`:""}</div>`}
+   <div style="display:flex;gap:8px"><button class="btn primary">${t("save")}</button>${ue?`<button type="button" class="btn" id="uCancel">${t("cancel")}</button>`:""}</div></form></div>
+  <div class="sect" style="overflow:auto"><table><thead><tr><th>${t("username")}</th><th>${t("fullName")}</th><th>${t("role")}</th><th>${t("status")}</th><th></th></tr></thead><tbody>
+  ${S.users.map((u,i)=>{const g=guard(u);return`<tr><td dir="ltr" style="text-align:start">${esc(u.u)}</td><td dir="auto">${esc(u.full)}</td><td>${t(u.role)}</td><td><span class="tag ${u.active?"on":"off"}">${u.active?t("active"):t("inactiveL")}</span></td>
+   <td><div class="actions"><button class="btn sm" data-ue="${i}">${t("edit")}</button><button class="btn sm" data-ua="${i}" ${u.active&&g?`disabled title="${g}"`:""}>${u.active?t("deactivate"):t("activate")}</button></div>${u.active&&g?`<span class="muted" style="font-size:12px">${g}</span>`:""}</td></tr>`}).join("")}
+  </tbody></table></div>`;
+  $("#uForm").onsubmit=e=>{e.preventDefault();const ref=ue&&ue.ref;const u=ref?ref.u:$("#uU").value.trim(),full=$("#uF").value.trim(),role=$("#uR").value,p=(ref===S.me||!$("#uP"))?"":$("#uP").value;const er={};
+    if(!ref){if(!/^[A-Za-z0-9._-]{3,30}$/.test(u))er.u=t("unameBad");else if(S.users.some(x=>x.u.toLowerCase()==u.toLowerCase()))er.u=t("unameDup");if(!p)er.p=t("req")}
+    if(!full)er.full=t("req");else if(full.length>100)er.full=t("fullMax");
+    if(Object.keys(er).length){uEdit={ref,u,full,role,p,e:er};renderUsers();const f=document.querySelector("#users [aria-invalid=true]");if(f)f.focus();return}
+    if(ref){ref.full=full;if(!guard(ref))ref.role=role;if(p&&ref!==S.me){ref.pw=p;toast(t("pwSaved"))}else toast(t("userSaved"))}else{S.users.push({u,full,role,active:true,pw:p});toast(t("userSaved"))}
+    uEdit=null;renderUsers()};
+  if($("#uCancel"))$("#uCancel").onclick=()=>{uEdit=null;renderUsers()};
+  document.querySelectorAll("[data-ue]").forEach(b=>b.onclick=()=>{const u=S.users[b.dataset.ue];uEdit={ref:u,u:u.u,full:u.full,role:u.role,e:{}};renderUsers();$("#uF").focus()});
+  document.querySelectorAll("[data-ua]").forEach(b=>b.onclick=()=>{const u=S.users[b.dataset.ua];if(u.active&&guard(u))return toast(guard(u));u.active=!u.active;toast(t("userSaved"));renderUsers()});
+}
+
+/* ---------- prototype panel ---------- */
+$("#pLoad").onclick=()=>{if(S.view!="assets"){S.view="assets";render()}renderAssets(true);setTimeout(()=>renderAssets(),1800)};
+$("#pReset").onclick=()=>{const me=S.me&&S.me.u;seed();S.me=me?S.users.find(u=>u.u==me):null;catEdit=uEdit=null;if(S.me)render()};
+applyLang();
+</script>
+</body>
+</html>
