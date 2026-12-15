@@ -80,6 +80,13 @@ Private evidence location: (not published)        Notes / follow-up: ...
 | Q-41 | 🟡 | Acceptance criteria | — | Delivery | — | Approved | Acceptance is based on the working application, the requirements and acceptance criteria, test results and evidence. Traceability of features, requirements, tasks,… | 2026-12-14 | Business Owner | DEC-50 | Process | — |
 | Q-51 | 🟢 | User guide and training | — | BR-7 | — | Approved | A short user guide may be prepared if useful for delivery. No training sessions are required. | 2026-12-14 | Business Owner | DEC-60 | Optional | — |
 
+## Follow-up questions (raised in Business Analysis v1.0 §12)
+
+| ID | Topic | Status | Answer (sanitized) | Date | Answered by | DEC |
+|---|---|---|---|---|---|---|
+| Q-53 | User account data | Approved | A: Username + Full Name, no e-mail; username rules and case handling as recorded | 2026-12-15 | Business Owner | DEC-70 |
+| Q-54 | Search matching | Approved | A: contains for name and number; Arabic normalization; inclusive Riyadh date range | 2026-12-15 | Business Owner | DEC-71 |
+
 ## Proposals
 
 | ID | Proposal | Related BR | Related questions | Status | Reply (Approved / Rejected / Later) | Date | Decided by | DEC / evidence |

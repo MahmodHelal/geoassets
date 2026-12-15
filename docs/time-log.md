@@ -22,6 +22,7 @@
 | 2026-12-14 | 00–01 | Milestone audit after submission: tracker, evaluations, security record, measurement | See "Measured values" below; Claude session time measured as a whole, not per activity |
 | 2026-12-14 | 00 | QA skills research review (GeoAssets part), in parallel with Business Analysis | Codex 39 s + 264 s, AGY 341 s (measured, relay); Claude session time not measured separately |
 | 2026-12-14 | 01 | BO answers recorded as decisions; Business Analysis v1.0 (EN + AR); status corrections | Codex review measured; Claude and human time not separated for this task (see the BA measured values) |
+| 2026-12-15 | 01 | BO approval recorded (DEC-70–DEC-74), BA updated, gate 01 re-run (GO) | Claude only, no delegated runs; time and tokens not separated per task |
 
 ## Measurement method (from 2026-12-14 onward)
 

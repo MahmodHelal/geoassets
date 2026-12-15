@@ -1,7 +1,7 @@
-# GeoAssets — Business Analysis v1.0 (for Business Owner approval)
+# GeoAssets — Business Analysis v1.0 (approved by the Business Owner, 2026-12-15)
 
-> **Status:** Draft v1.0, 2026-12-14, prepared for the Business Owner's (BO) review and approval. Nothing in this document is "Approved Business" until the BO approves this version in writing (DEC-48).
-> **Marking:** text marked **Proposed** is our suggestion inside an approved rule; it becomes approved with this document.
+> **Status:** v1.0, written 2026-12-14; **approved by the Business Owner (BO) in writing on 2026-12-15 (DEC-72)**, with the answers to Q-53 and Q-54 recorded as DEC-70 and DEC-71. This is the Approved Business. A change to business scope needs a new BO approval (DEC-72).
+> **Marking:** text marked **Proposed** was our suggestion inside an approved rule; it is approved with this document (DEC-72).
 > **Sources (the only ones allowed):** the official requirements ([`BUSINESS_REQUIREMENTS.md`](../00-assignment/BUSINESS_REQUIREMENTS.md), BR-1–BR-7; the Arabic original is authoritative) and the BO's written decisions of 2026-12-14 ([`decisions-log.md`](../decisions-log.md), DEC-10–DEC-69; per question in [`BO_RESPONSES.md`](BO_RESPONSES.md)). Every rule below cites at least one of them. Anything else is marked **Proposed** or listed as a follow-up question.
 > **Formal Arabic copy for the BO:** [`client-copy-ar/BUSINESS_ANALYSIS_v1_AR.md`](client-copy-ar/BUSINESS_ANALYSIS_v1_AR.md). The English file is the source.
 > **IDs:** `F-xx` feature · `AC-xx.n` acceptance criterion · `BRL-xx` business rule · `NFR-xx` non-functional requirement · `BF-xx` business flow · `DEC-xx` BO decision. Later phases add `D-xx` (screens), `T-xx` (tasks), `TC-xx` (test cases), `B-xx` (bugs), all linked back to `F-xx`.
@@ -89,7 +89,11 @@ One level only; no sub-categories, no category-specific fields. An icon is a pos
 |---|---|---|---|
 | Role | Yes | Administrator or Viewer | DEC-14 |
 | Active | Yes | Active or deactivated; a deactivated user cannot sign in | DEC-18 |
-| Sign-in identifier, display name | — | **Open: follow-up question [Q-53](#q-53-user-account-data)** | — |
+| Username | Yes | Sign-in name set by the Administrator at creation; 3–30 characters of English letters, digits, dot (.), hyphen (-) and underscore (_); unique ignoring letter case; sign-in ignores letter case; changing it later is not required | DEC-70 |
+| Full Name | Yes | Free text in any language, up to 100 characters | DEC-70 |
+| Password | Yes | Case-sensitive; reset by an Administrator; no self-service change and no forced change at first sign-in | DEC-18, DEC-70 |
+
+No e-mail address is stored (DEC-70).
 
 Accounts are never deleted (DEC-18). Password, session and failed-sign-in policies are proposed in Engineering Planning (DEC-16).
 
@@ -119,6 +123,8 @@ Accounts are never deleted (DEC-18). Password, session and failed-sign-in polici
 | BRL-20 | A save that is retried after a connection failure never creates a duplicate asset, and the user's input is not lost unnecessarily. | DEC-41 |
 | BRL-21 | Concurrent edits to the same asset must never overwrite each other silently. (The method is recommended in Engineering Planning.) | DEC-18 |
 | BRL-22 | No paid service is used without the BO's prior approval, and asset data is not sent to external services without need. | DEC-34 |
+| BRL-23 | Usernames are 3–30 characters (English letters, digits, `.`, `-`, `_`), unique ignoring letter case, and matched ignoring letter case at sign-in; passwords are case-sensitive. A deactivation or role change takes effect at the user's next protected request. | DEC-70 |
+| BRL-24 | Search uses contains matching on asset name and number. Arabic search ignores diacritics and tatweel and treats alef variants (أ إ آ ا) and yaa / alef maqsura (ي ى) as equal; it changes neither stored data nor uniqueness rules. The date range includes both its days in Riyadh time, accepts one bound alone, and refuses an invalid range with a clear message. | DEC-71 |
 
 ## 6. Feature inventory
 
@@ -154,19 +160,21 @@ As any user, I want to sign in with my account so that only authorized people ca
 - **AC-01.3** Given a deactivated account, When the user tries to sign in, Then sign-in is refused (DEC-18).
 - **AC-01.4** Given wrong credentials, When the user tries to sign in, Then sign-in is refused and the attempt is written to the security log (DEC-46). **Proposed:** the message does not say which part was wrong.
 - **AC-01.5** Given a signed-in user, When they sign out, Then their session ends and the protected pages require sign-in again.
+- **AC-01.6** Given an account with username "Ali.Saleh", When the user signs in as "ali.saleh" with the correct password, Then sign-in succeeds; When the password differs only in letter case, Then sign-in is refused (DEC-70).
 - Password, session timeout and failed-attempt values: set in Engineering Planning (DEC-16).
 
 ### F-02 Manage user accounts
 Source: DEC-15, DEC-18
 As an Administrator, I want to create and manage accounts so that the right people have the right access.
 - **AC-02.1** Given an Admin, When they create an account with a role (Administrator or Viewer), Then the account can sign in with that role. There is no self-registration.
-- **AC-02.2** Given an Admin, When they edit another user's account data or role, or activate or deactivate it, Then the change is saved; a deactivated user can no longer sign in (how open sessions end is part of the session policy, DEC-16).
+- **AC-02.2** Given an Admin, When they edit another user's account data or role, or activate or deactivate it, Then the change is saved; a deactivation or role change takes effect at that user's next protected request (DEC-70; the mechanism is set in Engineering Planning).
 - **AC-02.3** Given an Admin, When they reset another user's password, Then the old password stops working.
 - **AC-02.4** Given an Admin, When they try to deactivate their own account or change their own role, Then the action is refused.
 - **AC-02.5** Given exactly one active Administrator, When anyone tries to deactivate that account or change its role to Viewer, Then the action is refused and the reason is shown.
 - **AC-02.6** Given any account, Then there is no action that deletes it.
 - **AC-02.7** Given a Viewer, When they try any account action, Then it is refused.
 - **AC-02.8** Account changes are written to the security log (DEC-46).
+- **AC-02.9** Given an Admin creating an account, When the username has fewer than 3 or more than 30 characters, contains a character other than English letters, digits, `.`, `-`, `_`, or differs from an existing username only in letter case, Then the account is not saved and the reason is shown; a Full Name over 100 characters is refused the same way (DEC-70).
 
 ### F-03 Manage categories
 Source: BR-4, DEC-21, DEC-29, DEC-30
@@ -241,13 +249,13 @@ As a signed-in user, I want a list of assets so that I can find and read them qu
 ### F-10 Search and filters
 Source: BR-5, DEC-36, DEC-55, DEC-57
 As a signed-in user, I want to search and filter assets so that I find what I need.
-- **AC-10.1** Search by asset name or asset number.
+- **AC-10.1** Search by asset name or asset number, with contains matching: typing "105" also finds asset number "1050" (DEC-71).
 - **AC-10.2** Filter by category, by status, and by a registration-date range; filters can be combined.
-- **AC-10.3** Arabic search is appropriate and does not change stored data or uniqueness rules (DEC-36). **Proposed:** common spelling variants match each other (for example أ / إ / آ / ا, and ة / ه, ى / ي); the exact list, with examples that must and must not match, is written in the Technical Specification before implementation and testing.
+- **AC-10.3** Arabic search ignores diacritics and tatweel and treats أ / إ / آ / ا as equal and ي / ى as equal; for example "احمد" finds "أحمد" and "مبنى" finds "مبني" (DEC-71). Handling ة / ه is studied in Engineering Planning, with match and non-match examples, before it is adopted. Stored data and uniqueness rules do not change.
 - **AC-10.4** The same search and filters give the same assets in the list and on the map.
 - **AC-10.5** Deleted assets never appear.
 - **AC-10.6** Digits are entered and shown as Western digits (123) in both languages.
-- Exact matching rules: follow-up question [Q-54](#q-54-search-matching).
+- **AC-10.7** The registration-date range includes its start and end days in Riyadh time; a start date alone or an end date alone is accepted; a start date after the end date is refused with a clear message (DEC-71).
 
 ### F-11 Asset details
 Source: BR-5, DEC-17, DEC-23
@@ -360,7 +368,7 @@ User signs in → enters search text and/or filters → the list and the map sho
 
 **Product Design (Phase 02, DEC-61):** design system (a proven one may be used, with the reasons); list beside the map or separate (DEC-55); how statuses are shown besides color, and clustering (DEC-37); category icons (DEC-29); which nearby-asset data the warning shows (DEC-62); layout of accuracy information (DEC-32). An interactive prototype is reviewed visually; Engineering Planning may start in parallel (DEC-48).
 
-**Engineering Planning (Phase 03):** technology, architecture and map library; basemap source (DEC-34); Kingdom boundary source (DEC-11); coordinate storage and distance method (DEC-35); asset number format (DEC-19); concurrency handling (DEC-18); password, session and lockout policies (DEC-16); performance test conditions and method (DEC-42, DEC-43); backup approach (DEC-59); how the first Administrator account is created at installation; the realistic plan and estimates (DEC-47). **Implementation starts only after the BO explicitly approves Engineering Planning and the Technical Specifications (DEC-48).**
+**Engineering Planning (Phase 03):** technology, architecture and map library; basemap source (DEC-34); Kingdom boundary source (DEC-11); coordinate storage and distance method (DEC-35); asset number format (DEC-19); concurrency handling (DEC-18); password, session and lockout policies (DEC-16); performance test conditions and method (DEC-42, DEC-43); backup approach (DEC-59); how the first Administrator account is created, credential handling and secure recovery (DEC-70); how deactivation and role changes take effect at the next protected request (DEC-70); whether ة / ه are treated as equal in search, with examples (DEC-71); specifications at project, feature and task level (DEC-74); the realistic plan and estimates (DEC-47). **Implementation starts only after the BO explicitly approves Engineering Planning and the Technical Specifications (DEC-48).**
 
 ## 11. Future roadmap
 
@@ -385,7 +393,7 @@ Kept for later versions at the BO's request (DEC-62–DEC-68 and the answers cit
 
 ## 12. Follow-up questions
 
-Raised from the answers (geo-business-consultant Mode 4); please answer them with the approval of this document.
+**Answered on 2026-12-15:** Q-53 → option A (DEC-70); Q-54 → option A (DEC-71). The rules are in §4.3, BRL-23, BRL-24, AC-01.6, AC-02.9, AC-10.1, AC-10.3 and AC-10.7. The questions are kept below as asked.
 
 ### Q-53 User account data
 DEC-15 and DEC-18 define who manages accounts, but not what an account holds or what the user types to sign in.
@@ -408,10 +416,10 @@ DEC-36 requires search by name or number, but not how the typed text is matched.
 | BR | Features | Rules | NFRs | Decisions |
 |---|---|---|---|---|
 | BR-1 Overview | All | — | NFR-14 | DEC-10, DEC-25 |
-| BR-2 Users | F-01, F-02, F-11 | BRL-01–05 | NFR-07 | DEC-14, DEC-15, DEC-17, DEC-18 |
+| BR-2 Users | F-01, F-02, F-11 | BRL-01–05, BRL-23 | NFR-07 | DEC-14, DEC-15, DEC-17, DEC-18, DEC-70 |
 | BR-3 Assets | F-04, F-06, F-07, F-11, F-15 | BRL-06–10, BRL-14, BRL-19–21 | NFR-09 | DEC-19–28, DEC-51–54 |
 | BR-4 Categories | F-03 | BRL-15, BRL-16 | — | DEC-21, DEC-29, DEC-30 |
-| BR-5 Map | F-04, F-05, F-08–F-11, F-14 | BRL-11–13, BRL-17 | NFR-01, NFR-10 | DEC-11, DEC-31–37, DEC-55, DEC-62 |
+| BR-5 Map | F-04, F-05, F-08–F-11, F-14 | BRL-11–13, BRL-17, BRL-24 | NFR-01, NFR-10 | DEC-11, DEC-31–37, DEC-55, DEC-62, DEC-71 |
 | BR-6 Dashboard | F-12 | BRL-18 | NFR-01 | DEC-38, DEC-56 |
 | BR-7 General | F-01, F-13 | BRL-01, BRL-22 | NFR-01–13 | DEC-40–46, DEC-57–61 |
 | Delivery | — | — | NFR-12 | DEC-44, DEC-47–50, DEC-60 |
@@ -438,6 +446,8 @@ In later phases each `F-xx` gets its screens (`D-xx`), tasks (`T-xx`), test case
 | Concurrency (BRL-21) | two edits from the same version: no silent overwrite |
 | Permissions (BRL-01) | every Administrator action attempted as a Viewer and without sign-in, directly against the system, not only through the interface |
 | Dates (BRL-09) | registration close to midnight Riyadh time shows the Riyadh date |
+| Username (BRL-23) | 2 and 31 characters refused, 3 and 30 accepted; space or Arabic letter refused; "Ali" when "ali" exists refused; sign-in with other letter case accepted; password with other letter case refused |
+| Date range (BRL-24) | an asset registered on the end day (Riyadh time) is included; start only and end only accepted; start after end refused |
 
 - **Evidence:** a test result is evidence only when it was run; browsers are reported only if they were really used (DEC-58).
 
@@ -445,9 +455,9 @@ In later phases each `F-xx` gets its screens (`D-xx`), tasks (`T-xx`), test case
 
 | Item | Status |
 |---|---|
-| This document (v1.0) | Prepared and published in the repository; awaiting sending to the BO and approval |
-| Follow-up questions Q-53, Q-54 | Awaiting answers |
-| Approved by | — |
-| Date | — |
+| This document (v1.0) | **Approved** (DEC-72) |
+| Follow-up questions Q-53, Q-54 | Answered: A and A (DEC-70, DEC-71) |
+| Approved by | Business Owner (the manager), in writing |
+| Date | 2026-12-15 |
 
-After approval: the Phase 01 gate is run again, and Product Design starts (DEC-48).
+Approval history: prepared 2026-12-14 and published at `e19a2a5`; status corrections at `d25fb80`; approved 2026-12-15 with the answers recorded in this version. Next: the Phase 01 gate is run again and Product Design starts (DEC-73); Engineering Planning may start during the visual design review (DEC-48).
