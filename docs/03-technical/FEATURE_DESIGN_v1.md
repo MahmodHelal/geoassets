@@ -1,6 +1,6 @@
 # GeoAssets — Feature-Level Solution Design v1
 
-> **Status:** Draft v1, 2026-12-15, for the BO's approval with Engineering Planning (DEC-48, DEC-74).
+> **Status:** v1, **approved by the BO on 2026-12-16 (DEC-90)**, with the item answers DEC-75–DEC-88 applied. Implementation starts only after the peer review and the BO's go (DEC-93).
 > **How to read:** one section per feature `F-xx`. Shared decisions are only linked: project spec = [TECH_SPEC_PROJECT_v1.md](TECH_SPEC_PROJECT_v1.md) (§ numbers below refer to it), screens = [DESIGN_SPEC_v1.md](../02-design/DESIGN_SPEC_v1.md), rules and acceptance criteria = [BUSINESS_ANALYSIS_v1.md](../01-business/BUSINESS_ANALYSIS_v1.md). Tasks that build each feature: [TASKS_v1.md](TASKS_v1.md).
 
 ## Summary

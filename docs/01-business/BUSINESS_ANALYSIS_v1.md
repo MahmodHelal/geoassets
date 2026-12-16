@@ -1,6 +1,7 @@
 # GeoAssets — Business Analysis v1.0 (approved by the Business Owner, 2026-12-15)
 
 > **Status:** v1.0, written 2026-12-14; **approved by the Business Owner (BO) in writing on 2026-12-15 (DEC-72)**, with the answers to Q-53 and Q-54 recorded as DEC-70 and DEC-71. This is the Approved Business. A change to business scope needs a new BO approval (DEC-72).
+> **Updated 2026-12-16 without reopening the phase:** category-name length (DEC-87) and ة / ه in search (DEC-81), both approved by the BO with Engineering Planning.
 > **Marking:** text marked **Proposed** was our suggestion inside an approved rule; it is approved with this document (DEC-72).
 > **Sources (the only ones allowed):** the official requirements ([`BUSINESS_REQUIREMENTS.md`](../00-assignment/BUSINESS_REQUIREMENTS.md), BR-1–BR-7; the Arabic original is authoritative) and the BO's written decisions of 2026-12-14 ([`decisions-log.md`](../decisions-log.md), DEC-10–DEC-69; per question in [`BO_RESPONSES.md`](BO_RESPONSES.md)). Every rule below cites at least one of them. Anything else is marked **Proposed** or listed as a follow-up question.
 > **Formal Arabic copy for the BO:** [`client-copy-ar/BUSINESS_ANALYSIS_v1_AR.md`](client-copy-ar/BUSINESS_ANALYSIS_v1_AR.md). The English file is the source.
@@ -78,8 +79,8 @@ There is no other asset field in version 1 (DEC-29: no category-specific fields;
 
 | Field | Required | Rules | Source |
 |---|---|---|---|
-| Arabic name | Yes | Unique among Arabic category names | DEC-21, DEC-29 |
-| English name | Yes | Unique among English category names | DEC-21, DEC-29 |
+| Arabic name | Yes | Unique among Arabic category names; at most 100 characters | DEC-21, DEC-29, DEC-87 |
+| English name | Yes | Unique among English category names; at most 100 characters | DEC-21, DEC-29, DEC-87 |
 
 One level only; no sub-categories, no category-specific fields. An icon is a possible design enhancement, not a business field (DEC-29).
 
@@ -115,7 +116,7 @@ Accounts are never deleted (DEC-18). Password, session and failed-sign-in polici
 | BRL-12 | **Nearby-asset check.** When an asset is registered, and whenever an asset's location or category changes, the system looks for other **active** assets of the **same category** within **10 m or less** of the location (distance in metres). The asset being edited is never counted. If any are found, the system shows a warning with their data; the Administrator can go back and change the input, or continue saving. No reason is recorded. | BR-5, DEC-27, DEC-33, DEC-62 |
 | BRL-13 | Distances and spatial checks are calculated correctly in metres. Coordinates are exchanged in WGS84. | DEC-35 |
 | BRL-14 | Deleting an asset is a soft delete: the asset disappears from search, lists, map, dashboard and the nearby-asset check. It cannot be restored in version 1. | DEC-26, DEC-65 |
-| BRL-15 | Category names are required in Arabic and English, each unique within its own language. | DEC-21, DEC-29 |
+| BRL-15 | Category names are required in Arabic and English, each unique within its own language and at most 100 characters. | DEC-21, DEC-29, DEC-87 |
 | BRL-16 | A category linked to any asset, including deleted assets, cannot be deleted. A category with no assets can be deleted. | DEC-30 |
 | BRL-17 | Search and filters give the same result set in the list and on the map. | DEC-55 |
 | BRL-18 | The dashboard counts active assets only: total, by category, and by status. | BR-6, DEC-26, DEC-56 |
@@ -124,7 +125,7 @@ Accounts are never deleted (DEC-18). Password, session and failed-sign-in polici
 | BRL-21 | Concurrent edits to the same asset must never overwrite each other silently. (The method is recommended in Engineering Planning.) | DEC-18 |
 | BRL-22 | No paid service is used without the BO's prior approval, and asset data is not sent to external services without need. | DEC-34 |
 | BRL-23 | Usernames are 3–30 characters (English letters, digits, `.`, `-`, `_`), unique ignoring letter case, and matched ignoring letter case at sign-in; passwords are case-sensitive. A deactivation or role change takes effect at the user's next protected request. | DEC-70 |
-| BRL-24 | Search uses contains matching on asset name and number. Arabic search ignores diacritics and tatweel and treats alef variants (أ إ آ ا) and yaa / alef maqsura (ي ى) as equal; it changes neither stored data nor uniqueness rules. The date range includes both its days in Riyadh time, accepts one bound alone, and refuses an invalid range with a clear message. | DEC-71 |
+| BRL-24 | Search uses contains matching on asset name and number. Arabic search ignores diacritics and tatweel and treats alef variants (أ إ آ ا) and yaa / alef maqsura (ي ى) as equal, and taa marbuta / haa (ة ه) at the end of a word as equal; it changes neither stored data nor uniqueness rules. The date range includes both its days in Riyadh time, accepts one bound alone, and refuses an invalid range with a clear message. | DEC-71, DEC-81 |
 
 ## 6. Feature inventory
 
@@ -251,7 +252,7 @@ Source: BR-5, DEC-36, DEC-55, DEC-57
 As a signed-in user, I want to search and filter assets so that I find what I need.
 - **AC-10.1** Search by asset name or asset number, with contains matching: typing "105" also finds asset number "1050" (DEC-71).
 - **AC-10.2** Filter by category, by status, and by a registration-date range; filters can be combined.
-- **AC-10.3** Arabic search ignores diacritics and tatweel and treats أ / إ / آ / ا as equal and ي / ى as equal; for example "احمد" finds "أحمد" and "مبنى" finds "مبني" (DEC-71). Handling ة / ه is studied in Engineering Planning, with match and non-match examples, before it is adopted. Stored data and uniqueness rules do not change.
+- **AC-10.3** Arabic search ignores diacritics and tatweel and treats أ / إ / آ / ا as equal and ي / ى as equal; for example "احمد" finds "أحمد" and "مبنى" finds "مبني" (DEC-71). ة and ه at the end of a word are equal: "حديقه" finds "حديقة" (DEC-81). Stored data and uniqueness rules do not change.
 - **AC-10.4** The same search and filters give the same assets in the list and on the map.
 - **AC-10.5** Deleted assets never appear.
 - **AC-10.6** Digits are entered and shown as Western digits (123) in both languages.
@@ -442,6 +443,7 @@ In later phases each `F-xx` gets its screens (`D-xx`), tasks (`T-xx`), test case
 | Last Administrator (BRL-04) | deactivate or demote the last active Administrator: refused |
 | Self-protection (BRL-03) | own deactivation or role change: refused |
 | Category in use (BRL-16) | used only by a deleted asset: deletion refused |
+| Category names (BRL-15) | 100 characters in each language accepted, 101 refused; "حديقة" and "حديقه" are different names |
 | Retry (BRL-20) | the same save sent twice: one asset |
 | Concurrency (BRL-21) | two edits from the same version: no silent overwrite |
 | Permissions (BRL-01) | every Administrator action attempted as a Viewer and without sign-in, directly against the system, not only through the interface |

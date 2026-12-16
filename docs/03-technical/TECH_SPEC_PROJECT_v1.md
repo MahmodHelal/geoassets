@@ -1,6 +1,6 @@
 # GeoAssets — Project-Level Technical Specification v1
 
-> **Status:** Draft v1, 2026-12-15, for the BO's explicit approval together with the rest of Engineering Planning (DEC-48, DEC-74). **No implementation before that approval is recorded** (constitution III).
+> **Status:** v1, **approved by the BO on 2026-12-16 (DEC-90)**, with the item answers DEC-75–DEC-88 applied. Implementation starts only after the peer review and the BO's go (DEC-93).
 > **Sources:** the approved [Business Analysis v1.0](../01-business/BUSINESS_ANALYSIS_v1.md) (F-xx, AC-xx, BRL-xx, NFR-xx), the [Design Spec v1](../02-design/DESIGN_SPEC_v1.md) (D-xx), the [decisions log](../decisions-log.md) and the [ADRs](adr/). This document adds no business rule; where it proposes a value the BO must approve, it says so (§16).
 > **Three levels (DEC-74):** this file = project level (shared by every feature) → [FEATURE_DESIGN_v1.md](FEATURE_DESIGN_v1.md) = feature level → [TASKS_v1.md](TASKS_v1.md) = task level. Lower levels link here instead of repeating it. Plan and measurement: [EXECUTION_PLAN_v1.md](EXECUTION_PLAN_v1.md).
 
@@ -24,7 +24,7 @@ flowchart LR
   end
   DB[("PostgreSQL 17 + PostGIS 3.5<br/>users · sessions · categories · assets · boundary")]
   VOL[("photos volume")]
-  TILES["Tile provider<br/>OSM (default) / Esri (optional)"]
+  TILES["Tile provider<br/>OpenStreetMap"]
   WEB -- "HTTPS/HTTP JSON + cookie" --> API
   API --> DB
   API --> VOL
@@ -57,7 +57,7 @@ flowchart LR
 | Database | PostgreSQL 17 + PostGIS 3.5 | [ADR-004](adr/ADR-004-database.md) |
 | Coordinates | WGS84 exchange, `geography(Point,4326)`, ellipsoidal metres | [ADR-005](adr/ADR-005-crs-and-distance.md) |
 | Boundary | geoBoundaries SAU land + Marine Regions territorial sea, `ST_Covers` | [ADR-006](adr/ADR-006-kingdom-boundary.md) |
-| Map | Leaflet + markercluster; OSM default, Esri optional | [ADR-007](adr/ADR-007-map-and-basemap.md) |
+| Map | Leaflet + markercluster; OpenStreetMap tiles | [ADR-007](adr/ADR-007-map-and-basemap.md) |
 | Auth | Server sessions, Argon2id | [ADR-008](adr/ADR-008-auth-and-session.md) |
 | Saving safely | Versions, idempotency keys, acknowledged nearby list | [ADR-009](adr/ADR-009-concurrency-and-retry.md) |
 | Search, dates, numbers | Normalized column, Riyadh day bounds, sequence numbers | [ADR-010](adr/ADR-010-search-and-dates.md) |
@@ -118,7 +118,7 @@ CREATE INDEX login_failures_user_time ON login_failures (username_ci, failed_at)
 
 CREATE TABLE categories (
   id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  name_ar    varchar(100) NOT NULL UNIQUE CHECK (length(name_ar) > 0),         -- BRL-15 (trimmed by the API); 100 = §16 item 13
+  name_ar    varchar(100) NOT NULL UNIQUE CHECK (length(name_ar) > 0),         -- BRL-15 (trimmed by the API); 100 = DEC-87
   name_en    varchar(100) NOT NULL UNIQUE CHECK (length(name_en) > 0),
   version    integer NOT NULL DEFAULT 1,
   created_at timestamptz NOT NULL DEFAULT now(),
@@ -220,7 +220,7 @@ Validation details per field are in the shared schemas (`packages/shared/src/sch
 
 | Threat | Where | Control | Test |
 |---|---|---|---|
-| Spoofing: password guessing | `/auth/login` | Argon2id, per-user and per-IP throttling, generic message | Throttle test; log entries |
+| Spoofing: password guessing | `/auth/login` | Argon2id, per-user block and a high per-IP failure limit (shared office IPs, DEC-78), generic message | Throttle test; log entries |
 | Spoofing: stolen session cookie | browser, network | HttpOnly, SameSite=Strict, Secure (HTTPS for any non-localhost access, ADR-012), idle + absolute expiry, hashed tokens in DB | Cookie flags test; expiry test |
 | Tampering: Viewer calls admin API directly | all write routes | Server-side role check per route | Authorization matrix |
 | Tampering: cross-site request | write routes | SameSite=Strict + `Origin` check | Request with foreign `Origin` → 403 |
@@ -240,7 +240,7 @@ Validation details per field are in the shared schemas (`packages/shared/src/sch
 |---|---|---|
 | V2.1.1 passwords ≥ 12 characters | Policy 12–128 (§16 item 4) | T-03, T-05 |
 | V2.1.2 passwords up to 128 allowed | Max 128 | T-03 |
-| V2.2.1 anti-automation | Per-username block + per-IP limit | T-05 |
+| V2.2.1 anti-automation | Per-username block + per-IP failure limit | T-05 |
 | V2.4.1 password hashing | Argon2id | T-05 |
 | V3.2.1 new session token at sign-in | Random 32-byte token per login | T-05 |
 | V3.3.1 logout invalidates the session | Session row deleted | T-05 |
@@ -301,6 +301,8 @@ pino JSON lines to stdout (Docker collects them) with `time`, `level`, `reqId`, 
 | API `GET /api/assets` (full set) | p95 ≤ 1 s at 5 concurrent users | autocannon, 60 s |
 | Save asset with 5 MB photo | informational | Playwright timing |
 
+**Growth (DEC-84):** these conditions are the first test scenario, not the system's maximum. The design avoids limits that would block growth without building scaling now: filtering and search run in the database (GiST index on location, B-tree on category, status and date, normalized name column), the API returns only the fields the map and list need, the list is virtualized and the map clusters markers. The report states where the next limit is expected (for example, very large result sets would need server-side paging or tiling, ADR-007).
+
 ## 12. Test strategy
 
 | Level | Tool | Scope | Oracle / data |
@@ -333,36 +335,36 @@ Tests are written before code in each task (constitution V). Test cases get `TC-
 - Business rules live in API services and the shared package — never only in the web app.
 - Names: English; IDs of rules in comments only where the code enforces a BRL (for example `// BRL-12`).
 - Every PR: tests first (a failing test commit or the test listed in the PR), green CI, no new dependency without a reason line, screenshots for UI tasks in both languages.
-- Small functions, no dead code, no feature flags except the ة/ه constant (ADR-010).
+- Small functions, no dead code, no feature flags.
 
-## 16. Items for the BO's approval
+## 16. Decisions approved by the BO (2026-12-16)
 
-These are engineering proposals inside approved rules; they take effect only with the BO's approval of this Engineering Planning (DEC-48):
+The engineering proposals inside approved rules, as approved with Engineering Planning (DEC-90):
 
-| # | Item | Proposal | Where |
-|---|---|---|---|
-| 1 | Technology | As in §2 | ADR-001–004, 007 |
-| 2 | Kingdom boundary at sea | Land (incl. islands) + territorial sea (12 nm); beyond it refused. Reading of DEC-11 "no exclusion for offshore assets" — the BO confirms land + territorial sea, or chooses land only or the EEZ | ADR-006 |
-| 3 | Basemap | OpenStreetMap by default; Esri imagery only if a free account key is provided | ADR-007 |
-| 4 | Password, sign-in failures, sessions | 12–128 chars, not equal to the username; no breached-password list (ASVS V2.1.7 excluded); 5 failures / 15 min for one username → 15 min block; at most 20 sign-in attempts per IP address / 15 min; idle 60 min, max 12 h; reset ends sessions | ADR-008 |
-| 5 | First Administrator and recovery | Terminal command, no default password | ADR-008 |
-| 6 | Concurrent edits | Second save refused with the current data | ADR-009 |
-| 7 | ة / ه in search | Equal at word end (off until approved) | ADR-010 |
-| 8 | Asset number | Sequence from 1, no padding, gaps possible, never reused | ADR-010 |
-| 9 | Photos | Metadata (incl. GPS) removed on upload | ADR-011 |
-| 10 | Performance test conditions | §11 | §11 |
-| 11 | Backup | Daily copy, keep 7, restore drill | §14 |
-| 12 | Execution plan and estimates | [EXECUTION_PLAN_v1](EXECUTION_PLAN_v1.md) | — |
-| 13 | Category name length | Each name (Arabic, English) at most 100 characters, like the asset name; the BA sets no limit | §4 |
-| 14 | Phone access | Through HTTPS (local certificate) only; plain HTTP only on the same computer | ADR-012 |
+| # | Item | Approved value | DEC | Where |
+|---|---|---|---|---|
+| 1 | Technology | As in §2 | DEC-75 | ADR-001–004, 007 |
+| 2 | Kingdom boundary at sea | Land (incl. islands) + territorial sea (12 nm); beyond it refused; no extra precision work | DEC-76 | ADR-006 |
+| 3 | Basemap | OpenStreetMap only; one provider, no switching | DEC-77 | ADR-007 |
+| 4 | Password, sign-in failures, sessions | 12–128 chars, not equal to the username; no breached-password list (ASVS V2.1.7 excluded); 5 failures / 15 min for one username → 15 min block; at most 100 **failed** sign-ins per IP address / 15 min (shared office IPs); idle 60 min, max 12 h; reset ends sessions; deactivation and role change at the next request | DEC-78 | ADR-008 |
+| 5 | First Administrator and recovery | Terminal command; password only from a hidden prompt, never in arguments, history or logs; recovery ends old sessions; logged | DEC-79 | ADR-008 |
+| 6 | Concurrent edits | Second save refused with the current data; the user's input kept | DEC-80 | ADR-009, FD F-06 |
+| 7 | ة / ه in search | Equal at word end, search only; not used for uniqueness | DEC-81 | ADR-010 |
+| 8 | Asset number | Sequence from 1, no padding, gaps possible, never reused or edited | DEC-82 | ADR-010 |
+| 9 | Photos | Metadata (incl. GPS) removed; orientation applied; quality kept | DEC-83 | ADR-011 |
+| 10 | Performance test conditions | §11 — an initial scenario, not a capacity limit | DEC-84 | §11 |
+| 11 | Backup | Copy, keep 7, restore drill; not a production policy | DEC-85 | §14 |
+| 12 | Execution plan | [EXECUTION_PLAN_v1](EXECUTION_PLAN_v1.md), with the DEC-86 measures | DEC-86 | — |
+| 13 | Category name length | Each name (Arabic, English) at most 100 characters | DEC-87 | §4, BA BRL-15 |
+| 14 | Phone access | HTTPS with a local certificate trusted once; documented steps; no disabled protections | DEC-88 | ADR-012 |
 
 ## 17. Constitution check
 
 | Principle | Result |
 |---|---|
-| I. No assumed business rules | Pass — every behaviour cites a BRL/AC/DEC; new values are listed in §16 for approval |
+| I. No assumed business rules | Pass — every behaviour cites a BRL/AC/DEC; new values listed in §16 and approved (DEC-75–DEC-88) |
 | II. Phase order | Pass — started during the design review as DEC-48 allows |
-| III. Stop at the Technical Specification | Pass — no code, scaffolding or installs; implementation waits for approval |
+| III. Stop at the Technical Specification | Pass — approved 2026-12-16 (DEC-90); no code yet; the start waits for the peer review and the BO's go (DEC-93) |
 | IV. Traceability | Pass — §5.2 and the feature and task documents link F/AC/D/T |
 | V. Test-first | Pass — §12 and every task lists tests first |
 | VI. Decisions have reasons | Pass — ADR-001–012 with alternatives |

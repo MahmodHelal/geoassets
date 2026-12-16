@@ -25,6 +25,7 @@
 | 2026-12-15 | 01 | BO approval recorded (DEC-70–DEC-74), BA updated, gate 01 re-run (GO) | Claude only, no delegated runs; time and tokens not separated per task |
 | 2026-12-15 | 02 | Design Spec v1 + interactive prototype, browser check, one Codex read-only review and fixes | Claude + 1 Codex review run; time and tokens not separated per task |
 | 2026-12-15 | 03 | Engineering Planning draft v1 (project spec, 12 ADRs, feature design, 27 tasks, plan, approval pack EN + AR), one Codex read-only review and fixes | Claude + 1 Codex review run; time and tokens not separated per task |
+| 2026-12-16 | 03 | BO approval recorded (DEC-75–DEC-93), answers applied to specs, BA follow-ups, gate 03 | Claude; not measured separately |
 
 ## Measurement method (from 2026-12-14 onward)
 
@@ -68,3 +69,10 @@ Three kinds of value are kept apart: **Measured** (from a machine record), **Est
 | Money cost | Not available: runs use subscriptions, with no per-run billing | Unavailable | — |
 
 **Claims this does not support:** time saved compared with working without AI. There is no measured baseline for the same work done without AI, so no saving is claimed. What the records do show is where AI output needed correction (the review rows above) and how long the independent reviews took.
+
+## From Phase 04 (DEC-86)
+
+Each task is logged with separate times: Human Active Time, AI Execution Time, AI Review Time, Machine Time, and Total (elapsed), plus tokens/cost where reported and rework loops.
+
+| Date | Task | Human Active | AI Execution | AI Review | Machine | Total | Tokens / cost | Rework loops |
+|---|---|---|---|---|---|---|---|---|

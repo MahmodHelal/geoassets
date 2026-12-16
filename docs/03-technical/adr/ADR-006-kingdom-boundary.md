@@ -1,6 +1,6 @@
 # ADR-006 — Kingdom boundary: open ADM0 land boundary stored in PostGIS, checked with `ST_Covers`
 
-> **Status:** Proposed, 2026-12-15 — part of Engineering Planning v1, awaiting the BO's explicit approval (DEC-48). **Decided by:** Claude (proposal); approval: Business Owner / management.
+> **Status:** Accepted, 2026-12-16 — approved by the BO with Engineering Planning v1 (DEC-90; item answers DEC-75–DEC-88). **Decided by:** Claude (proposal); approval: Business Owner / management.
 
 ## Context
 DEC-11 / BRL-11: a location outside Saudi Arabia cannot be saved; no client boundary file; a suitable source is chosen in Engineering Planning; no extra tolerance and no extra exclusion for coastal or offshore assets.
@@ -21,7 +21,7 @@ DEC-11 / BRL-11: a location outside Saudi Arabia cannot be saved; no client boun
 | **Land + territorial sea (12 nautical miles)** | Mainland, islands, internal waters, territorial sea | The area under the Kingdom's sovereignty; offshore assets near the coast accepted |
 | Land + exclusive economic zone | Also the EEZ | Not sovereign territory; much larger area, including far offshore |
 
-## Decision (proposal — item 2 of the approval pack, needs the BO's confirmation)
+## Decision (approved — item 2, DEC-76: a suitable source is enough, no extra precision work)
 **Land boundary (geoBoundaries gbOpen SAU ADM0) united with the Saudi territorial sea from Marine Regions "Maritime Boundaries" (CC BY 4.0)**, each stored unchanged (no simplification, no buffer) and merged once at import into one `boundary` row (`ST_Union`, stored as `geography(MultiPolygon,4326)`). The check is `ST_Covers(boundary, point)`, so a point exactly on the line counts as inside. Both files, their licence texts, source URLs, dates and hashes are committed under `data/boundary/` in T-09, after the licences are read and recorded.
 
 ## Consequences — for the BO's attention

@@ -1,6 +1,6 @@
 # ADR-004 — Database: PostgreSQL 17 + PostGIS 3.5
 
-> **Status:** Proposed, 2026-12-15 — part of Engineering Planning v1, awaiting the BO's explicit approval (DEC-48). **Decided by:** Claude (proposal); approval: Business Owner / management.
+> **Status:** Accepted, 2026-12-16 — approved by the BO with Engineering Planning v1 (DEC-90; item answers DEC-75–DEC-88). **Decided by:** Claude (proposal); approval: Business Owner / management.
 
 ## Context
 Needed queries (methodology/references/gis-engineering.md §8): point inside the Kingdom polygon (BRL-11), same-category assets within 10 m in metres (BRL-12, BRL-13), list/map of up to 10,000 assets with text search and filters (BRL-17, BRL-24), counts for the dashboard (BRL-18), unique and never-reused asset numbers (BRL-06), and safe concurrent writes (BRL-20, BRL-21).

@@ -1,6 +1,6 @@
 # GeoAssets — Task-Level Technical Specifications v1
 
-> **Status:** Draft v1, 2026-12-15, for the BO's approval with Engineering Planning (DEC-48, DEC-74). **No task starts before that approval is recorded.**
+> **Status:** v1, **approved by the BO on 2026-12-16 (DEC-90)**, with the item answers DEC-75–DEC-88 applied. Implementation starts only after the peer review and the BO's go (DEC-93).
 > **How to use:** each task is one branch `task/T-xx-<slug>`, one PR, one Codex implementation run (or Claude for small ones), reviewed by Claude and the Human Owner. A task names what to build, which shared spec to follow, the tests to write **first**, and the evidence that it is done. Shared rules are linked, not repeated: **PS** = [TECH_SPEC_PROJECT_v1.md](TECH_SPEC_PROJECT_v1.md), **FD** = [FEATURE_DESIGN_v1.md](FEATURE_DESIGN_v1.md), **DS** = [DESIGN_SPEC_v1.md](../02-design/DESIGN_SPEC_v1.md), **BA** = [BUSINESS_ANALYSIS_v1.md](../01-business/BUSINESS_ANALYSIS_v1.md).
 > **Rules for the implementer:** do not add a field, endpoint, rule or dependency that is not here; if something is missing, stop and report it (constitution I). Every PR lists the AC covered, the test command output and, for UI tasks, screenshots in Arabic and English at phone and desktop size.
 > **Estimates** are planning estimates, not measurements: *AI* = Codex/Claude run time, *Human* = Human Owner + Claude review time. Actuals are recorded per task (EXECUTION_PLAN §4).
@@ -58,8 +58,8 @@ flowchart LR
 ### T-03 Shared package: enums, schemas, limits, Arabic normalization, error codes
 - **Links:** PS §5.1, §5.2 validation, §8; ADR-010; BRL-07, BRL-15, BRL-23, BRL-24.
 - **Depends on:** T-01.
-- **Build:** `enums.ts` (status, role); `limits.ts` (100, 1,000, 5,242,880, username regex, password 12–128, not equal to the username); Zod schemas for login, user create/update, password reset, category create/update, asset create/update data, asset query (with `from ≤ to` refinement → `invalid_date_range`); `normalizeArabic.ts` (ADR-010 steps, constant `TAA_MARBUTA_EQUALS_HAA = false`); `errors.ts` (all codes in PS §5.2).
-- **Tests first:** BA §14 boundaries (name 100/101, notes 1,000/1,001, username 2/3/30/31, space, Arabic letter; password 11/12/128/129 characters and equal to the username); normalization examples "احمد"→"أحمد", "مبنى"→"مبني", tatweel "مـدرسة", diacritics "مَدْرَسَة", Latin case; ة/ه non-match while the constant is false; date range refinement; Unicode length counts code points.
+- **Build:** `enums.ts` (status, role); `limits.ts` (100 for asset and category names, 1,000, 5,242,880, username regex, password 12–128, not equal to the username); Zod schemas for login, user create/update, password reset, category create/update, asset create/update data, asset query (with `from ≤ to` refinement → `invalid_date_range`); `normalizeArabic.ts` (ADR-010 steps, including ة → ه at word end, DEC-81); `errors.ts` (all codes in PS §5.2).
+- **Tests first:** BA §14 boundaries (name 100/101, notes 1,000/1,001, username 2/3/30/31, space, Arabic letter; password 11/12/128/129 characters and equal to the username); normalization examples "احمد"→"أحمد", "مبنى"→"مبني", tatweel "مـدرسة", diacritics "مَدْرَسَة", Latin case; ة/ه: "حديقه" ↔ "حديقة", "مدرسة" ↔ "مدرسه" match, ه inside a word unchanged; category names 100/101 characters in each language; date range refinement; Unicode length counts code points.
 - **Done when:** unit tests green with coverage of every schema.
 - **Estimate:** AI 35 min · Human 25 min.
 
@@ -76,8 +76,8 @@ flowchart LR
 ### T-05 Authentication and sessions
 - **Links:** F-01; AC-01.1–01.6; BRL-01, BRL-23; ADR-008; PS §6, §10; FD F-01.
 - **Depends on:** T-04.
-- **Build:** `auth` module: login/logout/me; Argon2id hashing; dummy verify for unknown users; session create (32 random bytes, SHA-256 stored, cookie flags), idle and absolute expiry (`SESSION_IDLE_MIN`, `SESSION_MAX_HOURS`), `last_seen_at` update at most once a minute; `onRequest` hook loading session + user per request (inactive → delete sessions, 401); `requireRole`; `Origin` check on unsafe methods; throttling via `login_failures` (5 per username / 15 min → `429`, plus `@fastify/rate-limit` 20 per IP / 15 min on login); security log events; CLI `admin:create` and `admin:create --reset-password <username>` (prompts, no echo, policy enforced).
-- **Tests first:** AC-01.1 anonymous → 401 on a protected test route; AC-01.2 login sets cookie with HttpOnly + SameSite=Strict; AC-01.3 inactive → 403 only with the correct password; AC-01.4 wrong password → 401 + log entry; AC-01.5 logout → old cookie 401; AC-01.6 case-insensitive username, case-sensitive password; 6th failure → 429; idle and absolute expiry (fake clock); deactivated user's open session → 401 on next request (BRL-23); foreign `Origin` on POST → 403; CLI creates an admin and refuses a weak password.
+- **Build:** `auth` module: login/logout/me; Argon2id hashing; dummy verify for unknown users; session create (32 random bytes, SHA-256 stored, cookie flags), idle and absolute expiry (`SESSION_IDLE_MIN`, `SESSION_MAX_HOURS`), `last_seen_at` update at most once a minute; `onRequest` hook loading session + user per request (inactive → delete sessions, 401); `requireRole`; `Origin` check on unsafe methods; throttling via `login_failures` (5 per username / 15 min → `429`, plus at most 100 failed sign-ins per IP / 15 min, successes not counted, DEC-78); security log events; CLI `admin:create` and `admin:create --reset-password <username>` (hidden prompt only, never an argument, variable or file; policy enforced; reset ends that user's sessions; security log event without the password — DEC-79).
+- **Tests first:** AC-01.1 anonymous → 401 on a protected test route; AC-01.2 login sets cookie with HttpOnly + SameSite=Strict; AC-01.3 inactive → 403 only with the correct password; AC-01.4 wrong password → 401 + log entry; AC-01.5 logout → old cookie 401; AC-01.6 case-insensitive username, case-sensitive password; 6th failure → 429; 50 different usernames from one IP each failing once → none blocked by the IP limit (DEC-78); idle and absolute expiry (fake clock); deactivated user's open session → 401 on next request (BRL-23); foreign `Origin` on POST → 403; CLI creates an admin and refuses a weak password; a password passed as an argument is refused; reset ends the user's open sessions; the log entry has no password.
 - **Done when:** tests green; log sample attached to the PR.
 - **Estimate:** AI 60 min · Human 40 min.
 
@@ -101,7 +101,7 @@ flowchart LR
 - **Links:** F-03; AC-03.1–03.7; BRL-15, BRL-16; FD F-03.
 - **Depends on:** T-05, T-06.
 - **Build:** `categories` module per PS §5.2; trimming; per-language duplicate codes; in-use check including deleted assets; `activeAssetCount` and `inUse` in the list; version check.
-- **Tests first:** AC-03.1–03.7; Arabic duplicate vs English duplicate identified separately; category used only by a deleted asset → 409 `category_in_use`; rename reflected in asset details (after T-12, add then).
+- **Tests first:** AC-03.1–03.7; Arabic duplicate vs English duplicate identified separately; each name 100 characters accepted, 101 → 422 (DEC-87); "حديقة" and "حديقه" both accepted as different Arabic names (search normalization not used, DEC-81); category used only by a deleted asset → 409 `category_in_use`; rename reflected in asset details (after T-12, add then).
 - **Done when:** tests green; matrix updated.
 - **Estimate:** AI 30 min · Human 20 min.
 
@@ -125,7 +125,7 @@ flowchart LR
 - **Links:** F-04, F-05; AC-04.1–04.9, AC-05.1–05.5; BRL-06–13, BRL-20; ADR-009, ADR-011; FD F-04.
 - **Depends on:** T-08, T-10.
 - **Build:** `files` module (per-file limit 5,242,880 bytes, request limit 6 MB, magic-byte check, sharp re-encode stripping metadata, write-before-commit and delete-on-failure lifecycle, `reconcile()` at start-up and daily — FD F-04); `assets.create` following the FD F-04 sequence; `name_search` filled by the shared normalizer; `Idempotency-Key` required (400 if missing or not a UUID); `INSERT … ON CONFLICT DO NOTHING` + separate read; replay of a deleted asset's key → 410; responses built from the PS §5.3 objects.
-- **Tests first:** all AC listed; photo 5,242,880 accepted / 5,242,881 → 413; `.jpg` containing PNG accepted, `.jpg` containing text → 415; EXIF GPS present in input and absent in stored file; same key twice sequentially and in parallel → one asset, same number; create → delete → replay → 410 without data; insert failure deletes the new file; orphan file removed by `reconcile()`; acknowledged list covers found → 201; new neighbour not acknowledged → 409 again; client-supplied `number`/`registeredAt` → 422 (strict schema).
+- **Tests first:** all AC listed; photo 5,242,880 accepted / 5,242,881 → 413; `.jpg` containing PNG accepted, `.jpg` containing text → 415; EXIF GPS present in input and absent in stored file; a photo with EXIF orientation 6 is stored upright (width and height swapped) with no orientation tag (DEC-83); same key twice sequentially and in parallel → one asset, same number; create → delete → replay → 410 without data; insert failure deletes the new file; orphan file removed by `reconcile()`; acknowledged list covers found → 201; new neighbour not acknowledged → 409 again; client-supplied `number`/`registeredAt` → 422 (strict schema).
 - **Done when:** tests green; matrix updated.
 - **Estimate:** AI 60 min · Human 40 min.
 
@@ -193,7 +193,7 @@ Common to T-15–T-23: follow DS screens and the prototype's look; tokens from D
 - **Links:** F-04–F-06; AC-04.x, AC-05.x, AC-06.x; ADR-009; FD F-04–F-06; DS D-06, D-07, D-12; prototype review fixes R-02–R-08.
 - **Depends on:** T-18.
 - **Build:** form panel/sheet: point-first map picking (click, drag, arrow keys, Enter), fields with shared schema validation, photo upload with preview and remove, notes counter; idempotency key per opened form; save states (saving disabled, failure keeps input + retry with same key, conflict notice, nearby panel with Back / Save anyway sending acknowledged ids; changing location or category clears the warning); focus to first error.
-- **Tests first:** E2E: BF-01 happy path; nearby warning then Save anyway; Back keeps input; outside-boundary error on the point; network failure (Playwright route abort) then retry → one asset; two browser contexts editing the same asset → conflict notice; keyboard-only registration.
+- **Tests first:** E2E: BF-01 happy path; nearby warning then Save anyway; Back keeps input; outside-boundary error on the point; network failure (Playwright route abort) then retry → one asset; two browser contexts editing the same asset → conflict notice, the second user's input still in the form, "Show current data" then retry saves (DEC-80); keyboard-only registration.
 - **Done when:** E2E green; screenshots AR/EN × phone/desktop.
 - **Estimate:** AI 80 min · Human 45 min.
 
@@ -258,7 +258,7 @@ Common to T-15–T-23: follow DS screens and the prototype's look; tokens from D
 ### T-27 Delivery: image, compose, backup/restore, run instructions
 - **Links:** NFR-12, NFR-13; ADR-012; PS §13, §14; DEC-60.
 - **Depends on:** T-25, T-26.
-- **Build:** multi-stage `Dockerfile` (build web + api, run as non-root), compose service `app` with photos volume and healthcheck; compose profile `https` with Caddy (`tls internal`, port 8443, HSTS) for phones on the local network; backup/restore scripts (bash + PowerShell) that stop `app`, dump, copy photos and write the photo manifest (PS §14); `README` run section: prerequisites, `docker compose up --build`, create admin, seed, open URL, phone access notes (F-14 needs HTTPS or localhost); restore drill evidence; short user guide only if the BO wants it (DEC-60).
+- **Build:** multi-stage `Dockerfile` (build web + api, run as non-root), compose service `app` with photos volume and healthcheck; compose profile `https` with Caddy (`tls internal`, port 8443, HSTS) for phones on the local network; backup/restore scripts (bash + PowerShell) that stop `app`, dump, copy photos and write the photo manifest (PS §14); `README` run section: prerequisites, `docker compose up --build`, create admin, seed, open URL, phone run steps and certificate trust exactly as ADR-012 (DEC-88; no disabled protections); restore drill evidence; short user guide only if the BO wants it (DEC-60).
 - **Tests first:** CI job builds the image and runs `/api/health`; restore drill: every restored `photo_key` resolves to a file whose SHA-256 matches the manifest, and row counts match; sign-in from a real phone over the HTTPS profile (recorded with the device and browser).
 - **Done when:** a clean clone on another folder runs from the instructions alone (recorded), drill passes.
 - **Estimate:** AI 45 min · Human 40 min.

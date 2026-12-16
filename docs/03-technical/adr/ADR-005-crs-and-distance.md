@@ -1,6 +1,6 @@
 # ADR-005 — Coordinates: WGS84 exchange, `geography(Point, 4326)` storage, geodesic distance in metres
 
-> **Status:** Proposed, 2026-12-15 — part of Engineering Planning v1, awaiting the BO's explicit approval (DEC-48). **Decided by:** Claude (proposal); approval: Business Owner / management.
+> **Status:** Accepted, 2026-12-16 — approved by the BO with Engineering Planning v1 (DEC-90; item answers DEC-75–DEC-88). **Decided by:** Claude (proposal); approval: Business Owner / management.
 
 ## Context
 DEC-35 / BRL-13: WGS84 for exchange; storage, distance method and spatial validation are engineering decisions; calculations correct in metres. Constitution VIII: keep exchange CRS, storage CRS and distance method separate.

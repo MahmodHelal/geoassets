@@ -1,10 +1,10 @@
-# 03-technical — Engineering Planning (draft v1)
+# 03-technical — Engineering Planning v1 (approved 2026-12-16, DEC-90)
 
-Started 2026-12-15 during the Product Design visual review (DEC-48). Source of truth: the approved [Business Analysis v1.0](../01-business/BUSINESS_ANALYSIS_v1.md) and the [Design Spec v1](../02-design/DESIGN_SPEC_v1.md). **No implementation until the BO explicitly approves this planning (DEC-48).**
+Started 2026-12-15 during the Product Design visual review (DEC-48). Source of truth: the approved [Business Analysis v1.0](../01-business/BUSINESS_ANALYSIS_v1.md) and the [Design Spec v1](../02-design/DESIGN_SPEC_v1.md). **Approved by the BO on 2026-12-16 (DEC-90; item answers DEC-75–DEC-88).** Implementation starts after the peer review and the BO's go (DEC-93); see [gate 03](../gates/GATE-03-2026-12-16.md).
 
 | File | Level (DEC-74) |
 |---|---|
-| [APPROVAL_PACK_v1.md](APPROVAL_PACK_v1.md) ([Arabic](client-copy-ar/APPROVAL_PACK_v1_AR.md)) | What the BO approves: 14 decisions + links |
+| [APPROVAL_PACK_v1.md](APPROVAL_PACK_v1.md) ([Arabic](client-copy-ar/APPROVAL_PACK_v1_AR.md)) | The 14 items, the BO's answers and links |
 | [TECH_SPEC_PROJECT_v1.md](TECH_SPEC_PROJECT_v1.md) | Project-Level Technical Specification |
 | [adr/](adr/) ADR-001 … ADR-012 | Decisions with alternatives |
 | [FEATURE_DESIGN_v1.md](FEATURE_DESIGN_v1.md) | Feature-Level Solution Design (F-01–F-15) |

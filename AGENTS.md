@@ -19,7 +19,7 @@ spec-kit is the tool for specs/plan/tasks inside this lifecycle, not a replaceme
 4. **Traceability:** Feature `F-xx` ← Screen/Design `D-xx` ← Task `T-xx` ← Test `TC-xx` ← Bug `B-xx` ← Release. Every output must point to the ID it comes from.
 5. **Never say "done" without evidence** (command output, test result, screenshot). Use `verification-before-completion`.
 6. **"Why?":** every technical or design decision is written with its alternatives and the reason for the choice (an ADR or a line in the decisions log).
-7. **No push, merge, issue creation or any action on an external system** without the Human Owner's approval.
+7. **No push, merge, issue creation or any action on an external system** without the Human Owner's approval. Exception (DEC-86): routine pushes and merges inside the approved scope and permissions need no separate approval; anything outside that scope, or a start the BO has put on hold (DEC-93), still does.
 8. **Log:** any significant AI use in `docs/ai-usage-log.md`, and time in `docs/time-log.md`.
 
 ## 4. GIS rules (from TerraLabAI/geoai-skills, reference only)

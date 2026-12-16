@@ -1,6 +1,6 @@
 # ADR-009 — Saving safely: version numbers for edits, idempotency keys for creation, acknowledged nearby lists
 
-> **Status:** Proposed, 2026-12-15 — part of Engineering Planning v1, awaiting the BO's explicit approval (DEC-48). **Decided by:** Claude (proposal); approval: Business Owner / management.
+> **Status:** Accepted, 2026-12-16 — approved by the BO with Engineering Planning v1 (DEC-90; item answers DEC-75–DEC-88). **Decided by:** Claude (proposal); approval: Business Owner / management.
 
 ## Context
 BRL-20 (retry never duplicates, input kept), BRL-21 / DEC-18 (concurrent edits never overwrite silently; method recommended in Engineering Planning), BRL-12 (warning, then continue or go back).

@@ -1,6 +1,6 @@
 # ADR-002 — Frontend: React + TypeScript + Vite, own components on the Phase 02 design tokens
 
-> **Status:** Proposed, 2026-12-15 — part of Engineering Planning v1, awaiting the BO's explicit approval (DEC-48). **Decided by:** Claude (proposal); approval: Business Owner / management.
+> **Status:** Accepted, 2026-12-16 — approved by the BO with Engineering Planning v1 (DEC-90; item answers DEC-75–DEC-88). **Decided by:** Claude (proposal); approval: Business Owner / management.
 
 ## Context
 Screens D-01–D-12 and the design system in [DESIGN_SPEC_v1](../../02-design/DESIGN_SPEC_v1.md): RTL Arabic by default and LTR English, phone and desktop, map + list, forms with field errors, states for every component. Implementation is AI-led, so a mainstream, well-documented stack lowers the risk of invented APIs.

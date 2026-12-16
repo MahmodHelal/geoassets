@@ -1,6 +1,6 @@
 # GeoAssets — Engineering Planning v1: Approval Pack
 
-> **For:** the Business Owner (the manager), who approves Engineering Planning and the Technical Specifications before any code is written (DEC-48, DEC-74). **Date:** 2026-12-15. **Status:** prepared; not yet sent. **Formal Arabic copy:** [client-copy-ar/APPROVAL_PACK_v1_AR.md](client-copy-ar/APPROVAL_PACK_v1_AR.md).
+> **For:** the Business Owner (the manager), who approves Engineering Planning and the Technical Specifications before any code is written (DEC-48, DEC-74). **Date:** 2026-12-15. **Status:** sent 2026-12-15; **approved by the BO on 2026-12-16** (DEC-90) — answers below. **Formal Arabic copy:** [client-copy-ar/APPROVAL_PACK_v1_AR.md](client-copy-ar/APPROVAL_PACK_v1_AR.md).
 
 ## What you are asked to approve
 
@@ -38,3 +38,26 @@ Nothing here changes a business rule from the approved Business Analysis (DEC-72
 
 ## After approval
 The approval is recorded as a DEC-xx, the Phase 03 gate is run, and implementation starts with task T-01. Product Design's visual review continues in parallel (DEC-48).
+
+## BO response (2026-12-16)
+
+The BO approved Engineering Planning and the Technical Specifications at all three levels (DEC-90) and answered every item. The proposals above are kept as sent.
+
+| # | Answer | Change made | DEC |
+|---|---|---|---|
+| 1 | Approved; no further technology comparisons | — | DEC-75 |
+| 2 | Approved; a suitable source is enough, no extra precision | No further boundary work | DEC-76 |
+| 3 | OSM or Esri Hybrid; one provider, no switching; nothing paid without approval | OpenStreetMap only; Esri option removed | DEC-77 |
+| 4 | Approved; values are engineering's; shared office IPs must not block legitimate users | Per-IP limit counts failures only, 100 / 15 min | DEC-78 |
+| 5 | Approved; password not in history or logs; recovery ends old sessions; logged | Hidden prompt only; reset ends sessions; log event | DEC-79 |
+| 6 | Approved; keep the user's input with a clear message | Test added | DEC-80 |
+| 7 | Approved for search only; not for category uniqueness | Rule switched on; tests added | DEC-81 |
+| 8 | Approved; gaps acceptable | — | DEC-82 |
+| 9 | Approved; keep orientation and quality; consistent on failure | Quality and orientation test stated | DEC-83 |
+| 10 | Approved as an initial scenario, not a maximum; mind growth | Growth note in the project spec §11 | DEC-84 |
+| 11 | Approved; not a production policy | — | DEC-85 |
+| 12 | Approved; separate time types; check dependencies before parallel runs; calibrate after the first tasks; no separate approval for routine push and merge | Execution plan and AGENTS.md rule 7 updated | DEC-86 |
+| 13 | Approved: 100 characters for both names | BA BRL-15 and tests updated | DEC-87 |
+| 14 | Approved; document steps and certificate trust; no disabled protections | Phone steps in ADR-012 | DEC-88 |
+
+Product Design: functional direction approved; the visual approval is recorded separately (DEC-89). Before implementation: a peer review of the Technical Specification by Gouda, then the BO's go (DEC-93).

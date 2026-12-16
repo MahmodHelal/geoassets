@@ -7,8 +7,8 @@
 
 | Role | Does | Never does |
 |---|---|---|
-| **Human Owner** | Decides; approves methodology, decisions (DEC-xx), every push and external action | — |
-| **Claude — orchestrator and integrator** | Routes tasks, writes briefs, dispatches Codex and AGY, reviews every output, edits `main`, commits | Pushes without the Human Owner's OK; approves business or management decisions |
+| **Human Owner** | Decides; approves methodology, decisions (DEC-xx), and external actions outside the approved scope (routine pushes and merges inside it need no separate approval, DEC-86) | — |
+| **Claude — orchestrator and integrator** | Routes tasks, writes briefs, dispatches Codex and AGY, reviews every output, edits `main`, commits | Pushes outside the approved scope without the Human Owner's OK (DEC-86); approves business or management decisions |
 | **Codex — engineer and independent reviewer** | Independent review (read-only) in phases 01–03; implementation and automated tests after approval (phase 04+) | Commits; edits `main`'s working tree outside a delegated run |
 | **Antigravity (AGY) — researcher, designer, field tester** | Research and competitors; transcription and guidance reconciliation (DEC-07); design and prototype; browser, GIS and accessibility testing | Commits; edits `main`'s working tree outside a delegated run |
 
@@ -22,7 +22,7 @@
 3. **Dispatch** — Codex via `codex-delegate`, AGY via `agy-delegate`. Reviews and research run `--read-only`; edits run in the delegate's sandbox and come back as a diff.
 4. **Review** — Claude checks the output against the brief and sources (`code-review`, `verification-before-completion`, `phase-gate` as fits). Claims are re-checked, not trusted.
 5. **Land** — Claude writes or applies the result on `main`, logs it in `docs/ai-usage-log.md` (agent + skill), and commits.
-6. **Approve** — the Human Owner approves the push.
+6. **Approve** — the Human Owner approves the push; routine pushes and merges inside the approved scope need no separate approval (DEC-86).
 
 ## 3. Routing table (current and next tasks)
 
