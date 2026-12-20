@@ -1,4 +1,4 @@
-import { assetCreateDataSchema, normalizeArabic } from "@geoassets/shared";
+import { assetCreateDataSchema, assetQuerySchema, normalizeArabic } from "@geoassets/shared";
 import { sql, type Kysely } from "kysely";
 import type { FastifyBaseLogger } from "fastify";
 import type { z } from "zod";
@@ -11,6 +11,14 @@ import { findNearby, toJsonNumber } from "../geo/nearby.ts";
 
 type Actor = { id: string; log: FastifyBaseLogger };
 type AssetCreate = z.infer<typeof assetCreateDataSchema>;
+export type AssetQuery = z.infer<typeof assetQuerySchema>;
+
+/** BRL-14: every read starts here, so a deleted asset can never be returned. */
+export const activeAssets = (db: Kysely<DB>) =>
+  db.selectFrom("assets").where("deleted_at", "is", null);
+
+/** ADR-010: a LIKE pattern that matches the text literally (%, _ and \ escaped). */
+const containsPattern = (text: string) => `%${text.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 
 /** PS §5.3 `AssetDetail`, built from this field list only. */
 export function selectAssetDetail(db: Kysely<DB>) {
@@ -70,6 +78,67 @@ export function assetsService({ db, photos }: AppContext) {
   }
 
   return {
+    /** F-08–F-10 / BRL-17: one result feeds both the map and the list. */
+    async list(q: AssetQuery) {
+      let query = activeAssets(db).select([
+        "id",
+        "number",
+        "name",
+        "category_id as categoryId",
+        "status",
+        sql<number>`ST_Y(location::geometry)`.as("latitude"),
+        sql<number>`ST_X(location::geometry)`.as("longitude"),
+        "registered_at as registeredAt",
+      ]);
+      const text = q.q?.trim();
+      if (text) {
+        const name = containsPattern(normalizeArabic(text));
+        const number = containsPattern(text);
+        query = query.where(
+          sql<boolean>`(name_search LIKE ${name} ESCAPE '\\' OR number::text LIKE ${number} ESCAPE '\\')`,
+        );
+      }
+      if (q.categoryId) query = query.where("category_id", "=", q.categoryId);
+      if (q.status) query = query.where("status", "=", q.status);
+      // AC-10.7: whole days in Riyadh time, both ends included.
+      if (q.from)
+        query = query.where(
+          sql<boolean>`registered_at >= (${q.from}::date)::timestamp AT TIME ZONE 'Asia/Riyadh'`,
+        );
+      if (q.to)
+        query = query.where(
+          sql<boolean>`registered_at < (${q.to}::date + 1)::timestamp AT TIME ZONE 'Asia/Riyadh'`,
+        );
+      const rows = await query.orderBy("number", "desc").execute();
+      const items = rows.map((r) => ({
+        ...r,
+        number: toJsonNumber(r.number),
+        latitude: Number(r.latitude),
+        longitude: Number(r.longitude),
+        registeredAt: r.registeredAt.toISOString(),
+      }));
+      return { total: items.length, items };
+    },
+
+    /** F-11: 404 also for a deleted asset. */
+    async get(id: string) {
+      const row = await selectAssetDetail(db)
+        .where("id", "=", id)
+        .where("deleted_at", "is", null)
+        .executeTakeFirst();
+      if (!row) throw new Problem(404, "not_found");
+      return toAssetDetail(row);
+    },
+
+    async photo(id: string) {
+      const row = await activeAssets(db)
+        .select(["photo_key", "photo_type"])
+        .where("id", "=", id)
+        .executeTakeFirst();
+      if (!row?.photo_key || !row.photo_type) throw new Problem(404, "not_found");
+      return { data: await photos.read(row.photo_key), type: row.photo_type };
+    },
+
     /** FD F-04 sequence: key → schema → boundary → nearby → photo → one INSERT (autocommit). */
     async create(actor: Actor, key: string, rawData: unknown, photo?: Buffer) {
       const replay = await byKey(key);
