@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { hasZodFastifySchemaValidationErrors } from "fastify-type-provider-zod";
 import { errorCodes, type ErrorCode } from "@geoassets/shared";
-import { sendProblem, type FieldError } from "./problem.ts";
+import { Problem, sendProblem, type FieldError } from "./problem.ts";
 
 const knownCodes = new Set<string>(errorCodes);
 
@@ -11,6 +11,7 @@ export function registerErrorHandling(
   onNotFound?: (request: FastifyRequest, reply: FastifyReply) => unknown,
 ) {
   app.setErrorHandler((error, request, reply) => {
+    if (error instanceof Problem) return sendProblem(reply, error.status, error.code, error.extra);
     if (hasZodFastifySchemaValidationErrors(error)) {
       const errors: FieldError[] = error.validation.map((v) => ({
         field: v.instancePath.replace(/^\//, "").replaceAll("/", "."),

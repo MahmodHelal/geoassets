@@ -22,6 +22,7 @@ import { createDb } from "./db/index.ts";
 import type { DB } from "./db/types.ts";
 import { authModule } from "./modules/auth/routes.ts";
 import { authService } from "./modules/auth/service.ts";
+import { usersModule } from "./modules/users/routes.ts";
 import { registerAccessCheck, registerOriginCheck, type Authorize } from "./platform/access.ts";
 import { tileSource, type Config } from "./platform/config.ts";
 import { registerErrorHandling } from "./platform/errors.ts";
@@ -52,7 +53,7 @@ declare module "fastify" {
  * module here: auth (T-05), users (T-07), categories (T-08), assets (T-11–T-13),
  * dashboard (T-14).
  */
-export const modules: AppModule[] = [authModule];
+export const modules: AppModule[] = [authModule, usersModule];
 
 export type BuildOptions = {
   db?: Kysely<DB>;

@@ -24,6 +24,18 @@ const expectations: Record<string, Entry> = {
   },
   "POST /api/auth/logout": { role: "any" },
   "GET /api/auth/me": { role: "any" },
+  "GET /api/users": { role: "admin" },
+  "POST /api/users": { role: "admin", body: {} },
+  "PATCH /api/users/:id": {
+    role: "admin",
+    url: "/api/users/00000000-0000-4000-8000-000000000000",
+    body: { version: 1 },
+  },
+  "POST /api/users/:id/password": {
+    role: "admin",
+    url: "/api/users/00000000-0000-4000-8000-000000000000/password",
+    body: { password: "Matrix-Password-1" },
+  },
 };
 
 const reason = await dbUnavailableReason("T-06 authorization matrix");
