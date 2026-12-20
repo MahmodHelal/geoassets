@@ -19,6 +19,24 @@ const titles: Record<number, string> = {
   503: "Service Unavailable",
 };
 
+/** Thrown by services for an expected refusal; the error handler turns it into a problem response. */
+export class Problem extends Error {
+  readonly status: number;
+  readonly code: ErrorCode | PlatformCode;
+  readonly extra: { errors?: FieldError[]; [key: string]: unknown };
+
+  constructor(
+    status: number,
+    code: ErrorCode | PlatformCode,
+    extra: { errors?: FieldError[]; [key: string]: unknown } = {},
+  ) {
+    super(code);
+    this.status = status;
+    this.code = code;
+    this.extra = extra;
+  }
+}
+
 /** PS §5.1: RFC 9457 problem details with a stable machine `code`. */
 export function sendProblem(
   reply: FastifyReply,
