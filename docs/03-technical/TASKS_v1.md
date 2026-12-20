@@ -1,6 +1,6 @@
 # GeoAssets — Task-Level Technical Specifications v1
 
-> **Status:** v1, **approved by the BO on 2026-12-16 (DEC-90)**, with the item answers DEC-75–DEC-88 applied. Implementation starts only after the peer review and the BO's go (DEC-93).
+> **Status:** v1, **approved by the BO on 2026-12-16 (DEC-90)**, with the item answers DEC-75–DEC-88 applied. Implementation started on 2026-12-20 after the peer review and the BO's go (DEC-93, DEC-94).
 > **How to use:** each task is one branch `task/T-xx-<slug>`, one PR, one Codex implementation run (or Claude for small ones), reviewed by Claude and the Human Owner. A task names what to build, which shared spec to follow, the tests to write **first**, and the evidence that it is done. Shared rules are linked, not repeated: **PS** = [TECH_SPEC_PROJECT_v1.md](TECH_SPEC_PROJECT_v1.md), **FD** = [FEATURE_DESIGN_v1.md](FEATURE_DESIGN_v1.md), **DS** = [DESIGN_SPEC_v1.md](../02-design/DESIGN_SPEC_v1.md), **BA** = [BUSINESS_ANALYSIS_v1.md](../01-business/BUSINESS_ANALYSIS_v1.md).
 > **Rules for the implementer:** do not add a field, endpoint, rule or dependency that is not here; if something is missing, stop and report it (constitution I). Every PR lists the AC covered, the test command output and, for UI tasks, screenshots in Arabic and English at phone and desktop size.
 > **Estimates** are planning estimates, not measurements: *AI* = Codex/Claude run time, *Human* = Human Owner + Claude review time. Actuals are recorded per task (EXECUTION_PLAN §4).
@@ -66,7 +66,7 @@ flowchart LR
 ### T-04 API platform
 - **Links:** PS §1, §5.1, §6.1–6.2 (headers), §9, §10, §13.
 - **Depends on:** T-02, T-03.
-- **Build:** Fastify app factory (`buildApp(config)`), config from env with validation, pino logger with redaction (`password`, `cookie`, `authorization`), problem+json error handler mapping Zod errors to `422 validation` with `errors[]`, `@fastify/helmet` (CSP: `default-src 'self'`, `img-src 'self' data: <tile hosts>`), compression, `GET /api/health`, `@fastify/swagger` serving `/api/docs/openapi.json`, route registration helper that **requires** `config.role` (start-up error otherwise), static serving of `apps/web/dist` with SPA fallback (non-`/api` paths).
+- **Build:** Fastify app factory (`buildApp(config)`), config from env with validation, pino logger with redaction (`password`, `cookie`, `authorization`), problem+json error handler mapping Zod errors to `422 validation` with `errors[]`, `@fastify/helmet` (CSP: `default-src 'self'`, `img-src 'self' data: <tile hosts>`), compression, `GET /api/health`, `@fastify/swagger` serving `/api/docs/openapi.json`, route registration helper that **requires** `config.role` (start-up error otherwise); modules registered explicitly from one list in `app.ts`, no auto-loading (F-4, DEC-94); graceful shutdown on `SIGTERM`/`SIGINT` (close Fastify, then the DB pool) and `unhandledRejection`/`uncaughtException` logged, then exit non-zero (F-2); static serving of `apps/web/dist` with SPA fallback (non-`/api` paths).
 - **Tests first:** health returns ok with DB up and 503 with DB down; unknown route → problem+json 404; a route registered without role → `buildApp` throws; Zod failure → 422 shape; logs redact a password field.
 - **Done when:** tests green; OpenAPI document served and valid (lint with `@redocly/cli` in CI).
 - **Estimate:** AI 45 min · Human 30 min.
@@ -250,7 +250,7 @@ Common to T-15–T-23: follow DS screens and the prototype's look; tokens from D
 ### T-26 Performance test
 - **Links:** NFR-01, NFR-02; PS §11; ADR-007.
 - **Depends on:** T-17, T-21, T-24 (the measured screens and the seed).
-- **Build:** `scripts/perf`: seed 10,000; Playwright timing scenarios and autocannon run per PS §11; report `docs/05-quality/perf-<date>.md` with machine details.
+- **Build:** `scripts/perf`: seed 10,000; Playwright timing scenarios and autocannon run per PS §11; sign-in and 5 MB photo upload timed under 5 concurrent users to check thread-pool queuing (Argon2 + sharp); `UV_THREADPOOL_SIZE` is changed only if this shows queuing (F-1, DEC-94); report `docs/05-quality/perf-<date>.md` with machine details.
 - **Tests first:** the scenarios are the tests; thresholds fail the script.
 - **Done when:** report with medians/worst/p95 against targets; any miss raised as a bug with options (canvas markers, index on `name_search`, payload trimming) — not silently fixed.
 - **Estimate:** AI 40 min · Human 25 min.

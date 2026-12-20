@@ -1,6 +1,6 @@
 # GeoAssets — AI-Led Execution Plan v1
 
-> **Status:** v1, **approved by the BO on 2026-12-16 (DEC-86, DEC-90)**; the start waits for the peer review and the BO's go (DEC-93). Values below are **estimates** unless marked measured; actuals are recorded during Phase 04 in `docs/time-log.md` and `docs/ai-usage-log.md`.
+> **Status:** v1, **approved by the BO on 2026-12-16 (DEC-86, DEC-90)**; started on 2026-12-20 after the peer review and the BO's go (DEC-93, DEC-94). Values below are **estimates** unless marked measured; actuals are recorded during Phase 04 in `docs/time-log.md` and `docs/ai-usage-log.md`.
 
 ## 1. Who does what
 

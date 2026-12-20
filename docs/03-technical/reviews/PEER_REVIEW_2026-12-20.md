@@ -18,7 +18,9 @@
 | Q10 | Is there any role level other than Administrator? | Two roles only: Administrator and Viewer (DEC-14, BA §2). Viewer reads map, list, details and dashboard. Extra roles and area-based permissions are out of scope for v1 (BA §1). | No |
 | Q11 | Is the goal for planning to cover the technical gaps? | Yes, within limits. DEC-74: the three-level specs must let AI implement and verify without inventing substantive engineering decisions, so major choices are closed in planning. DEC-92: no over-planning; small implementation details are settled inside tasks with tests. A gap found during implementation stops the task and is reported (TASKS rules); a substantive one goes to the BO (DEC-90). | No |
 
-## Follow-ups (proposed, not applied)
+## Follow-ups
+
+**Status (2026-12-20, DEC-94):** the BO gave the go. F-1–F-4 applied (T-26, T-04, ADR-012, T-04); F-5 not applied, out of scope unless the BO approves it.
 
 | ID | Finding | Proposed change | Where | Substantive? |
 |---|---|---|---|---|

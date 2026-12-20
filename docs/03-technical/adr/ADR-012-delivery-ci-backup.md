@@ -11,6 +11,14 @@ DEC-44 / NFR-12: runs and is tested locally with documented instructions; no hos
 | **A. Docker Compose: `db` (PostGIS) + `app` (API serving the built web app)** | One command; same versions everywhere; Docker is installed | Docker Desktop needed on the reviewer's machine |
 | B. Native installs (Node + PostgreSQL + PostGIS) | No Docker | PostGIS on Windows is error-prone; version drift |
 
+## Options — HTTPS for phones on the local network (added 2026-12-20, F-3)
+| Option | For | Against |
+|---|---|---|
+| **A. Caddy with `tls internal`** | Local CA and certificate created automatically by one config line; runs as one more compose service; Apache-2.0 | One more container image |
+| B. nginx + mkcert | Widely known | mkcert must be installed on the host and certificates made by hand per machine |
+| C. Traefik | Automatic routing | More configuration for one route; local CA still needs a separate tool |
+| D. Plain HTTP on the network | Nothing to install | `Secure` cookies and phone location/camera fail; disabling protections is not allowed (DEC-88) |
+
 ## Decision
 - **Run:** `docker compose up --build` → app on `http://localhost:8080` (same computer only).
 - **Phones and other devices:** `docker compose --profile https up` adds **Caddy** (Apache-2.0) as an HTTPS reverse proxy with its own local certificate authority (`tls internal`) on `https://<computer-LAN-IP>:8443`; the run instructions show how to trust Caddy's root certificate on a phone. Plain HTTP over the network is not offered (session cookies are `Secure`, ADR-008; device location also needs HTTPS).
