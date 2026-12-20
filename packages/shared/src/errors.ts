@@ -19,6 +19,7 @@ export const errorCodes = [
   "photo_type",
   "location_incomplete",
   "photo_conflict",
+  "asset_deleted",
 ] as const;
 
 export type ErrorCode = (typeof errorCodes)[number];

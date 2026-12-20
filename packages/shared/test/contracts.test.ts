@@ -13,6 +13,7 @@ test("BRL-08 the photo limit is 5242880 bytes", () => {
 test("PS §5.2 and §5.3 expose every named API error code", () => {
   expect([...shared.errorCodes].sort()).toEqual([
     "account_inactive",
+    "asset_deleted", // FD F-04: replay of a deleted asset's key → 410
     "category_in_use",
     "forbidden",
     "invalid_credentials",
