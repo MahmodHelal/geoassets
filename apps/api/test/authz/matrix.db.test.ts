@@ -14,6 +14,7 @@ import { dbUnavailableReason, type TestDb } from "../support/db.ts";
  * status is checked against the route's declared role. Later API tasks add
  * their routes to this table (a missing entry fails the build).
  */
+const NO_ID = "00000000-0000-4000-8000-000000000000";
 type Entry = { role: RouteRole; url?: string; body?: unknown };
 const expectations: Record<string, Entry> = {
   "GET /api/health": { role: "public" },
@@ -36,6 +37,10 @@ const expectations: Record<string, Entry> = {
     url: "/api/users/00000000-0000-4000-8000-000000000000/password",
     body: { password: "Matrix-Password-1" },
   },
+  "GET /api/categories": { role: "any" },
+  "POST /api/categories": { role: "admin", body: {} },
+  "PATCH /api/categories/:id": { role: "admin", url: `/api/categories/${NO_ID}`, body: {} },
+  "DELETE /api/categories/:id": { role: "admin", url: `/api/categories/${NO_ID}` },
 };
 
 const reason = await dbUnavailableReason("T-06 authorization matrix");
