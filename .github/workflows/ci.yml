@@ -36,5 +36,6 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
+      - run: npm run lint:openapi
       - run: npm run db:migrate
       - run: npm test

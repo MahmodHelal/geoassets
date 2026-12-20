@@ -1,0 +1,137 @@
+import compress from "@fastify/compress";
+import helmet from "@fastify/helmet";
+import fastifyStatic from "@fastify/static";
+import swagger from "@fastify/swagger";
+import Fastify, {
+  type FastifyBaseLogger,
+  type FastifyInstance,
+  type RawReplyDefaultExpression,
+  type RawRequestDefaultExpression,
+  type RawServerDefault,
+} from "fastify";
+import {
+  jsonSchemaTransform,
+  serializerCompiler,
+  validatorCompiler,
+  type ZodTypeProvider,
+} from "fastify-type-provider-zod";
+import type { Kysely } from "kysely";
+import type { DestinationStream } from "pino";
+import { createDb } from "./db/index.ts";
+import type { DB } from "./db/types.ts";
+import { registerAccessCheck, type Authorize } from "./platform/access.ts";
+import { tileSource, type Config } from "./platform/config.ts";
+import { registerErrorHandling } from "./platform/errors.ts";
+import { registerHealth } from "./platform/health.ts";
+import { createLogger } from "./platform/logger.ts";
+import { sendProblem } from "./platform/problem.ts";
+import { requireRouteRoles } from "./platform/routes.ts";
+
+export type ZodApp = FastifyInstance<
+  RawServerDefault,
+  RawRequestDefaultExpression,
+  RawReplyDefaultExpression,
+  FastifyBaseLogger,
+  ZodTypeProvider
+>;
+export type AppContext = { config: Config; db: Kysely<DB> };
+export type AppModule = (app: ZodApp, ctx: AppContext) => Promise<void> | void;
+
+declare module "fastify" {
+  interface FastifyRequest {
+    /** Set by the auth module (T-05) once a session is loaded. */
+    userId?: string;
+  }
+}
+
+/**
+ * PS §1 module list (F-4: explicit, no auto-loading). Each later task adds its
+ * module here: auth (T-05), users (T-07), categories (T-08), assets (T-11–T-13),
+ * dashboard (T-14).
+ */
+export const modules: AppModule[] = [];
+
+export type BuildOptions = {
+  db?: Kysely<DB>;
+  modules?: AppModule[];
+  authorize?: Authorize;
+  logStream?: DestinationStream;
+};
+
+export async function buildApp(config: Config, options: BuildOptions = {}) {
+  const ownsDb = !options.db;
+  const db = options.db ?? createDb(config.databaseUrl);
+
+  const app = Fastify({
+    loggerInstance: createLogger(config.logLevel, options.logStream),
+    disableRequestLogging: true,
+  });
+  app.setValidatorCompiler(validatorCompiler);
+  app.setSerializerCompiler(serializerCompiler);
+
+  requireRouteRoles(app);
+  registerErrorHandling(app, async (request, reply) => {
+    const isAppPage = request.method === "GET" && !request.url.startsWith("/api");
+    if (isAppPage && config.webDist) return reply.type("text/html").sendFile("index.html");
+    return sendProblem(reply, 404, "not_found");
+  });
+  registerAccessCheck(app, options.authorize);
+
+  app.addHook("onResponse", async (request, reply) => {
+    request.log.info(
+      {
+        route: request.routeOptions.url ?? request.url,
+        status: reply.statusCode,
+        ms: Math.round(reply.elapsedTime),
+        userId: request.userId ?? null,
+      },
+      "request",
+    );
+  });
+  if (ownsDb) app.addHook("onClose", async () => db.destroy());
+
+  await app.register(helmet, {
+    hsts: false, // HSTS is sent by the HTTPS profile (Caddy, ADR-012)
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        imgSrc: ["'self'", "data:", tileSource(config.mapTileUrl)],
+        frameAncestors: ["'none'"],
+        upgradeInsecureRequests: null,
+      },
+    },
+  });
+  await app.register(compress);
+  await app.register(swagger, {
+    openapi: {
+      openapi: "3.1.0",
+      info: { title: "GeoAssets API", version: "1.0.0" },
+      servers: [{ url: "/" }],
+      components: {
+        securitySchemes: {
+          session: {
+            type: "apiKey",
+            in: "cookie",
+            name: "ga_session",
+            description: "ADR-008 server session",
+          },
+        },
+      },
+      security: [{ session: [] }],
+    },
+    transform: jsonSchemaTransform,
+  });
+
+  const api = app.withTypeProvider<ZodTypeProvider>();
+  registerHealth(app, db);
+  api.get("/api/docs/openapi.json", { config: { role: "any" }, schema: { hide: true } }, async () =>
+    app.swagger(),
+  );
+  for (const mod of options.modules ?? modules) await mod(api, { config, db });
+
+  if (config.webDist) {
+    await app.register(fastifyStatic, { root: config.webDist, prefix: "/", wildcard: true });
+  }
+
+  return app;
+}
