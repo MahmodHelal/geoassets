@@ -1,0 +1,3 @@
+
+# Boundary data is stored byte for byte; SOURCE.md records its SHA-256 (T-09).
+data/boundary/*.geojson -text

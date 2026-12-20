@@ -22,8 +22,9 @@ export async function resetTestDatabase(db: Kysely<DB>) {
   requireTestName(rows[0].name);
   await migrate(db);
   await db.transaction().execute(async (trx) => {
-    await sql`TRUNCATE sessions, login_failures, users, assets, categories, boundary
+    await sql`TRUNCATE sessions, login_failures, users, assets, categories
               RESTART IDENTITY`.execute(trx);
+    // The boundary is reference data loaded by migration 002 (ADR-006), so it is kept.
     // §4 uses a standalone sequence, so RESTART IDENTITY does not reset it.
     await sql`ALTER SEQUENCE asset_number_seq RESTART`.execute(trx);
   });

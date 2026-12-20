@@ -75,7 +75,7 @@ apps/
   web/        src/{app/, features/<name>/, shared/{api,i18n,ui,format,map}/}  e2e/
 packages/
   shared/     src/{schemas/, enums.ts, normalizeArabic.ts, errors.ts, limits.ts}
-data/boundary/   sau_adm0.geojson + SOURCE.md (licence, URL, date)
+data/boundary/   land, internal-waters and 12 NM GeoJSON files + SOURCE.md (licence, URL, date, hash)
 scripts/         backup, restore, seed-synthetic, perf
 docker-compose.yml · Dockerfile · .env.example · package.json (npm workspaces)
 ```
