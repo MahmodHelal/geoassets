@@ -1,5 +1,6 @@
 import compress from "@fastify/compress";
 import cookie from "@fastify/cookie";
+import multipart from "@fastify/multipart";
 import helmet from "@fastify/helmet";
 import fastifyStatic from "@fastify/static";
 import swagger from "@fastify/swagger";
@@ -22,7 +23,14 @@ import { createDb } from "./db/index.ts";
 import type { DB } from "./db/types.ts";
 import { authModule } from "./modules/auth/routes.ts";
 import { authService } from "./modules/auth/service.ts";
+import { assetsModule } from "./modules/assets/routes.ts";
 import { categoriesModule } from "./modules/categories/routes.ts";
+import {
+  createPhotoStore,
+  MAX_PHOTO_BYTES,
+  reconcilePhotos,
+  type PhotoStore,
+} from "./modules/files/photos.ts";
 import { usersModule } from "./modules/users/routes.ts";
 import { registerAccessCheck, registerOriginCheck, type Authorize } from "./platform/access.ts";
 import { tileSource, type Config } from "./platform/config.ts";
@@ -39,7 +47,7 @@ export type ZodApp = FastifyInstance<
   FastifyBaseLogger,
   ZodTypeProvider
 >;
-export type AppContext = { config: Config; db: Kysely<DB>; now: () => Date };
+export type AppContext = { config: Config; db: Kysely<DB>; now: () => Date; photos: PhotoStore };
 export type AppModule = (app: ZodApp, ctx: AppContext) => Promise<void> | void;
 
 declare module "fastify" {
@@ -54,7 +62,7 @@ declare module "fastify" {
  * module here: auth (T-05), users (T-07), categories (T-08), assets (T-11–T-13),
  * dashboard (T-14).
  */
-export const modules: AppModule[] = [authModule, usersModule, categoriesModule];
+export const modules: AppModule[] = [authModule, usersModule, categoriesModule, assetsModule];
 
 export type BuildOptions = {
   db?: Kysely<DB>;
@@ -63,12 +71,21 @@ export type BuildOptions = {
   logStream?: DestinationStream;
   /** Injectable clock for session and throttling tests. */
   now?: () => Date;
+  /** Injectable photo store (failure tests); defaults to PHOTO_DIR. */
+  photoStore?: PhotoStore;
+  /** FD F-04: remove orphan photos at start-up and once a day (the server turns this on). */
+  reconcilePhotos?: boolean;
 };
 
 export async function buildApp(config: Config, options: BuildOptions = {}) {
   const ownsDb = !options.db;
   const db = options.db ?? createDb(config.databaseUrl);
-  const ctx: AppContext = { config, db, now: options.now ?? (() => new Date()) };
+  const ctx: AppContext = {
+    config,
+    db,
+    now: options.now ?? (() => new Date()),
+    photos: options.photoStore ?? createPhotoStore(config.photoDir),
+  };
 
   const app = Fastify({
     loggerInstance: createLogger(config.logLevel, options.logStream),
@@ -78,6 +95,30 @@ export async function buildApp(config: Config, options: BuildOptions = {}) {
   app.setSerializerCompiler(serializerCompiler);
 
   await app.register(cookie); // before the access hook, which reads the session cookie
+  // ADR-011: one photo of at most 5,242,880 bytes plus small text fields (≈ 6 MB per request at most).
+  await app.register(multipart, {
+    limits: { fileSize: MAX_PHOTO_BYTES, files: 1, fields: 2, fieldSize: 65_536, parts: 3 },
+  });
+  if (options.reconcilePhotos) {
+    let timer: NodeJS.Timeout | undefined;
+    const run = () =>
+      reconcilePhotos(db, ctx.photos)
+        .then(
+          (removed) =>
+            removed.length &&
+            app.log.info(
+              { event: "photos.reconciled", removed: removed.length },
+              "orphan photos removed",
+            ),
+        )
+        .catch((err: unknown) => app.log.error({ err }, "photo reconcile failed"));
+    app.addHook("onReady", async () => {
+      await run();
+      timer = setInterval(run, 24 * 3_600_000);
+      timer.unref();
+    });
+    app.addHook("onClose", async () => clearInterval(timer));
+  }
   requireRouteRoles(app);
   registerErrorHandling(app, async (request, reply) => {
     const isAppPage = request.method === "GET" && !request.url.startsWith("/api");

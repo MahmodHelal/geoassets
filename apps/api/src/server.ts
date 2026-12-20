@@ -2,7 +2,7 @@ import { buildApp } from "./app.ts";
 import { loadConfig } from "./platform/config.ts";
 
 const config = loadConfig();
-const app = await buildApp(config);
+const app = await buildApp(config, { reconcilePhotos: true });
 
 let closing = false;
 async function shutdown(signal: string) {

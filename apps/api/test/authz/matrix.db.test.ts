@@ -41,6 +41,7 @@ const expectations: Record<string, Entry> = {
   "POST /api/categories": { role: "admin", body: {} },
   "PATCH /api/categories/:id": { role: "admin", url: `/api/categories/${NO_ID}`, body: {} },
   "DELETE /api/categories/:id": { role: "admin", url: `/api/categories/${NO_ID}` },
+  "POST /api/assets": { role: "admin", body: {} },
 };
 
 const reason = await dbUnavailableReason("T-06 authorization matrix");
