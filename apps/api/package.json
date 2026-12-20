@@ -33,6 +33,7 @@
   "devDependencies": {
     "@redocly/cli": "2.97.0",
     "@types/pg": "8.23.1",
+    "geographiclib-geodesic": "2.2.0",
     "vitest": "5.1.2"
   }
 }
