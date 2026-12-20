@@ -1,4 +1,5 @@
 import compress from "@fastify/compress";
+import cookie from "@fastify/cookie";
 import helmet from "@fastify/helmet";
 import fastifyStatic from "@fastify/static";
 import swagger from "@fastify/swagger";
@@ -19,7 +20,9 @@ import type { Kysely } from "kysely";
 import type { DestinationStream } from "pino";
 import { createDb } from "./db/index.ts";
 import type { DB } from "./db/types.ts";
-import { registerAccessCheck, type Authorize } from "./platform/access.ts";
+import { authModule } from "./modules/auth/routes.ts";
+import { authService } from "./modules/auth/service.ts";
+import { registerAccessCheck, registerOriginCheck, type Authorize } from "./platform/access.ts";
 import { tileSource, type Config } from "./platform/config.ts";
 import { registerErrorHandling } from "./platform/errors.ts";
 import { registerHealth } from "./platform/health.ts";
@@ -34,7 +37,7 @@ export type ZodApp = FastifyInstance<
   FastifyBaseLogger,
   ZodTypeProvider
 >;
-export type AppContext = { config: Config; db: Kysely<DB> };
+export type AppContext = { config: Config; db: Kysely<DB>; now: () => Date };
 export type AppModule = (app: ZodApp, ctx: AppContext) => Promise<void> | void;
 
 declare module "fastify" {
@@ -49,18 +52,21 @@ declare module "fastify" {
  * module here: auth (T-05), users (T-07), categories (T-08), assets (T-11–T-13),
  * dashboard (T-14).
  */
-export const modules: AppModule[] = [];
+export const modules: AppModule[] = [authModule];
 
 export type BuildOptions = {
   db?: Kysely<DB>;
   modules?: AppModule[];
   authorize?: Authorize;
   logStream?: DestinationStream;
+  /** Injectable clock for session and throttling tests. */
+  now?: () => Date;
 };
 
 export async function buildApp(config: Config, options: BuildOptions = {}) {
   const ownsDb = !options.db;
   const db = options.db ?? createDb(config.databaseUrl);
+  const ctx: AppContext = { config, db, now: options.now ?? (() => new Date()) };
 
   const app = Fastify({
     loggerInstance: createLogger(config.logLevel, options.logStream),
@@ -69,13 +75,15 @@ export async function buildApp(config: Config, options: BuildOptions = {}) {
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
 
+  await app.register(cookie); // before the access hook, which reads the session cookie
   requireRouteRoles(app);
   registerErrorHandling(app, async (request, reply) => {
     const isAppPage = request.method === "GET" && !request.url.startsWith("/api");
     if (isAppPage && config.webDist) return reply.type("text/html").sendFile("index.html");
     return sendProblem(reply, 404, "not_found");
   });
-  registerAccessCheck(app, options.authorize);
+  registerOriginCheck(app, config.appOrigin);
+  registerAccessCheck(app, options.authorize ?? authService(ctx).authorize);
 
   app.addHook("onResponse", async (request, reply) => {
     request.log.info(
@@ -127,7 +135,7 @@ export async function buildApp(config: Config, options: BuildOptions = {}) {
   api.get("/api/docs/openapi.json", { config: { role: "any" }, schema: { hide: true } }, async () =>
     app.swagger(),
   );
-  for (const mod of options.modules ?? modules) await mod(api, { config, db });
+  for (const mod of options.modules ?? modules) await mod(api, ctx);
 
   if (config.webDist) {
     await app.register(fastifyStatic, { root: config.webDist, prefix: "/", wildcard: true });

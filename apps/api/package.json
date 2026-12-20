@@ -10,7 +10,8 @@
     "build": "tsc -p tsconfig.build.json",
     "openapi:write": "npm run build --workspace @geoassets/shared && node src/cli/openapi.ts dist/openapi.json",
     "lint:openapi": "npm run openapi:write && redocly lint dist/openapi.json",
-    "start": "node src/server.ts"
+    "start": "node src/server.ts",
+    "admin:create": "npm run build --workspace @geoassets/shared && node src/cli/admin.ts"
   },
   "dependencies": {
     "@fastify/compress": "9.4.2",

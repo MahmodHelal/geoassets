@@ -56,7 +56,7 @@ describe("T-04 routes and errors", () => {
     ).rejects.toThrow(/config\.role/);
   });
 
-  test("PS §6.1 a protected route is denied by default (no auth hook yet)", async () => {
+  test("PS §6.1 a protected route without a session is denied (default deny)", async () => {
     app = await buildApp(testConfig(), { modules: [echoModule] });
     const res = await app.inject({ method: "GET", url: "/api/test/protected" });
     expect(res.statusCode).toBe(401);
@@ -76,6 +76,7 @@ describe("T-04 routes and errors", () => {
     const res = await app.inject({
       method: "POST",
       url: "/api/test/echo",
+      headers: { origin: "http://localhost:8080" },
       payload: { name: "toolong" },
     });
     expect(res.statusCode).toBe(422);
@@ -90,6 +91,7 @@ describe("T-04 routes and errors", () => {
     const res = await app.inject({
       method: "POST",
       url: "/api/test/echo",
+      headers: { origin: "http://localhost:8080" },
       payload: { name: "ab", from: "2026-12-10", to: "2026-12-01" },
     });
     expect(res.statusCode).toBe(422);
@@ -111,7 +113,11 @@ describe("T-04 logs", () => {
       method: "POST",
       url: "/api/test/echo",
       payload: { name: "ab" },
-      headers: { cookie: "ga_session=topsecret", authorization: "Bearer topsecret" },
+      headers: {
+        origin: "http://localhost:8080",
+        cookie: "ga_session=topsecret",
+        authorization: "Bearer topsecret",
+      },
     });
     const text = out.text();
     expect(text).toContain('"msg":"echo"');
