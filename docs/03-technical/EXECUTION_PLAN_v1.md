@@ -30,7 +30,19 @@
 | Rework buffer (+30 %) | — | 5 h 40 min | 3 h 40 min | spread |
 | **Total** | 27 tasks | **≈ 24 h 25 min** | **≈ 15 h 45 min** | **≈ 4 working days** |
 
-The buffer is a planning assumption, not a measured rate. **Calibration (DEC-86):** after wave 1, the estimates for waves 2–4 are recomputed from wave 1's measured times and the change is recorded here. **Before any parallel run:** check that the tasks share no files, that none needs another's result, and that the TASKS dependency diagram allows it. Parallel waves (TASKS "Order") can shorten calendar time when Codex runs two independent tasks while Claude reviews a third. F-14/F-15 (T-20, Could) are dropped first if time is short.
+The buffer is a planning assumption, not a measured rate.
+
+**Calibration after wave 1 (measured 2026-12-20, DEC-86):**
+
+| Task | Estimate AI / Human | Measured AI execution | Measured AI review | Elapsed (brief → merge) |
+|---|---|---|---|---|
+| T-01 | 30 / 20 min | 9 min 31 s (Codex) | ≈ 4 min | ≈ 25 min |
+| T-02 | 40 / 25 min | 9 min 11 s (Codex) | ≈ 6 min | ≈ 16 min (parallel with T-03) |
+| T-03 | 35 / 25 min | 8 min 33 s (Codex) | ≈ 3 min | ≈ 14 min (parallel with T-02) |
+| T-04 | 45 / 30 min | ≈ 12 min (Claude; Codex usage limit reached) | included | ≈ 20 min + CI |
+| **Wave 1** | **2 h 30 min / 1 h 40 min** | **≈ 40 min** | **≈ 13 min** | **≈ 1 h 15 min** |
+
+Measured AI time was about 0.3 of the estimate. Wave 1 is mostly scaffolding; waves 2–4 carry business rules, GIS tests and UI screenshots, so their AI estimates are scaled by **0.5** (not 0.3) and the human-review estimates are kept until wave 2 gives a measured Human Active Time (not recorded in wave 1). Revised AI totals: wave 2 ≈ 3 h 25 min, wave 3 ≈ 3 h 20 min, wave 4 ≈ 1 h 25 min. Recalibrate again after wave 2. **Calibration (DEC-86):** after wave 1, the estimates for waves 2–4 are recomputed from wave 1's measured times and the change is recorded here. **Before any parallel run:** check that the tasks share no files, that none needs another's result, and that the TASKS dependency diagram allows it. Parallel waves (TASKS "Order") can shorten calendar time when Codex runs two independent tasks while Claude reviews a third. F-14/F-15 (T-20, Could) are dropped first if time is short.
 
 ## 4. What is measured per task
 
@@ -57,3 +69,5 @@ The buffer is a planning assumption, not a measured rate. **Calibration (DEC-86)
 | Safari / iPhone specifics (HEIC, geolocation over HTTP) | F-14/F-15 gaps | Documented limits; tested on a real device in Phase 05 |
 | AI invents behaviour not in the spec | Scope creep | Tasks forbid it; Claude review checks against BA; matrix and AC-named tests |
 | Docker not available on a reviewer's machine | Cannot run | Native-run instructions as a fallback (Node 24 + PostGIS) |
+| Codex subscription usage limit (hit 2026-12-20 during T-04) | Implementation pauses for hours | Claude implements the task itself with the same tests-first workflow; the task is recorded as Claude-implemented without an independent review (DEC-74) |
+| Codex sandbox cannot reach Docker on this machine (seen in T-02) | DB tests not run by the implementer | Claude runs the DB and integration tests on real PostGIS before every PR; CI runs them on a PostGIS service |
