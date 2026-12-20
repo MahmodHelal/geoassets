@@ -7,7 +7,10 @@
     "db:reset": "node src/db/cli.ts reset",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "build": "tsc -p tsconfig.build.json"
+    "build": "tsc -p tsconfig.build.json",
+    "openapi:write": "npm run build --workspace @geoassets/shared && node src/cli/openapi.ts dist/openapi.json",
+    "lint:openapi": "npm run openapi:write && redocly lint dist/openapi.json",
+    "start": "node src/server.ts"
   },
   "dependencies": {
     "@fastify/compress": "9.4.2",
@@ -27,6 +30,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@redocly/cli": "2.97.0",
     "@types/pg": "8.23.1",
     "vitest": "5.1.2"
   }

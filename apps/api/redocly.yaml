@@ -1,0 +1,6 @@
+# T-04: OpenAPI lint. Rules relaxed with a reason:
+extends:
+  - recommended
+rules:
+  info-license: off # internal trial application; no API licence to publish
+  operation-4xx-response: off # health has no client error; route-level 4xx are added per endpoint in later tasks

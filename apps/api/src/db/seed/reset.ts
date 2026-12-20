@@ -1,7 +1,7 @@
 import { sql, type Kysely } from "kysely";
 import { createDb } from "../index.ts";
 import { migrate } from "../migrate.ts";
-import type { DB } from "../types.js";
+import type { DB } from "../types.ts";
 
 function requireTestName(name: string) {
   if (!name.endsWith("_test")) {

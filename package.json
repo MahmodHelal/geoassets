@@ -17,7 +17,8 @@
     "typecheck": "npm run typecheck --workspaces",
     "test": "npm test --workspaces",
     "build": "npm run build --workspaces",
-    "dev": "npm run dev --workspace @geoassets/web"
+    "dev": "npm run dev --workspace @geoassets/web",
+    "lint:openapi": "npm run lint:openapi --workspace @geoassets/api"
   },
   "devDependencies": {
     "@types/node": "24.19.5",

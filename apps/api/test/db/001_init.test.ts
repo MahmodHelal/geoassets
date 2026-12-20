@@ -1,6 +1,6 @@
 import { sql } from "kysely";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
-import { createTestDb, resetTestDatabase } from "../../src/db/seed/reset.js";
+import { createTestDb, resetTestDatabase } from "../../src/db/seed/reset.ts";
 
 let db: ReturnType<typeof createTestDb>;
 
