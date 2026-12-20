@@ -1,0 +1,30 @@
+{
+  "name": "@geoassets/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "tsc -p tsconfig.build.json"
+  },
+  "dependencies": {
+    "@fastify/compress": "9.4.2",
+    "@fastify/cookie": "11.1.6",
+    "@fastify/helmet": "13.2.1",
+    "@fastify/multipart": "10.1.10",
+    "@fastify/rate-limit": "11.3.0",
+    "@fastify/static": "11.0.0",
+    "@fastify/swagger": "9.10.0",
+    "@node-rs/argon2": "2.2.2",
+    "fastify": "5.12.10",
+    "fastify-type-provider-zod": "7.0.0",
+    "kysely": "0.29.10",
+    "pg": "8.23.1",
+    "pino": "10.4.0",
+    "sharp": "0.35.6",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "vitest": "5.1.2"
+  }
+}

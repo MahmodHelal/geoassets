@@ -1,0 +1,14 @@
+.git
+.github
+.agents
+.claude
+.specify
+**/node_modules
+**/dist
+**/coverage
+**/*.log
+**/.env*
+**/photos
+docs
+methodology
+_status-ar
