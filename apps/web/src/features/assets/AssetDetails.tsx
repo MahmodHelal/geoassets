@@ -32,10 +32,12 @@ export function AssetDetails({
   id,
   categoryName,
   onClose,
+  onEdit,
 }: {
   id: string;
   categoryName: (id: string) => string;
   onClose: () => void;
+  onEdit: (asset: AssetDetail) => void;
 }) {
   const { t } = useTranslation();
   const isAdmin = useMe().data?.role === "admin";
@@ -116,6 +118,9 @@ export function AssetDetails({
       </div>
       {isAdmin && a && (
         <div className={s.panelFoot}>
+          <Button variant="primary" onClick={() => onEdit(a)}>
+            {t("common.edit")}
+          </Button>
           <Button
             variant="secondary"
             style={{ color: "var(--out)" }}

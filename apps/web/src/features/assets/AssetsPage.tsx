@@ -1,13 +1,16 @@
 import { assetStatuses } from "@geoassets/shared";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useMe } from "../../app/auth.tsx";
 import { useSearchParams } from "react-router";
 import { Button } from "../../components/Button.tsx";
 import { Alert, EmptyState, Skeleton } from "../../components/Feedback.tsx";
 import { Field, Select, TextInput } from "../../components/Field.tsx";
 import { StatusBadge } from "../../components/Status.tsx";
 import { formatDate } from "../../shared/format.ts";
-import { AssetDetails } from "./AssetDetails.tsx";
+import { AssetDetails, type AssetDetail } from "./AssetDetails.tsx";
+import { AssetForm } from "./AssetForm.tsx";
+import type { Point } from "./assetForm.ts";
 import { AssetList } from "./AssetList.tsx";
 import { AssetMap } from "./AssetMap.tsx";
 import { useAssets, useCategories } from "./data.ts";
@@ -26,6 +29,19 @@ export function AssetsPage() {
   const [range, setRange] = useState({ from: applied.from, to: applied.to });
   const assets = useAssets(applied);
   const categories = useCategories();
+  const isAdmin = useMe().data?.role === "admin";
+  // D-06: register (no asset) or edit (the asset as loaded); the point is placed on the map.
+  const [form, setForm] = useState<{ asset?: AssetDetail } | null>(null);
+  const [point, setPoint] = useState<Point | null>(null);
+  const [pointError, setPointError] = useState(false);
+  const openForm = (asset?: AssetDetail) => {
+    setPoint(asset ? { latitude: asset.latitude, longitude: asset.longitude } : null);
+    setPointError(false);
+    setView("map"); // the point is picked on the map, also on a phone
+    setForm({ asset });
+    // Point first (DS §7): the map gets the focus, so Enter places the point at its centre.
+    requestAnimationFrame(() => document.querySelector<HTMLElement>(".leaflet-container")?.focus());
+  };
 
   const update = (patch: Partial<Filters> & { asset?: string }) =>
     setParams(
@@ -85,7 +101,7 @@ export function AssetsPage() {
   const total = assets.data?.total ?? 0;
 
   return (
-    <div className={s.page} data-view={view}>
+    <div className={s.page} data-view={view} data-form={form ? "true" : undefined}>
       <div className={s.toolbar}>
         <div className={s.search}>
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
@@ -136,6 +152,19 @@ export function AssetsPage() {
         {hasFilters(applied) && (
           <Button variant="text" onClick={clearAll}>
             {t("assets.clearFilters")}
+          </Button>
+        )}
+        {isAdmin && (
+          <Button variant="primary" onClick={() => openForm()} disabled={Boolean(form)}>
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 5v14M5 12h14"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+              />
+            </svg>
+            {t("form.register")}
           </Button>
         )}
         <Button
@@ -236,8 +265,24 @@ export function AssetsPage() {
       </section>
 
       <div className={s.mapWrap}>
-        <AssetMap items={items} selectedId={selectedId} onSelect={select} />
-        {!assets.isPending && items.length === 0 && hasFilters(applied) && (
+        <AssetMap
+          items={items}
+          selectedId={form ? undefined : selectedId}
+          onSelect={form ? () => {} : select}
+          pick={
+            form
+              ? {
+                  point,
+                  error: pointError,
+                  onPick: (p) => {
+                    setPoint(p);
+                    setPointError(false); // a moved pin is no longer the refused one
+                  },
+                }
+              : undefined
+          }
+        />
+        {!form && !assets.isPending && items.length === 0 && hasFilters(applied) && (
           <div className={s.mapEmpty}>
             <EmptyState
               title={t("assets.noResults")}
@@ -253,13 +298,30 @@ export function AssetsPage() {
           ))}
         </section>
       </div>
-      {selectedId && (
-        <AssetDetails
-          key={selectedId}
-          id={selectedId}
+      {form ? (
+        <AssetForm
+          key={form.asset?.id ?? "new"}
+          asset={form.asset}
+          point={point}
+          categories={categories.data ?? []}
           categoryName={categories.nameOf}
-          onClose={() => update({ asset: "" })}
+          onPointError={setPointError}
+          onClose={() => setForm(null)}
+          onSaved={(id) => {
+            setForm(null);
+            update({ asset: id });
+          }}
         />
+      ) : (
+        selectedId && (
+          <AssetDetails
+            key={selectedId}
+            id={selectedId}
+            categoryName={categories.nameOf}
+            onClose={() => update({ asset: "" })}
+            onEdit={(asset) => openForm(asset)}
+          />
+        )
       )}
     </div>
   );
