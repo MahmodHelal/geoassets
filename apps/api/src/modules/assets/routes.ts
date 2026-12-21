@@ -69,7 +69,7 @@ const assetSummary = assetDetail.pick({
 });
 const params = z.object({ id: z.uuid() });
 
-/** F-04 (T-11), F-08–F-11 (T-12); editing and deleting are added by T-13. */
+/** F-04 (T-11), F-08–F-11 (T-12), F-06–F-07 (T-13). */
 export const assetsModule: AppModule = (api, ctx) => {
   const service = assetsService(ctx);
 
@@ -135,6 +135,48 @@ export const assetsModule: AppModule = (api, ctx) => {
         photo,
       );
       return reply.code(result.status).send({ asset: result.asset });
+    },
+  );
+
+  api.patch(
+    "/api/assets/:id",
+    {
+      config: { role: "admin" },
+      schema: {
+        operationId: "updateAsset",
+        summary: "Edit an asset (multipart: data JSON with version + optional photo)",
+        consumes: ["multipart/form-data"],
+        params,
+        response: { 200: z.object({ asset: assetDetail }) },
+      },
+    },
+    async (request) => {
+      const { data, photo } = await readAssetParts(request);
+      return {
+        asset: await service.update(
+          { id: request.userId!, log: request.log },
+          request.params.id,
+          data,
+          photo,
+        ),
+      };
+    },
+  );
+
+  api.delete(
+    "/api/assets/:id",
+    {
+      config: { role: "admin" },
+      schema: {
+        operationId: "deleteAsset",
+        summary: "Delete an asset",
+        params,
+        response: { 204: z.null() },
+      },
+    },
+    async (request, reply) => {
+      await service.remove({ id: request.userId!, log: request.log }, request.params.id);
+      return reply.code(204).send(null);
     },
   );
 };
