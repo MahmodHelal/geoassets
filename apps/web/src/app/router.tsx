@@ -1,5 +1,6 @@
 import { createBrowserRouter, Navigate, type RouteObject } from "react-router";
 import { AssetsPage } from "../features/assets/AssetsPage.tsx";
+import { DashboardPage } from "../features/dashboard/DashboardPage.tsx";
 import { SignInPage } from "../features/auth/SignInPage.tsx";
 import { Shell } from "../features/shell/Shell.tsx";
 import { onUnauthenticated } from "./api.ts";
@@ -27,7 +28,7 @@ export const routes: RouteObject[] = [
         children: [
           { index: true, element: <Navigate to="/assets" replace /> },
           { path: "/assets", element: <AssetsPage /> },
-          { path: "/dashboard", element: <Pending titleKey="nav.dashboard" /> },
+          { path: "/dashboard", element: <DashboardPage /> },
           {
             element: <RequireAdmin />,
             children: [
