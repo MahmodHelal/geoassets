@@ -4,9 +4,10 @@ import { CategoriesPage } from "../features/categories/CategoriesPage.tsx";
 import { DashboardPage } from "../features/dashboard/DashboardPage.tsx";
 import { SignInPage } from "../features/auth/SignInPage.tsx";
 import { Shell } from "../features/shell/Shell.tsx";
+import { UsersPage } from "../features/users/UsersPage.tsx";
 import { onUnauthenticated } from "./api.ts";
 import { RequireAdmin, RequireAuth, signInPath } from "./auth.tsx";
-import { NotFound, Pending } from "./pages.tsx";
+import { NotFound } from "./pages.tsx";
 import { queryClient } from "./query.ts";
 
 const devRoutes: RouteObject[] = import.meta.env.DEV
@@ -34,7 +35,7 @@ export const routes: RouteObject[] = [
             element: <RequireAdmin />,
             children: [
               { path: "/categories", element: <CategoriesPage /> },
-              { path: "/users", element: <Pending titleKey="nav.users" /> },
+              { path: "/users", element: <UsersPage /> },
             ],
           },
           { path: "*", element: <NotFound /> },
