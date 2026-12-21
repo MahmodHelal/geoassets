@@ -46,8 +46,12 @@ const keys = (o: object, p = ""): string[] =>
     typeof v === "object" ? keys(v as object, `${p}${k}.`) : [`${p}${k}`],
   );
 
+// Plural forms differ by language (Arabic has six), so they are compared by their base key.
+const base = (o: object) =>
+  [...new Set(keys(o).map((k) => k.replace(/_(zero|one|two|few|many|other)$/, "")))].sort();
+
 test("both languages have the same keys", () => {
-  expect(keys(ar).sort()).toEqual(keys(en).sort());
+  expect(base(ar)).toEqual(base(en));
 });
 
 test("PS §8 every API error code has a message in both languages", () => {

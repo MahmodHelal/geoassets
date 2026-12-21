@@ -93,3 +93,4 @@ Each task is logged with separate times: Human Active Time, AI Execution Time, A
 | 2026-12-21 | T-14 dashboard API | not recorded | ≈ 1 min (Claude) | included | gates + CI | ≈ 4 min (→ merge #15) | not reported | 0 |
 | 2026-12-21 | T-15 web foundation + F-13 | not recorded | ≈ 10 min (Claude) | included | gates + E2E 8 on Edge + screenshot review | ≈ 20 min (10:20 → merge #16) | not reported | 2 (test regex, toast locator) |
 | 2026-12-21 | T-16 sign-in + shell | not recorded | ≈ 6 min (Claude) | included | gates + E2E 30 on Edge (desktop + phone) + screenshot review | ≈ 15 min to PR | not reported | 2 (shared dist for API start, sign-out icon direction) |
+| 2026-12-21 | T-17 map, list, search, filters | not recorded | ≈ 15 min (Claude) | included | gates + E2E 52 on Edge (desktop + phone) + screenshot review | ≈ 40 min to PR | not reported | 4 (cluster types, selected marker inside a cluster, phone grid rows, phone result count) |
