@@ -187,5 +187,21 @@
     "byCategory": "By category",
     "byStatus": "By status",
     "noCategories": "No categories yet."
+  },
+  "categories": {
+    "title": "Categories",
+    "sub": "Names are required in Arabic and English. A category used by any asset cannot be deleted.",
+    "nameAr": "Arabic name",
+    "nameEn": "English name",
+    "assets": "Assets",
+    "add": "Add category",
+    "editTitle": "Edit category",
+    "actions": "Actions",
+    "saved": "Category saved",
+    "deleted": "Category deleted",
+    "inUse": "Used by assets — cannot be deleted.",
+    "empty": "No categories yet. Add the first one with the form above.",
+    "conflictHint": "The table now shows the current data. Your input stays in the form: save again to apply it, or cancel.",
+    "conflictT": "Another user changed this category"
   }
 }
