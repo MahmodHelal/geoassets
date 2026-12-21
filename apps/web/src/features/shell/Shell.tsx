@@ -97,7 +97,9 @@ export function Shell() {
           <span className={s.signOutText}>{t("auth.signOut")}</span>
         </Button>
       </header>
-      <main className={s.main}>
+      {/* The page scrolls inside <main>; a tab stop lets keyboard users scroll a page that has no
+          other control, such as the dashboard (WCAG 2.1.1, axe scrollable-region-focusable). */}
+      <main className={s.main} tabIndex={0}>
         <Outlet />
       </main>
       <nav className={s.bottom} aria-label={t("nav.main")}>

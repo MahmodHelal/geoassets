@@ -3,10 +3,12 @@ import { API_ORIGIN, API_PORT, E2E_DATABASE_URL } from "./e2e/env.ts";
 
 /**
  * PS §12 E2E. Locally the installed Microsoft Edge is used (no browser download); CI installs
- * Chromium (T-23) and sets PW_CHANNEL=chromium. Phone 390×844 and desktop 1366×768.
+ * Chromium (T-25) and sets PW_CHANNEL=chromium. Phone 390×844 and desktop 1366×768.
+ * Map tiles come from a local blank tile server (PS §11, ADR-007), never from a provider.
  */
 const channel = process.env.PW_CHANNEL ?? "msedge";
 const baseURL = "http://localhost:5173";
+const TILE_PORT = 8099;
 
 export default defineConfig({
   testDir: "e2e",
@@ -14,7 +16,7 @@ export default defineConfig({
   globalSetup: "./e2e/global-setup.ts",
   fullyParallel: false,
   workers: 1,
-  reporter: [["list"]],
+  reporter: [["list"], ["html", { open: "never", outputFolder: "playwright-report" }]],
   use: {
     baseURL,
     channel: channel === "chromium" ? undefined : channel,
@@ -37,6 +39,13 @@ export default defineConfig({
   ],
   webServer: [
     {
+      command: "node e2e/tile-server.ts",
+      url: `http://127.0.0.1:${TILE_PORT}/`,
+      env: { TILE_PORT: String(TILE_PORT) },
+      reuseExistingServer: false,
+      timeout: 30_000,
+    },
+    {
       command: "npm run build --workspace @geoassets/shared && node src/server.ts",
       cwd: "../api",
       url: `${API_ORIGIN}/api/health`,
@@ -53,7 +62,10 @@ export default defineConfig({
     {
       command: "npx vite --port 5173 --strictPort",
       url: baseURL,
-      env: { GEOASSETS_API: API_ORIGIN },
+      env: {
+        GEOASSETS_API: API_ORIGIN,
+        MAP_TILE_URL: `http://127.0.0.1:${TILE_PORT}/{z}/{x}/{y}.png`,
+      },
       reuseExistingServer: false,
       timeout: 60_000,
     },
