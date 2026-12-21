@@ -164,6 +164,16 @@ function PickLayer({ point, error, onPick }: Pick) {
     };
   }, [map]);
 
+  // A point placed outside the view (device location, F-14) is brought into view.
+  const lat = point?.latitude;
+  const lon = point?.longitude;
+  useEffect(() => {
+    if (lat === undefined || lon === undefined) return;
+    if (!map.getBounds().pad(-0.1).contains([lat, lon])) {
+      map.setView([lat, lon], Math.max(map.getZoom(), 16), { animate: false });
+    }
+  }, [map, lat, lon]);
+
   const pin = useRef<Marker | null>(null);
   useEffect(() => {
     if (!point) return;

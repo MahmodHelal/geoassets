@@ -171,6 +171,13 @@
     "showCurrent": "Show current data",
     "retryHint": "Review the current data above, then press “Save” to save only the fields you changed.",
     "failT": "Not saved",
-    "saved": "Asset saved"
+    "saved": "Asset saved",
+    "useGps": "Use my location",
+    "locating": "Finding your location…",
+    "gpsAccuracy": "Location accuracy about ±{{accuracy}} m (information only)",
+    "gps_denied": "Access to your location was not allowed. Place the point on the map yourself.",
+    "gps_timeout": "Finding your location took too long. Try again or place the point on the map yourself.",
+    "gps_unavailable": "Your location is not available on this device. Place the point on the map yourself.",
+    "camera": "Take a photo"
   }
 }

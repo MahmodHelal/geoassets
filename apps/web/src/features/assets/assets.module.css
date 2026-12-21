@@ -359,3 +359,19 @@
     border-radius: 0;
   }
 }
+
+/* F-14 / F-15 (T-20). The camera button is for phones; desktops keep the file input. */
+.gpsBtn {
+  align-self: flex-start;
+  margin-block-start: var(--s1);
+}
+.cameraBtn {
+  display: none;
+}
+@media (max-width: 760px) {
+  .cameraBtn {
+    display: inline-flex;
+    align-self: flex-start;
+    margin-block: -6px 14px;
+  }
+}
