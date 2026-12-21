@@ -7,6 +7,7 @@ import { Alert, EmptyState, Skeleton } from "../../components/Feedback.tsx";
 import { Field, Select, TextInput } from "../../components/Field.tsx";
 import { StatusBadge } from "../../components/Status.tsx";
 import { formatDate } from "../../shared/format.ts";
+import { AssetDetails } from "./AssetDetails.tsx";
 import { AssetList } from "./AssetList.tsx";
 import { AssetMap } from "./AssetMap.tsx";
 import { useAssets, useCategories } from "./data.ts";
@@ -252,6 +253,14 @@ export function AssetsPage() {
           ))}
         </section>
       </div>
+      {selectedId && (
+        <AssetDetails
+          key={selectedId}
+          id={selectedId}
+          categoryName={categories.nameOf}
+          onClose={() => update({ asset: "" })}
+        />
+      )}
     </div>
   );
 }

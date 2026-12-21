@@ -5,5 +5,5 @@ import { ApiError } from "./api.ts";
 export function errorText(t: TFunction, error: unknown): string {
   const code = error instanceof ApiError ? error.code : "unknown";
   const key = `errors.${code}`;
-  return t(key, { defaultValue: "" }) || t("errors.unknown", { code });
+  return t(key, { code, defaultValue: "" }) || t("errors.unknown", { code });
 }

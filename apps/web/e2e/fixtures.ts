@@ -18,16 +18,71 @@ export const seedAssets = [
   { name: "حديقه الورود", cat: 0, status: "good", latitude: 18.2164, longitude: 42.5053 },
 ] as const;
 
-export async function ensureAssets() {
+export async function adminApi() {
   const api = await pwRequest.newContext({
     baseURL: API_ORIGIN,
     extraHTTPHeaders: { origin: API_ORIGIN },
   });
+  const login = await api.post("/api/auth/login", {
+    data: { username: "e2e.admin", password: E2E_PASSWORD },
+  });
+  if (!login.ok()) throw new Error(`seed login ${login.status()}`);
+  return api;
+}
+
+/** A throw-away asset (with a PNG photo) for tests that change data, so the seed stays as it is. */
+export async function createScratchAsset(name: string) {
+  const api = await adminApi();
   try {
-    const login = await api.post("/api/auth/login", {
-      data: { username: "e2e.admin", password: E2E_PASSWORD },
+    const cats = (await (await api.get("/api/categories")).json()) as {
+      id: string;
+      nameEn: string;
+    }[];
+    const categoryId = cats.find((c) => c.nameEn === "Mosque")!.id;
+    const data = {
+      name,
+      categoryId,
+      status: "needs_maintenance",
+      notes: "ملاحظة تجريبية",
+      latitude: Number((24.75 + Math.random() * 0.1).toFixed(6)),
+      longitude: Number((46.6 + Math.random() * 0.1).toFixed(6)),
+    };
+    const res = await api.post("/api/assets", {
+      headers: { "idempotency-key": randomUUID() },
+      multipart: {
+        data: JSON.stringify(data),
+        photo: { name: "p.png", mimeType: "image/png", buffer: BLANK_PNG },
+      },
     });
-    if (!login.ok()) throw new Error(`seed login ${login.status()}`);
+    if (!res.ok()) throw new Error(`scratch asset ${res.status()} ${await res.text()}`);
+    return (await res.json()).asset as { id: string; number: number };
+  } finally {
+    await api.dispose();
+  }
+}
+
+/** Removes scratch assets a test left behind (404 = already deleted by the test). */
+export async function deleteAssets(ids: string[]) {
+  const api = await adminApi();
+  try {
+    for (const id of ids) await api.delete(`/api/assets/${id}`);
+  } finally {
+    await api.dispose();
+  }
+}
+
+export async function dashboardTotal() {
+  const api = await adminApi();
+  try {
+    return ((await (await api.get("/api/dashboard")).json()) as { total: number }).total;
+  } finally {
+    await api.dispose();
+  }
+}
+
+export async function ensureAssets() {
+  const api = await adminApi();
+  try {
     const existing = await (await api.get("/api/assets")).json();
     if (existing.total > 0) return;
     const ids: string[] = [];

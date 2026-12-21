@@ -75,6 +75,7 @@
 }
 .list {
   grid-row: 3;
+  grid-column: 1;
   background: var(--surface);
   border-inline-end: 1px solid var(--line);
   min-block-size: 0;
@@ -123,6 +124,7 @@
 }
 .mapWrap {
   grid-row: 3;
+  grid-column: 2;
   position: relative;
   min-block-size: 0;
   background: #dfe7e3;
@@ -148,6 +150,75 @@
 .viewToggle {
   display: none;
 }
+/* D-05 details: side panel over the list (desktop), bottom sheet (phone). */
+.panel {
+  grid-row: 3;
+  grid-column: 1;
+  z-index: 700;
+  background: var(--surface);
+  box-shadow: var(--sh);
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+}
+.panelHead {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s2) var(--s4);
+  border-block-end: 1px solid var(--line);
+}
+.panelHead h2 {
+  font-size: var(--t-lg);
+  margin: 0;
+  flex: 1;
+}
+.panelBody {
+  padding: var(--s4);
+  overflow: auto;
+  flex: 1;
+}
+.panelFoot {
+  padding: var(--s3) var(--s4);
+  border-block-start: 1px solid var(--line);
+  display: flex;
+  gap: var(--s2);
+  flex-wrap: wrap;
+}
+.photo {
+  inline-size: 100%;
+  min-block-size: 96px;
+  border-radius: var(--r);
+  background: var(--surface-2);
+  display: grid;
+  place-items: center;
+  color: var(--ink-2);
+  margin-block-end: 14px;
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.photo img {
+  inline-size: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+}
+.kv {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--s2) var(--s4);
+  margin: 0;
+}
+.kv dt {
+  color: var(--ink-2);
+  font-size: var(--t-sm);
+}
+.kv dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
 /* Phone map view: the no-match state is shown over the map too (the list is hidden). */
 .mapEmpty {
   display: none;
@@ -166,6 +237,14 @@
   }
   .viewToggle {
     display: inline-flex;
+  }
+  .panel {
+    z-index: 1100; /* above Leaflet controls (1000) */
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    max-block-size: 75%;
+    border-radius: var(--r2) var(--r2) 0 0;
   }
   .mapEmpty {
     display: block;
