@@ -1,10 +1,4 @@
-import {
-  useId,
-  type InputHTMLAttributes,
-  type ReactNode,
-  type SelectHTMLAttributes,
-  type TextareaHTMLAttributes,
-} from "react";
+import { useId, type ComponentProps, type ReactNode } from "react";
 import s from "./ui.module.css";
 
 export type FieldControlProps = {
@@ -58,12 +52,12 @@ export function Field({
   );
 }
 
-export const TextInput = (props: InputHTMLAttributes<HTMLInputElement>) => (
+export const TextInput = (props: ComponentProps<"input">) => (
   <input className={s.input} {...props} />
 );
-export const TextArea = (props: TextareaHTMLAttributes<HTMLTextAreaElement>) => (
+export const TextArea = (props: ComponentProps<"textarea">) => (
   <textarea className={s.input} {...props} />
 );
-export const Select = (props: SelectHTMLAttributes<HTMLSelectElement>) => (
+export const Select = (props: ComponentProps<"select">) => (
   <select className={s.input} {...props} />
 );

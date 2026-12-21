@@ -1,4 +1,6 @@
-import { createBrowserRouter, Navigate, Outlet, type RouteObject } from "react-router";
+import { createBrowserRouter, Navigate, type RouteObject } from "react-router";
+import { SignInPage } from "../features/auth/SignInPage.tsx";
+import { Shell } from "../features/shell/Shell.tsx";
 import { onUnauthenticated } from "./api.ts";
 import { RequireAdmin, RequireAuth, signInPath } from "./auth.tsx";
 import { NotFound, Pending } from "./pages.tsx";
@@ -8,18 +10,19 @@ const devRoutes: RouteObject[] = import.meta.env.DEV
   ? [
       {
         path: "/dev/components",
+        HydrateFallback: () => null,
         lazy: async () => ({ Component: (await import("../dev/Components.tsx")).DevComponents }),
       },
     ]
   : [];
 
 export const routes: RouteObject[] = [
-  { path: "/signin", element: <Pending titleKey="auth.title" /> },
+  { path: "/signin", element: <SignInPage /> },
   {
     element: <RequireAuth />,
     children: [
       {
-        element: <Outlet />,
+        element: <Shell />,
         children: [
           { index: true, element: <Navigate to="/assets" replace /> },
           { path: "/assets", element: <Pending titleKey="nav.assets" /> },

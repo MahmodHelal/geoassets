@@ -88,3 +88,8 @@ Each task is logged with separate times: Human Active Time, AI Execution Time, A
 | 2026-12-20 | T-10 nearby + GIS oracle | not recorded | ≈ 3 min (Claude) | included | gates + 3 repeat runs + CI | ≈ 9 min (20:21 → merge #10 20:30) | not reported | 1 (ST_DWithin vs ST_Distance at exactly 10 m) |
 | 2026-12-20 | T-11 create asset | not recorded | ≈ 6 min (Claude) | included | gates + parallel test ×5 + CI | ≈ 10 min (20:26 → merge #11 20:36) | not reported | 3 (retry race vs nearby, contract code order, lint) |
 | 2026-12-20 | T-12 read assets | not recorded | ≈ 2 min (Claude) | included | gates + CI | ≈ 5 min to PR (20:36 →) | not reported | 1 (bigint type in a test) |
+| 2026-12-21 | T-13 update/delete asset | not recorded | ≈ 3 min (Claude) | included | gates + CI | ≈ 12 min incl. Docker restart (10:05 → merge #13) | not reported | 0 |
+| 2026-12-21 | T-05 review fixes (Codex findings) | not recorded | ≈ 6 min (Claude) | included | gates + race tests ×5 + CI | ≈ 10 min (→ merge #14) | not reported | 7 (all review findings) |
+| 2026-12-21 | T-14 dashboard API | not recorded | ≈ 1 min (Claude) | included | gates + CI | ≈ 4 min (→ merge #15) | not reported | 0 |
+| 2026-12-21 | T-15 web foundation + F-13 | not recorded | ≈ 10 min (Claude) | included | gates + E2E 8 on Edge + screenshot review | ≈ 20 min (10:20 → merge #16) | not reported | 2 (test regex, toast locator) |
+| 2026-12-21 | T-16 sign-in + shell | not recorded | ≈ 6 min (Claude) | included | gates + E2E 30 on Edge (desktop + phone) + screenshot review | ≈ 15 min to PR | not reported | 2 (shared dist for API start, sign-out icon direction) |
