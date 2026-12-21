@@ -299,4 +299,35 @@ describe.skipIf(Boolean(reason))("T-07 users API", () => {
     expect(line).toContain(`"actorId":"${adminId}"`);
     expect(logs.text()).not.toContain("Logged-Pass-789");
   });
+
+  // ---- Codex security review of T-05 (2026-12-21) ----
+
+  test("review #4 self password reset is refused whatever the UUID letter case", async () => {
+    const res = await call("POST", `/api/users/${adminId.toUpperCase()}/password`, admin, {
+      password: "Brand-New-Pass-56",
+    });
+    expect([res.statusCode, res.json().code]).toEqual([422, "self_change_forbidden"]);
+  });
+
+  test("review #6 role change, deactivation and activation log their own security events (PS §10)", async () => {
+    await call("PATCH", `/api/users/${viewerId}`, admin, { role: "admin", version: 1 });
+    await call("PATCH", `/api/users/${viewerId}`, admin, { isActive: false, version: 2 });
+    await call("PATCH", `/api/users/${viewerId}`, admin, { isActive: true, version: 3 });
+    await call("PATCH", `/api/users/${viewerId}`, admin, { fullName: "Only Name", version: 4 });
+    const events = logs
+      .text()
+      .split("\n")
+      .filter((l) => l.includes('"event":"user.'))
+      .map((l) => JSON.parse(l) as { event: string; actorId: string; targetId: string });
+    expect(events.map((e) => e.event)).toEqual([
+      "user.updated",
+      "user.role_changed",
+      "user.updated",
+      "user.deactivated",
+      "user.updated",
+      "user.activated",
+      "user.updated",
+    ]);
+    expect(events.every((e) => e.actorId === adminId && e.targetId === viewerId)).toBe(true);
+  });
 });

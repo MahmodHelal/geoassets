@@ -128,17 +128,26 @@ export function usersService({ db }: AppContext) {
           { event: "user.updated", actorId: actor.id, targetId: id, fields },
           "user updated",
         );
+        // PS §10 / review #6: access changes have their own security events.
+        const ids = { actorId: actor.id, targetId: id };
+        if (roleChanges)
+          actor.log.info({ event: "user.role_changed", ...ids, role: input.role }, "role changed");
+        if (activeChanges) {
+          const event = input.isActive ? "user.activated" : "user.deactivated";
+          actor.log.info({ event, ...ids }, event);
+        }
         return user;
       });
     },
 
     /** AC-02.3: another user only; the new hash replaces the old one and that user's sessions end. */
     async resetPassword(actor: Actor, id: string, password: string) {
-      if (id === actor.id) throw new Problem(422, "self_change_forbidden");
       const passwordHash = await hashPassword(password);
       await db.transaction().execute(async (trx) => {
         const target = await findByIdForUpdate(trx, id);
         if (!target) throw new Problem(404, "not_found");
+        // Review #4: compare the stored (canonical) id, not the id as typed in the URL.
+        if (target.id === actor.id) throw new Problem(422, "self_change_forbidden");
         if (!passwordResetSchemaFor(target.username).safeParse({ password }).success) {
           throw new Problem(422, "validation", { errors: [{ field: "password", code: "custom" }] });
         }

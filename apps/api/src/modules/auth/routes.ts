@@ -14,7 +14,9 @@ const me = z.object({
 /** F-01: sign-in, sign-out, current user (PS §5.2). */
 export const authModule: AppModule = (api, ctx) => {
   const service = authService(ctx);
-  const secure = !ctx.config.appOrigin.startsWith("http://localhost"); // ADR-008
+  // ADR-008 / review #5: Secure everywhere except plain http on the host named exactly localhost.
+  const origin = new URL(ctx.config.appOrigin);
+  const secure = !(origin.protocol === "http:" && origin.hostname === "localhost");
 
   api.post(
     "/api/auth/login",

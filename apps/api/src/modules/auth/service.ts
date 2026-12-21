@@ -39,27 +39,42 @@ export function authService({ db, config, now }: AppContext) {
     const at = now();
     const usernameCi = username.toLowerCase();
     const since = new Date(at.getTime() - WINDOW_MS);
-    const blocked =
-      (await repo.countFailures({ usernameCi }, since)) >= MAX_USERNAME_FAILURES ||
-      (ip !== null && (await repo.countFailures({ ip }, since)) >= MAX_IP_FAILURES);
-    if (blocked) {
+    const blocked = () => {
       log.warn({ event: "auth.blocked", username: usernameCi, ip }, "sign-in blocked");
-      return { kind: "blocked" };
+      return { kind: "blocked" } as const;
+    };
+    if (
+      (await repo.isBlocked({ usernameCi }, at, since, MAX_USERNAME_FAILURES)) ||
+      (ip !== null && (await repo.isBlocked({ ip }, at, since, MAX_IP_FAILURES)))
+    ) {
+      return blocked();
+    }
+
+    // Review #2: reserve a failure first, then count it with every concurrent attempt, so parallel
+    // requests cannot all pass the limit. A successful sign-in removes its reservation.
+    const failureId = await repo.recordFailure(usernameCi, ip, at);
+    if (
+      (await repo.countFailures({ usernameCi }, since)) > MAX_USERNAME_FAILURES ||
+      (ip !== null && (await repo.countFailures({ ip }, since)) > MAX_IP_FAILURES)
+    ) {
+      await repo.deleteFailure(failureId);
+      return blocked();
     }
 
     const found = await repo.findUserForLogin(usernameCi);
     const ok = found
       ? await verifyPassword(found.passwordHash, password)
       : await dummyVerify(password);
-    if (!found || !ok) {
-      await repo.recordFailure(usernameCi, ip, at);
+    const failed = () => {
       log.info(
         { event: "auth.login_failed", username: usernameCi, ip, targetId: found?.id ?? null },
         "sign-in failed",
       );
-      return { kind: "invalid" };
-    }
+      return { kind: "invalid" } as const;
+    };
+    if (!found || !ok) return failed();
     if (!found.isActive) {
+      // Review #7: the failure stays recorded.
       log.info(
         { event: "auth.login_failed", reason: "inactive", targetId: found.id, ip },
         "sign-in refused",
@@ -69,7 +84,13 @@ export function authService({ db, config, now }: AppContext) {
 
     const token = randomBytes(32).toString("base64url");
     const expiresAt = new Date(at.getTime() + config.sessionMaxHours * 3_600_000);
-    await repo.createSession(hashToken(token), found.id, at, expiresAt);
+    const created = await repo.createSessionIfUnchanged(
+      found.id,
+      found.passwordHash,
+      { tokenHash: hashToken(token), now: at, expiresAt },
+      failureId,
+    );
+    if (!created) return failed(); // password reset or account deactivated meanwhile
     log.info({ event: "auth.login_succeeded", actorId: found.id, ip }, "signed in");
     const { id, username: name, fullName, role } = found;
     return { kind: "ok", user: { id, username: name, fullName, role }, token, expiresAt };
