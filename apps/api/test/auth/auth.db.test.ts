@@ -243,4 +243,96 @@ describe.skipIf(Boolean(reason))("T-05 authentication and sessions", () => {
     expect(log.text()).not.toContain(PASSWORD);
     expect(log.text()).not.toContain(token);
   });
+
+  // ---- Codex security review of T-05 (2026-12-21) ----
+
+  test("review #1 a sign-in that races a password reset never leaves a session", async () => {
+    const { id } = await db
+      .selectFrom("users")
+      .select("id")
+      .where("username", "=", "viewer.one")
+      .executeTakeFirstOrThrow();
+    const adminCookie = cookieOf(await login("Ali.Saleh", PASSWORD, "10.0.0.9"));
+    for (let i = 0; i < 6; i++) {
+      await db
+        .updateTable("users")
+        .set({ password_hash: await hashPassword(PASSWORD) })
+        .where("id", "=", id)
+        .execute();
+      await db.deleteFrom("sessions").where("user_id", "=", id).execute();
+      await db.deleteFrom("login_failures").execute();
+      await Promise.all([
+        login("viewer.one", PASSWORD, `10.0.1.${i}`),
+        app.inject({
+          method: "POST",
+          url: `/api/users/${id}/password`,
+          headers: { origin: ORIGIN, cookie: adminCookie },
+          payload: { password: `Brand-New-Pass-${i}0` },
+        }),
+      ]);
+      const left = await db
+        .selectFrom("sessions")
+        .select("user_id")
+        .where("user_id", "=", id)
+        .execute();
+      expect(left, `round ${i}`).toHaveLength(0);
+    }
+  });
+
+  test("review #2 parallel wrong passwords for one username: at most 5 are checked, the rest → 429", async () => {
+    const results = await Promise.all(
+      Array.from({ length: 20 }, (_, i) =>
+        login("Ali.Saleh", `Wrong-Password-${i}x`, `10.0.2.${i}`),
+      ),
+    );
+    const checked = results.filter((r) => r.statusCode === 401).length;
+    expect(checked).toBeLessThanOrEqual(5);
+    expect(results.every((r) => [401, 429].includes(r.statusCode))).toBe(true);
+    const recorded = await db
+      .selectFrom("login_failures")
+      .select("id")
+      .where("username_ci", "=", "ali.saleh")
+      .execute();
+    expect(recorded.length).toBeLessThanOrEqual(5);
+  });
+
+  test("review #3 the block lasts 15 minutes from the 5th failure, even when failures were spread", async () => {
+    for (const gap of [0, 4, 4, 4, 2]) {
+      minutes(gap); // failures at 0, 4, 8, 12, 14
+      expect((await login("Ali.Saleh", "Wrong-Password-1")).statusCode).toBe(401);
+    }
+    minutes(2); // 16: the first failure has left the window, the block has not ended
+    expect((await login("Ali.Saleh", PASSWORD)).statusCode).toBe(429);
+    minutes(12.5); // 28.5
+    expect((await login("Ali.Saleh", PASSWORD)).statusCode).toBe(429);
+    minutes(1); // 29.5 > 14 + 15
+    expect((await login("Ali.Saleh", PASSWORD)).statusCode).toBe(200);
+  });
+
+  test("review #7 a refused sign-in of an inactive account counts as a failure", async () => {
+    expect((await login("Inactive.User", PASSWORD)).statusCode).toBe(403);
+    const rows = await db.selectFrom("login_failures").select("username_ci").execute();
+    expect(rows).toEqual([{ username_ci: "inactive.user" }]);
+  });
+
+  test("review #5 the cookie is Secure unless the origin host is exactly localhost over http", async () => {
+    for (const [origin, secure] of [
+      ["http://localhost:8080", false],
+      ["http://localhost.example.org", true],
+      ["https://assets.example.org", true],
+    ] as const) {
+      const other = await buildApp(testConfig({ LOG_LEVEL: "silent", APP_ORIGIN: origin }), { db });
+      const res = await other.inject({
+        method: "POST",
+        url: "/api/auth/login",
+        headers: { origin },
+        payload: { username: "Ali.Saleh", password: PASSWORD },
+      });
+      await other.close();
+      expect(res.statusCode).toBe(200);
+      expect(Boolean(res.cookies.find((c) => c.name === "ga_session")?.secure), origin).toBe(
+        secure,
+      );
+    }
+  });
 });

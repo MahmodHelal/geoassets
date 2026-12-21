@@ -40,11 +40,78 @@ export function authRepo(db: Kysely<DB>) {
       return Number(row.n);
     },
 
+    /**
+     * Review #3: blocked for 15 minutes after the failure that reached the limit, not only while
+     * the limit is reached in a rolling window: some failure f in the last 15 minutes had at least
+     * `limit` failures in the 15 minutes ending at f.
+     */
+    async isBlocked(
+      by: { usernameCi: string } | { ip: string },
+      at: Date,
+      since: Date,
+      limit: number,
+    ) {
+      const match = (alias: "f" | "g") =>
+        "usernameCi" in by
+          ? sql`${sql.ref(`${alias}.username_ci`)} = ${by.usernameCi}`
+          : sql`${sql.ref(`${alias}.ip`)} = ${by.ip}::inet`;
+      const { rows } = await sql<{ blocked: boolean }>`
+        SELECT EXISTS (
+          SELECT 1 FROM login_failures f
+          WHERE ${match("f")} AND f.failed_at > ${since} AND f.failed_at <= ${at}
+            AND (SELECT count(*) FROM login_failures g
+                 WHERE ${match("g")} AND g.failed_at > f.failed_at - interval '15 minutes'
+                   AND g.failed_at <= f.failed_at) >= ${limit}
+        ) AS blocked`.execute(db);
+      return rows[0]!.blocked;
+    },
+
+    /** Recorded before the password is checked (review #2), removed again on success. */
     async recordFailure(usernameCi: string, ip: string | null, at: Date) {
-      await db
+      const row = await db
         .insertInto("login_failures")
         .values({ username_ci: usernameCi.slice(0, 30), ip, failed_at: at })
-        .execute();
+        .returning("id")
+        .executeTakeFirstOrThrow();
+      return row.id;
+    },
+
+    async deleteFailure(id: string | number) {
+      await db.deleteFrom("login_failures").where("id", "=", String(id)).execute();
+    },
+
+    /**
+     * Review #1: the session is created only if, under a lock on the user row, the password hash
+     * that was verified is still current and the account still active. A concurrent reset or
+     * deactivation either runs first (this returns false) or after (it deletes this session).
+     */
+    async createSessionIfUnchanged(
+      userId: string,
+      verifiedHash: string,
+      session: { tokenHash: Buffer; now: Date; expiresAt: Date },
+      failureId: string | number,
+    ) {
+      return db.transaction().execute(async (trx) => {
+        const user = await trx
+          .selectFrom("users")
+          .select(["password_hash", "is_active"])
+          .where("id", "=", userId)
+          .forUpdate()
+          .executeTakeFirst();
+        if (!user || user.password_hash !== verifiedHash || !user.is_active) return false;
+        await trx.deleteFrom("login_failures").where("id", "=", String(failureId)).execute();
+        await trx
+          .insertInto("sessions")
+          .values({
+            token_hash: session.tokenHash,
+            user_id: userId,
+            created_at: session.now,
+            last_seen_at: session.now,
+            expires_at: session.expiresAt,
+          })
+          .execute();
+        return true;
+      });
     },
 
     async createSession(tokenHash: Buffer, userId: string, now: Date, expiresAt: Date) {
