@@ -1,4 +1,9 @@
-import { assetCreateDataSchema, assetQuerySchema, normalizeArabic } from "@geoassets/shared";
+import {
+  assetCreateDataSchema,
+  assetQuerySchema,
+  assetUpdateDataSchema,
+  normalizeArabic,
+} from "@geoassets/shared";
 import { sql, type Kysely } from "kysely";
 import type { FastifyBaseLogger } from "fastify";
 import type { z } from "zod";
@@ -140,6 +145,119 @@ export function assetsService({ db, photos }: AppContext) {
     },
 
     /** FD F-04 sequence: key → schema → boundary → nearby → photo → one INSERT (autocommit). */
+    /**
+     * FD F-06 / PS §5.3: omitted = unchanged; boundary only when the location changes; nearby only
+     * when location or category changes (self excluded); version checked under a row lock; a new
+     * photo is written before the commit and the replaced or removed one deleted after it.
+     */
+    async update(actor: Actor, id: string, rawData: unknown, photo?: Buffer) {
+      const parsed = assetUpdateDataSchema.safeParse(rawData);
+      if (!parsed.success) throw validationProblem(parsed.error.issues);
+      const data = parsed.data;
+      if (photo && data.removePhoto) throw new Problem(422, "photo_conflict");
+
+      const current = await selectAssetDetail(db)
+        .where("id", "=", id)
+        .where("deleted_at", "is", null)
+        .executeTakeFirst();
+      if (!current) throw new Problem(404, "not_found");
+      const conflict = () =>
+        new Problem(409, "version_conflict", { current: toAssetDetail(current) });
+      if (current.version !== data.version) throw conflict();
+
+      if (data.categoryId !== undefined && data.categoryId !== current.categoryId) {
+        const category = await db
+          .selectFrom("categories")
+          .select("id")
+          .where("id", "=", data.categoryId)
+          .executeTakeFirst();
+        if (!category)
+          throw new Problem(422, "validation", {
+            errors: [{ field: "categoryId", code: "not_found" }],
+          });
+      }
+      const latitude = data.latitude ?? Number(current.latitude);
+      const longitude = data.longitude ?? Number(current.longitude);
+      const categoryId = data.categoryId ?? current.categoryId;
+      const moved =
+        latitude !== Number(current.latitude) || longitude !== Number(current.longitude);
+      if (moved && !(await isInsideKingdom(db, latitude, longitude)))
+        throw new Problem(422, "outside_boundary");
+      if (moved || categoryId !== current.categoryId) {
+        const nearby = await findNearby(db, { latitude, longitude, categoryId, excludeId: id });
+        const acknowledged = new Set(data.acknowledgedNearbyIds ?? []);
+        if (nearby.some((n) => !acknowledged.has(n.id)))
+          throw new Problem(409, "nearby_assets", { nearby });
+      }
+
+      const processed = photo ? await processPhoto(photo) : undefined;
+      const newKey = processed ? await photos.write(processed) : undefined;
+      let committed = false;
+      try {
+        const updated = await db.transaction().execute(async (trx) => {
+          const locked = await trx
+            .selectFrom("assets")
+            .select(["version", "photo_key"])
+            .where("id", "=", id)
+            .where("deleted_at", "is", null)
+            .forUpdate()
+            .executeTakeFirst();
+          if (!locked) throw new Problem(404, "not_found");
+          if (locked.version !== data.version) {
+            const fresh = await selectAssetDetail(trx)
+              .where("id", "=", id)
+              .executeTakeFirstOrThrow();
+            throw new Problem(409, "version_conflict", { current: toAssetDetail(fresh) });
+          }
+          await trx
+            .updateTable("assets")
+            .set({
+              ...(data.name !== undefined
+                ? { name: data.name, name_search: normalizeArabic(data.name) }
+                : {}),
+              ...(data.categoryId !== undefined ? { category_id: data.categoryId } : {}),
+              ...(data.status !== undefined ? { status: data.status } : {}),
+              ...(moved
+                ? {
+                    location: sql`ST_SetSRID(ST_MakePoint(${longitude}, ${latitude}), 4326)::geography`,
+                  }
+                : {}),
+              ...(data.notes !== undefined ? { notes: data.notes ? data.notes : null } : {}),
+              ...(processed ? { photo_key: newKey!, photo_type: processed.type } : {}),
+              ...(data.removePhoto ? { photo_key: null, photo_type: null } : {}),
+              version: sql`version + 1`,
+              updated_at: sql`now()`,
+            })
+            .where("id", "=", id)
+            .execute();
+          return { oldKey: locked.photo_key };
+        });
+        committed = true;
+        if (updated.oldKey && (processed || data.removePhoto)) await photos.remove(updated.oldKey); // after commit
+        actor.log.info(
+          { event: "asset.updated", actorId: actor.id, targetId: id },
+          "asset updated",
+        );
+        return toAssetDetail(
+          await selectAssetDetail(db).where("id", "=", id).executeTakeFirstOrThrow(),
+        );
+      } finally {
+        if (newKey && !committed) await photos.remove(newKey);
+      }
+    },
+
+    /** FD F-07: soft delete; the photo file is kept (DEC-65); a second delete → 404. */
+    async remove(actor: Actor, id: string) {
+      const result = await db
+        .updateTable("assets")
+        .set({ deleted_at: sql`now()`, updated_at: sql`now()` })
+        .where("id", "=", id)
+        .where("deleted_at", "is", null)
+        .executeTakeFirst();
+      if (Number(result.numUpdatedRows) === 0) throw new Problem(404, "not_found");
+      actor.log.info({ event: "asset.deleted", actorId: actor.id, targetId: id }, "asset deleted");
+    },
+
     async create(actor: Actor, key: string, rawData: unknown, photo?: Buffer) {
       const replay = await byKey(key);
       if (replay) return { status: 200 as const, asset: replay };

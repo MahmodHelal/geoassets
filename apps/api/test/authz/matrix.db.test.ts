@@ -45,6 +45,8 @@ const expectations: Record<string, Entry> = {
   "GET /api/assets": { role: "any" },
   "GET /api/assets/:id": { role: "any", url: `/api/assets/${NO_ID}` },
   "GET /api/assets/:id/photo": { role: "any", url: `/api/assets/${NO_ID}/photo` },
+  "PATCH /api/assets/:id": { role: "admin", url: `/api/assets/${NO_ID}`, body: {} },
+  "DELETE /api/assets/:id": { role: "admin", url: `/api/assets/${NO_ID}` },
 };
 
 const reason = await dbUnavailableReason("T-06 authorization matrix");
