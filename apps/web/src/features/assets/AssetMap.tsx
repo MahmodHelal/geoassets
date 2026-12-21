@@ -1,12 +1,14 @@
 import { MarkerClusterGroup } from "leaflet.markercluster";
 import { latLngBounds, marker, type Layer, type Marker } from "leaflet";
+import type { Point } from "./assetForm.ts";
 import "leaflet/dist/leaflet.css";
 import "leaflet.markercluster/dist/MarkerCluster.Default.css";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { MapContainer, TileLayer, useMap } from "react-leaflet";
+import { MapContainer, TileLayer, useMap, useMapEvents } from "react-leaflet";
+import { roundPoint } from "./assetForm.ts";
 import type { AssetItem } from "./data.ts";
-import { labelMarker, markerIcon } from "./markerIcon.ts";
+import { labelMarker, markerIcon, pinIcon } from "./markerIcon.ts";
 
 // PS §13 names (MAP_TILE_URL, MAP_TILE_ATTRIBUTION), read at build time (vite envPrefix).
 const TILE_URL = import.meta.env.MAP_TILE_URL || "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
@@ -14,6 +16,17 @@ const KINGDOM: [[number, number], [number, number]] = [
   [16.3, 34.5],
   [32.2, 55.7],
 ];
+
+/** Keeps Leaflet's size in step with its box (the phone form sheet changes the map's height). */
+function AutoResize() {
+  const map = useMap();
+  useEffect(() => {
+    const observer = new ResizeObserver(() => map.invalidateSize());
+    observer.observe(map.getContainer());
+    return () => observer.disconnect();
+  }, [map]);
+  return null;
+}
 
 function Markers({
   items,
@@ -86,11 +99,103 @@ function Markers({
   return null;
 }
 
+export type Pick = { point: Point | null; error: boolean; onPick: (p: Point) => void };
+
+/**
+ * D-06 point-first picking (DS §7): click or tap places the point, the pin can be dragged, Enter on
+ * the focused map places it at the centre, and then the arrow keys move it (the map follows).
+ */
+function PickLayer({ point, error, onPick }: Pick) {
+  const map = useMap();
+  const pick = useRef(onPick);
+  const current = useRef(point);
+  useEffect(() => {
+    pick.current = onPick;
+    current.current = point;
+  });
+  useMapEvents({
+    click: (e) => pick.current(roundPoint(e.latlng.lat, e.latlng.lng)),
+  });
+
+  // Keyboard: listened to on the wrapper in the capture phase, before Leaflet pans the map.
+  useEffect(() => {
+    const container = map.getContainer();
+    const wrapper = container.parentElement!;
+    const step: Record<string, [number, number]> = {
+      ArrowUp: [0, -20],
+      ArrowDown: [0, 20],
+      ArrowLeft: [-20, 0],
+      ArrowRight: [20, 0],
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target !== container || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === "Enter") {
+        e.preventDefault();
+        const c = map.getCenter();
+        pick.current(roundPoint(c.lat, c.lng));
+        return;
+      }
+      const d = step[e.key];
+      const p = current.current;
+      if (!d || !p) return; // no point yet: the arrows pan the map as usual
+      e.preventDefault();
+      e.stopPropagation();
+      const px = map.latLngToContainerPoint([p.latitude, p.longitude]);
+      const next = map.containerPointToLatLng([px.x + d[0], px.y + d[1]]);
+      pick.current(roundPoint(next.lat, next.lng));
+      map.panTo(next, { animate: false });
+    };
+    wrapper.addEventListener("keydown", onKey, true);
+    return () => wrapper.removeEventListener("keydown", onKey, true);
+  }, [map]);
+
+  // While picking, existing markers leave the Tab order: the keyboard path is map → controls →
+  // form (selecting assets is off while the form is open).
+  useEffect(() => {
+    const container = map.getContainer();
+    const icons = () =>
+      container.querySelectorAll<HTMLElement>(".leaflet-marker-icon:not(.ga-pin)");
+    const hide = () => icons().forEach((el) => el.setAttribute("tabindex", "-1"));
+    hide();
+    map.on("layeradd zoomend moveend", hide);
+    return () => {
+      map.off("layeradd zoomend moveend", hide);
+      icons().forEach((el) => el.setAttribute("tabindex", "0"));
+    };
+  }, [map]);
+
+  const pin = useRef<Marker | null>(null);
+  useEffect(() => {
+    if (!point) return;
+    const m = marker([point.latitude, point.longitude], {
+      icon: pinIcon(error),
+      draggable: true,
+      keyboard: false,
+      zIndexOffset: 2000,
+    });
+    m.on("dragend", () => {
+      const ll = m.getLatLng();
+      pick.current(roundPoint(ll.lat, ll.lng));
+    });
+    m.addTo(map);
+    pin.current = m;
+    return () => {
+      m.remove();
+      pin.current = null;
+    };
+  }, [map, point, error]);
+  return null;
+}
+
 /** D-03 map (ADR-007): Leaflet + markercluster, OSM tiles, never mirrored (dir="ltr" container). */
-export function AssetMap(props: {
+export function AssetMap({
+  pick,
+  ...props
+}: {
   items: AssetItem[];
   selectedId?: string;
   onSelect: (id: string) => void;
+  pick?: Pick;
 }) {
   const { t } = useTranslation();
   return (
@@ -99,6 +204,7 @@ export function AssetMap(props: {
       style={{ blockSize: "100%", inlineSize: "100%" }}
       role="region"
       aria-label={t("assets.mapLabel")}
+      data-picking={pick ? "true" : undefined}
     >
       <MapContainer
         bounds={KINGDOM}
@@ -109,7 +215,9 @@ export function AssetMap(props: {
           url={TILE_URL}
           attribution={import.meta.env.MAP_TILE_ATTRIBUTION || t("assets.attribution")}
         />
+        <AutoResize />
         <Markers {...props} />
+        {pick && <PickLayer {...pick} />}
       </MapContainer>
     </div>
   );

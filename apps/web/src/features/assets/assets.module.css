@@ -276,3 +276,86 @@
   font: inherit;
   block-size: 100%;
 }
+
+/* D-06 form: same panel as D-05; on a phone a shorter sheet keeps the map visible for picking. */
+.formBody {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-block-size: 0;
+}
+.pointBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  padding: var(--s3);
+  margin-block-end: 14px;
+  border: 1px dashed var(--line);
+  border-radius: var(--r);
+  background: var(--surface-2);
+}
+.pointLabel {
+  font-weight: 600;
+  font-size: var(--t-sm);
+}
+.pointHint {
+  font-size: var(--t-xs);
+  color: var(--ink-2);
+}
+.pointError {
+  font-size: var(--t-xs);
+  color: var(--out);
+  font-weight: 600;
+}
+.fileInput {
+  min-block-size: 44px;
+  padding-block: var(--s2);
+}
+.formPhoto {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  margin-block: -6px 14px;
+}
+.formPhoto img {
+  inline-size: 96px;
+  block-size: 72px;
+  object-fit: cover;
+  border-radius: var(--r);
+  border: 1px solid var(--line);
+}
+.nearList {
+  list-style: none;
+  margin: 0 0 var(--s3);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+.nearList li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1) var(--s3);
+}
+.nearActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+:global(.ga-pin) {
+  background: none;
+  border: 0;
+}
+@media (max-width: 760px) {
+  /* Phone: map on top, form below (not over it), so the point and its pin stay visible. */
+  .page[data-form="true"] {
+    grid-template-rows: auto auto minmax(0, 1fr) minmax(0, 55%);
+  }
+  .page[data-form="true"] .formPanel {
+    position: static;
+    grid-row: 4;
+    max-block-size: none;
+    border-radius: 0;
+  }
+}

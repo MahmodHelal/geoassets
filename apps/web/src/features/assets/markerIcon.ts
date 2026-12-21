@@ -58,3 +58,24 @@ export function labelMarker(
   el.setAttribute("data-selected", String(selected));
   el.setAttribute("role", "button");
 }
+
+/** D-06 pin for the point being placed: a teardrop whose tip is the point (built as DOM, ADR-007). */
+export function pinIcon(error: boolean): DivIcon {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("width", "30");
+  svg.setAttribute("height", "40");
+  svg.setAttribute("viewBox", "0 0 30 40");
+  svg.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS(SVG_NS, "path");
+  path.setAttribute("d", "M15 39C15 39 2 24 2 14a13 13 0 0 1 26 0c0 10-13 25-13 25Z");
+  path.setAttribute("fill", error ? "#b3261e" : "#0f6b74");
+  path.setAttribute("stroke", "#ffffff");
+  path.setAttribute("stroke-width", "2");
+  const dot = document.createElementNS(SVG_NS, "circle");
+  dot.setAttribute("cx", "15");
+  dot.setAttribute("cy", "14");
+  dot.setAttribute("r", "5");
+  dot.setAttribute("fill", "#ffffff");
+  svg.append(path, dot);
+  return divIcon({ html: svg, className: "ga-pin", iconSize: [30, 40], iconAnchor: [15, 39] });
+}

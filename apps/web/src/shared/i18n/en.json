@@ -146,5 +146,31 @@
     "delTitle": "Delete asset?",
     "delBody": "Asset {{number}} “{{name}}” will be deleted and will no longer appear in search, on the map or on the dashboard. It cannot be restored in this version.",
     "deleted": "Asset deleted"
+  },
+  "form": {
+    "register": "Register asset",
+    "newAsset": "Register a new asset",
+    "editAsset": "Edit asset",
+    "pickHint": "Tap the map to place the asset, or press Enter on the map to put the point at its centre. Drag the point or move it with the arrow keys.",
+    "pickDone": "Location set. Tap the map again or drag the point to change it.",
+    "pointNone": "No location yet",
+    "pointRequired": "Place the asset on the map.",
+    "maxName": "The name is longer than 100 characters.",
+    "maxNotes": "The notes are longer than 1,000 characters.",
+    "invalid": "This value is not valid.",
+    "photoHint": "Optional — JPG or PNG, up to 5 MB",
+    "photoPreview": "Photo preview",
+    "removePhoto": "Remove photo",
+    "nearT": "Nearby assets of the same category",
+    "nearB": "These active assets of the same category are 10 metres or less away. Review them before saving.",
+    "distance": "{{distance}} m",
+    "back": "Back to edit",
+    "saveAnyway": "Save anyway",
+    "conflictT": "Another user changed this asset",
+    "conflictB": "Your edit was not saved, so the other user's change is not lost. Your input is still in the form.",
+    "showCurrent": "Show current data",
+    "retryHint": "Review the current data above, then press “Save” to save only the fields you changed.",
+    "failT": "Not saved",
+    "saved": "Asset saved"
   }
 }
