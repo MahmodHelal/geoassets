@@ -130,5 +130,21 @@
     "mapLabel": "Asset map",
     "markerLabel": "{{number}} {{name}} — {{status}}",
     "attribution": "© OpenStreetMap contributors"
+  },
+  "details": {
+    "title": "Asset details",
+    "number": "Asset number",
+    "name": "Asset name",
+    "category": "Category",
+    "status": "Status",
+    "location": "Location (latitude, longitude)",
+    "photo": "Photo",
+    "notes": "Notes",
+    "regDate": "Registration date",
+    "noPhoto": "No photo",
+    "photoAlt": "Photo of asset {{number}}",
+    "delTitle": "Delete asset?",
+    "delBody": "Asset {{number}} “{{name}}” will be deleted and will no longer appear in search, on the map or on the dashboard. It cannot be restored in this version.",
+    "deleted": "Asset deleted"
   }
 }

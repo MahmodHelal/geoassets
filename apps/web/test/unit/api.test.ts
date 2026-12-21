@@ -1,5 +1,7 @@
 import { describe, expect, test, vi } from "vitest";
 import { ApiError, createApi } from "../../src/shared/api.ts";
+import { errorText } from "../../src/shared/errors.ts";
+import { createI18n } from "../../src/shared/i18n/index.ts";
 
 /** T-15 — PS §5.2 / §9: API client. */
 const reply = (status: number, body?: unknown, type = "application/json") =>
@@ -57,4 +59,15 @@ describe("api client", () => {
     })("/api/x").catch((e: unknown) => e);
     expect(err).toMatchObject({ status: 0, code: "network" });
   });
+});
+
+test("PS §8 a known code shows its message; an unknown code shows the generic message with the code", () => {
+  const { t } = createI18n("en");
+  expect(errorText(t, new ApiError(409, "category_in_use"))).toBe(
+    "Used by assets — cannot be deleted.",
+  );
+  expect(errorText(t, new ApiError(500, "http_500"))).toBe(
+    "Something went wrong (code: http_500).",
+  );
+  expect(errorText(t, new Error("x"))).toBe("Something went wrong (code: unknown).");
 });

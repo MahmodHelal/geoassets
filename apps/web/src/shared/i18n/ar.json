@@ -134,5 +134,21 @@
     "mapLabel": "خريطة الأصول",
     "markerLabel": "{{number}} {{name}} — {{status}}",
     "attribution": "© مساهمو OpenStreetMap"
+  },
+  "details": {
+    "title": "تفاصيل الأصل",
+    "number": "رقم الأصل",
+    "name": "اسم الأصل",
+    "category": "التصنيف",
+    "status": "الحالة",
+    "location": "الموقع (خط العرض، خط الطول)",
+    "photo": "الصورة",
+    "notes": "الملاحظات",
+    "regDate": "تاريخ التسجيل",
+    "noPhoto": "لا توجد صورة",
+    "photoAlt": "صورة الأصل {{number}}",
+    "delTitle": "حذف الأصل؟",
+    "delBody": "سيُحذف الأصل {{number}} «{{name}}» ولن يظهر في البحث أو الخريطة أو لوحة المؤشرات. لا يمكن استعادته في هذا الإصدار.",
+    "deleted": "تم حذف الأصل"
   }
 }
