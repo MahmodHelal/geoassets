@@ -40,10 +40,10 @@ const icon: Record<string, ReactNode> = {
 /** D-02 — F-01, F-13: role-based navigation (DS §3), account, language, sign-out. */
 export function Shell() {
   const { t } = useTranslation();
-  const me = useMe().data!;
+  const me = useMe().data;
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const items = ["assets", "dashboard", ...(me.role === "admin" ? ["categories", "users"] : [])];
+  const items = ["assets", "dashboard", ...(me?.role === "admin" ? ["categories", "users"] : [])];
   const signOut = useMutation({
     mutationFn: () => api("/api/auth/logout", { method: "POST" }),
     onSettled: () => {
@@ -62,6 +62,9 @@ export function Shell() {
         {t(`nav.${k}`)}
       </NavLink>
     ));
+
+  // Right after sign-out the cached user is cleared before the redirect lands.
+  if (!me) return null;
 
   return (
     <div className={s.app}>

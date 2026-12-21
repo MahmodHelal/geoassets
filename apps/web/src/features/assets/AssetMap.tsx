@@ -1,5 +1,5 @@
 import { MarkerClusterGroup } from "leaflet.markercluster";
-import { latLngBounds, marker, type Layer, type Marker } from "leaflet";
+import { latLngBounds, Map as LeafletMap, marker, type Layer, type Marker } from "leaflet";
 import type { Point } from "./assetForm.ts";
 import "leaflet/dist/leaflet.css";
 import "leaflet.markercluster/dist/MarkerCluster.Default.css";
@@ -11,6 +11,17 @@ import type { AssetItem } from "./data.ts";
 import { labelMarker, markerIcon, pinIcon } from "./markerIcon.ts";
 
 // PS §13 names (MAP_TILE_URL, MAP_TILE_ATTRIBUTION), read at build time (vite envPrefix).
+// Leaflet 1.9: the zoom-animation end runs from a timer that is not cleared when the map is
+// removed, so leaving the page during a zoom threw "_leaflet_pos" of the removed map pane.
+// The handler now does nothing once the map is gone.
+const leafletProto = LeafletMap.prototype as unknown as {
+  _onZoomTransitionEnd: (this: { _mapPane?: HTMLElement }) => void;
+};
+const onZoomTransitionEnd = leafletProto._onZoomTransitionEnd;
+leafletProto._onZoomTransitionEnd = function () {
+  if (this._mapPane) onZoomTransitionEnd.call(this);
+};
+
 const TILE_URL = import.meta.env.MAP_TILE_URL || "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 const KINGDOM: [[number, number], [number, number]] = [
   [16.3, 34.5],

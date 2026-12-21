@@ -179,5 +179,13 @@
     "gps_timeout": "Finding your location took too long. Try again or place the point on the map yourself.",
     "gps_unavailable": "Your location is not available on this device. Place the point on the map yourself.",
     "camera": "Take a photo"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "sub": "Active assets only, all areas",
+    "total": "Total assets",
+    "byCategory": "By category",
+    "byStatus": "By status",
+    "noCategories": "No categories yet."
   }
 }
