@@ -1,0 +1,31 @@
+.page {
+  min-block-size: 100%;
+  display: grid;
+  place-items: center;
+  padding: var(--s5);
+}
+.box {
+  inline-size: 100%;
+  max-inline-size: 380px;
+  background: var(--surface);
+  border-radius: var(--r2);
+  box-shadow: var(--sh);
+  padding: 28px;
+}
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+}
+.title {
+  font-size: var(--t-xl);
+  margin: 18px 0 4px;
+}
+.sub {
+  color: var(--ink-2);
+  margin: 0 0 var(--s5);
+}
+.submit {
+  inline-size: 100%;
+}

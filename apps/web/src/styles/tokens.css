@@ -70,6 +70,10 @@ textarea {
   display: none !important;
 }
 
+[dir="rtl"] {
+  --flip: scaleX(-1);
+}
+
 .num {
   font-variant-numeric: tabular-nums;
 }

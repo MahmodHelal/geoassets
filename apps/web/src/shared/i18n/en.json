@@ -45,7 +45,8 @@
     "loading": "Loading…",
     "delete": "Delete",
     "edit": "Edit",
-    "comingSoon": "This screen is being built."
+    "comingSoon": "This screen is being built.",
+    "required": "This field is required."
   },
   "states": {
     "noPermission": "You do not have permission for this action.",
