@@ -19,6 +19,7 @@ import {
   fieldOf,
   nearbyKey,
   patchData,
+  roundPoint,
   validate,
   valuesFrom,
   type FieldErrors,
@@ -38,6 +39,7 @@ type Nearby = {
 };
 
 const fmt = new Intl.NumberFormat("en-US");
+type GpsFailure = "denied" | "timeout" | "unavailable";
 
 /**
  * D-06 register / edit, D-07 nearby warning, D-12 save states — F-04, F-05, F-06 (FD F-04–F-06).
@@ -49,6 +51,7 @@ export function AssetForm({
   categories,
   categoryName,
   onPointError,
+  onLocate,
   onClose,
   onSaved,
 }: {
@@ -57,6 +60,8 @@ export function AssetForm({
   categories: Category[];
   categoryName: (id: string) => string;
   onPointError: (invalid: boolean) => void;
+  /** F-14: a point from the device location, placed like a map pick (still movable). */
+  onLocate: (p: Point) => void;
   onClose: () => void;
   onSaved: (id: string) => void;
 }) {
@@ -79,6 +84,45 @@ export function AssetForm({
   const pointKey = `${point?.latitude}|${point?.longitude}`;
   const [pointErrorKey, setPointErrorKey] = useState<string | null>(null);
   const pointError = errors.point && pointErrorKey === pointKey ? errors.point : undefined;
+
+  // F-14 device location (FD F-14). The accuracy describes only the point it came with, and a
+  // failure message stays until a point is placed another way (AC-14.3).
+  const [locating, setLocating] = useState(false);
+  const [gpsFix, setGpsFix] = useState<{ key: string; accuracy: number } | null>(null);
+  const [gpsError, setGpsError] = useState<{ key: string; code: GpsFailure } | null>(null);
+  const accuracy = gpsFix?.key === pointKey ? gpsFix.accuracy : null;
+  const gpsFailure = gpsError?.key === pointKey ? gpsError.code : null;
+  const locate = () => {
+    const geo = navigator.geolocation as Geolocation | undefined;
+    setGpsError(null);
+    if (!geo) return setGpsError({ key: pointKey, code: "unavailable" });
+    setLocating(true);
+    geo.getCurrentPosition(
+      (pos) => {
+        setLocating(false);
+        const p = roundPoint(pos.coords.latitude, pos.coords.longitude);
+        setGpsFix({ key: `${p.latitude}|${p.longitude}`, accuracy: pos.coords.accuracy });
+        onLocate(p);
+      },
+      (e) => {
+        setLocating(false);
+        const code =
+          e.code === e.PERMISSION_DENIED
+            ? "denied"
+            : e.code === e.TIMEOUT
+              ? "timeout"
+              : "unavailable";
+        setGpsError({ key: pointKey, code });
+      },
+      { enableHighAccuracy: true, timeout: 15_000, maximumAge: 0 }, // TECH_SPEC §8
+    );
+  };
+  // F-15: the camera input (phones); the normal file input stays (AC-15.1).
+  const cameraRef = useRef<HTMLInputElement>(null);
+  const choosePhoto = (file: File | null) => {
+    set("photo", file);
+    set("removePhoto", false);
+  };
 
   const v: FormValues = { ...values, point };
   const set = <K extends keyof FormValues>(key: K, value: FormValues[K]) => {
@@ -204,6 +248,23 @@ export function AssetForm({
                 : t("form.pointNone")}
             </span>
             <span className={s.pointHint}>{point ? t("form.pickDone") : t("form.pickHint")}</span>
+            {accuracy !== null && (
+              <span className={s.pointHint} data-testid="gps-accuracy">
+                {t("form.gpsAccuracy", { accuracy: fmt.format(Math.round(accuracy)) })}
+              </span>
+            )}
+            {gpsFailure && (
+              <span className={s.pointError} data-testid="gps-error" role="alert">
+                {t(`form.gps_${gpsFailure}`)}
+              </span>
+            )}
+            <Button type="button" className={s.gpsBtn} onClick={locate} loading={locating}>
+              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" fill="currentColor" />
+                <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="2" />
+              </svg>
+              {locating ? t("form.locating") : t("form.useGps")}
+            </Button>
             {pointError && (
               <span className={s.pointError} data-testid="point-error" role="alert">
                 {t(pointError)}
@@ -301,13 +362,22 @@ export function AssetForm({
                 name="photo"
                 accept="image/jpeg,image/png"
                 className={s.fileInput}
-                onChange={(e) => {
-                  set("photo", e.target.files?.[0] ?? null);
-                  set("removePhoto", false);
-                }}
+                onChange={(e) => choosePhoto(e.target.files?.[0] ?? null)}
               />
             )}
           </Field>
+          <Button type="button" className={s.cameraBtn} onClick={() => cameraRef.current?.click()}>
+            {t("form.camera")}
+          </Button>
+          <input
+            ref={cameraRef}
+            type="file"
+            accept="image/jpeg,image/png"
+            capture="environment"
+            hidden
+            tabIndex={-1}
+            onChange={(e) => choosePhoto(e.target.files?.[0] ?? null)}
+          />
           {(preview || (asset?.hasPhoto && !values.removePhoto)) && (
             <div className={s.formPhoto}>
               <img

@@ -34,6 +34,10 @@ export function AssetsPage() {
   const [form, setForm] = useState<{ asset?: AssetDetail } | null>(null);
   const [point, setPoint] = useState<Point | null>(null);
   const [pointError, setPointError] = useState(false);
+  const pickPoint = (p: Point) => {
+    setPoint(p);
+    setPointError(false); // a moved pin is no longer the refused one
+  };
   const openForm = (asset?: AssetDetail) => {
     setPoint(asset ? { latitude: asset.latitude, longitude: asset.longitude } : null);
     setPointError(false);
@@ -274,10 +278,7 @@ export function AssetsPage() {
               ? {
                   point,
                   error: pointError,
-                  onPick: (p) => {
-                    setPoint(p);
-                    setPointError(false); // a moved pin is no longer the refused one
-                  },
+                  onPick: pickPoint,
                 }
               : undefined
           }
@@ -306,6 +307,7 @@ export function AssetsPage() {
           categories={categories.data ?? []}
           categoryName={categories.nameOf}
           onPointError={setPointError}
+          onLocate={pickPoint}
           onClose={() => setForm(null)}
           onSaved={(id) => {
             setForm(null);
