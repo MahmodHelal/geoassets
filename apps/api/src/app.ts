@@ -25,6 +25,7 @@ import { authModule } from "./modules/auth/routes.ts";
 import { authService } from "./modules/auth/service.ts";
 import { assetsModule } from "./modules/assets/routes.ts";
 import { categoriesModule } from "./modules/categories/routes.ts";
+import { dashboardModule } from "./modules/dashboard/routes.ts";
 import {
   createPhotoStore,
   MAX_PHOTO_BYTES,
@@ -62,7 +63,13 @@ declare module "fastify" {
  * module here: auth (T-05), users (T-07), categories (T-08), assets (T-11–T-13),
  * dashboard (T-14).
  */
-export const modules: AppModule[] = [authModule, usersModule, categoriesModule, assetsModule];
+export const modules: AppModule[] = [
+  authModule,
+  usersModule,
+  categoriesModule,
+  assetsModule,
+  dashboardModule,
+];
 
 export type BuildOptions = {
   db?: Kysely<DB>;
