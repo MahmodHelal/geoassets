@@ -45,7 +45,6 @@
     "loading": "Loading…",
     "delete": "Delete",
     "edit": "Edit",
-    "comingSoon": "This screen is being built.",
     "required": "This field is required."
   },
   "states": {
@@ -203,5 +202,35 @@
     "empty": "No categories yet. Add the first one with the form above.",
     "conflictHint": "The table now shows the current data. Your input stays in the form: save again to apply it, or cancel.",
     "conflictT": "Another user changed this category"
+  },
+  "users": {
+    "title": "Users",
+    "sub": "Accounts are never deleted. They can be deactivated or activated again.",
+    "add": "Add user",
+    "editTitle": "Edit user",
+    "username": "Username",
+    "fullName": "Full name",
+    "role": "Role",
+    "state": "State",
+    "actions": "Actions",
+    "active": "Active",
+    "inactive": "Deactivated",
+    "password": "Password",
+    "newPassword": "New password",
+    "newPasswordHint": "Leave empty to keep the current password.",
+    "passwordRule": "12–128 characters, not the same as the username.",
+    "passwordBad": "The password must be 12–128 characters and not the same as the username.",
+    "deactivate": "Deactivate",
+    "activate": "Activate",
+    "usernameRule": "3–30 characters: English letters, digits and . - _",
+    "usernameBad": "The username must be 3–30 English letters, digits or . - _",
+    "usernameFixed": "The username does not change after creation",
+    "fullNameMax": "The full name is longer than 100 characters.",
+    "saved": "User saved",
+    "passwordSaved": "New password set",
+    "selfLock": "You cannot deactivate your own account or change your own role",
+    "lastAdmin": "Last active Administrator — cannot be deactivated or demoted",
+    "conflictT": "Another user changed this account",
+    "conflictHint": "The table now shows the current data. Your input stays in the form: save again to apply it, or cancel."
   }
 }

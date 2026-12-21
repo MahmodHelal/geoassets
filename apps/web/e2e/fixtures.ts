@@ -90,6 +90,26 @@ export async function deleteCategories(ids: string[]) {
   }
 }
 
+/** A throw-away account (accounts are never deleted; the next run resets the database). */
+export async function createScratchUser(role: "admin" | "viewer" = "viewer") {
+  const api = await adminApi();
+  try {
+    const username = `u.${Date.now().toString(36)}${Math.floor(Math.random() * 1000)}`;
+    const res = await api.post("/api/users", {
+      data: { username, fullName: `حساب تجريبي ${username}`, role, password: E2E_PASSWORD },
+    });
+    if (!res.ok()) throw new Error(`scratch user ${res.status()} ${await res.text()}`);
+    return (await res.json()).user as {
+      id: string;
+      username: string;
+      fullName: string;
+      version: number;
+    };
+  } finally {
+    await api.dispose();
+  }
+}
+
 /** Removes scratch assets a test left behind (404 = already deleted by the test). */
 export async function deleteAssets(ids: string[]) {
   const api = await adminApi();
