@@ -31,17 +31,16 @@ export async function adminApi() {
 }
 
 /** A throw-away asset (with a PNG photo) for tests that change data, so the seed stays as it is. */
-export async function createScratchAsset(name: string) {
+export async function createScratchAsset(name: string, categoryId?: string) {
   const api = await adminApi();
   try {
     const cats = (await (await api.get("/api/categories")).json()) as {
       id: string;
       nameEn: string;
     }[];
-    const categoryId = cats.find((c) => c.nameEn === "Mosque")!.id;
     const data = {
       name,
-      categoryId,
+      categoryId: categoryId ?? cats.find((c) => c.nameEn === "Mosque")!.id,
       status: "needs_maintenance",
       notes: "ملاحظة تجريبية",
       latitude: Number((24.75 + Math.random() * 0.1).toFixed(6)),
@@ -56,6 +55,36 @@ export async function createScratchAsset(name: string) {
     });
     if (!res.ok()) throw new Error(`scratch asset ${res.status()} ${await res.text()}`);
     return (await res.json()).asset as { id: string; number: number };
+  } finally {
+    await api.dispose();
+  }
+}
+
+/** A throw-away category with unique names (tests that change categories leave the seed alone). */
+export async function createScratchCategory(tag: string) {
+  const api = await adminApi();
+  try {
+    const n = `${tag}-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+    const res = await api.post("/api/categories", {
+      data: { nameAr: `تصنيف ${n}`, nameEn: `Category ${n}` },
+    });
+    if (!res.ok()) throw new Error(`scratch category ${res.status()} ${await res.text()}`);
+    return (await res.json()).category as {
+      id: string;
+      nameAr: string;
+      nameEn: string;
+      version: number;
+    };
+  } finally {
+    await api.dispose();
+  }
+}
+
+/** Deletes scratch categories; one still used by an asset stays (409), the next run resets the database. */
+export async function deleteCategories(ids: string[]) {
+  const api = await adminApi();
+  try {
+    for (const id of ids) await api.delete(`/api/categories/${id}`);
   } finally {
     await api.dispose();
   }

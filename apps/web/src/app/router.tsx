@@ -1,5 +1,6 @@
 import { createBrowserRouter, Navigate, type RouteObject } from "react-router";
 import { AssetsPage } from "../features/assets/AssetsPage.tsx";
+import { CategoriesPage } from "../features/categories/CategoriesPage.tsx";
 import { DashboardPage } from "../features/dashboard/DashboardPage.tsx";
 import { SignInPage } from "../features/auth/SignInPage.tsx";
 import { Shell } from "../features/shell/Shell.tsx";
@@ -32,7 +33,7 @@ export const routes: RouteObject[] = [
           {
             element: <RequireAdmin />,
             children: [
-              { path: "/categories", element: <Pending titleKey="nav.categories" /> },
+              { path: "/categories", element: <CategoriesPage /> },
               { path: "/users", element: <Pending titleKey="nav.users" /> },
             ],
           },
