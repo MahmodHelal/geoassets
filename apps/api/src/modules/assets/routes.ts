@@ -1,4 +1,5 @@
 import type { FastifyRequest } from "fastify";
+import { assetQuerySchema } from "@geoassets/shared";
 import { z } from "zod";
 import type { AppModule } from "../../app.ts";
 import { Problem } from "../../platform/problem.ts";
@@ -56,9 +57,61 @@ function idempotencyKey(request: FastifyRequest) {
   return key;
 }
 
-/** F-04 (T-11); reading, editing and deleting are added by T-12 and T-13. */
+const assetSummary = assetDetail.pick({
+  id: true,
+  number: true,
+  name: true,
+  categoryId: true,
+  status: true,
+  latitude: true,
+  longitude: true,
+  registeredAt: true,
+});
+const params = z.object({ id: z.uuid() });
+
+/** F-04 (T-11), F-08–F-11 (T-12); editing and deleting are added by T-13. */
 export const assetsModule: AppModule = (api, ctx) => {
   const service = assetsService(ctx);
+
+  api.get(
+    "/api/assets",
+    {
+      config: { role: "any" },
+      schema: {
+        operationId: "listAssets",
+        summary: "Active assets matching the search and filters (map and list)",
+        querystring: assetQuerySchema,
+        response: { 200: z.object({ total: z.number().int(), items: z.array(assetSummary) }) },
+      },
+    },
+    async (request) => service.list(request.query),
+  );
+
+  api.get(
+    "/api/assets/:id",
+    {
+      config: { role: "any" },
+      schema: {
+        operationId: "getAsset",
+        summary: "Asset details",
+        params,
+        response: { 200: assetDetail },
+      },
+    },
+    async (request) => service.get(request.params.id),
+  );
+
+  api.get(
+    "/api/assets/:id/photo",
+    {
+      config: { role: "any" },
+      schema: { operationId: "getAssetPhoto", summary: "Asset photo (JPEG or PNG)", params },
+    },
+    async (request, reply) => {
+      const { data, type } = await service.photo(request.params.id);
+      return reply.type(type).header("cache-control", "private, no-store").send(data);
+    },
+  );
 
   api.post(
     "/api/assets",

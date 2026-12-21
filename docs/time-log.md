@@ -85,3 +85,6 @@ Each task is logged with separate times: Human Active Time, AI Execution Time, A
 | 2026-12-20 | T-07 users API | not recorded | ≈ 5 min (Claude) | included | gates + race test ×5 + CI | ≈ 7 min (19:47 → merge #7 19:54) | not reported | 1 (parameter property refused by Node; erasableSyntaxOnly added) |
 | 2026-12-20 | T-08 categories API | not recorded | ≈ 3 min (Claude) | included | gates + CI | ≈ 5 min (19:52 → merge #8 19:57) | not reported | 0 |
 | 2026-12-20 | T-09 boundary | not recorded (licence reading and 2 decisions in chat) | ≈ 15 min (Claude; downloads ≈ 6 min, slow server) | included | gates + DB tests + layer checks in PostGIS | ≈ 25 min to PR (19:44 →) | not reported | 1 (coastal gap found by the test → internal waters added, DEC-95) |
+| 2026-12-20 | T-10 nearby + GIS oracle | not recorded | ≈ 3 min (Claude) | included | gates + 3 repeat runs + CI | ≈ 9 min (20:21 → merge #10 20:30) | not reported | 1 (ST_DWithin vs ST_Distance at exactly 10 m) |
+| 2026-12-20 | T-11 create asset | not recorded | ≈ 6 min (Claude) | included | gates + parallel test ×5 + CI | ≈ 10 min (20:26 → merge #11 20:36) | not reported | 3 (retry race vs nearby, contract code order, lint) |
+| 2026-12-20 | T-12 read assets | not recorded | ≈ 2 min (Claude) | included | gates + CI | ≈ 5 min to PR (20:36 →) | not reported | 1 (bigint type in a test) |
