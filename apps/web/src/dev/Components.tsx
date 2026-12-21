@@ -1,19 +1,18 @@
 import { assetStatuses } from "@geoassets/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useLang } from "../app/lang.tsx";
 import { Button } from "../components/Button.tsx";
 import { Dialog } from "../components/Dialog.tsx";
 import { Alert, EmptyState, Skeleton } from "../components/Feedback.tsx";
 import { Field, Select, TextArea, TextInput } from "../components/Field.tsx";
 import { StatusBadge } from "../components/Status.tsx";
 import { useToast } from "../components/Toast.tsx";
+import { LangSwitch } from "../features/shell/LangSwitch.tsx";
 import { formatDate, formatNumber } from "../shared/format.ts";
 
 /** T-15: development-only gallery (`/dev/components`), not part of the production build. */
 export function DevComponents() {
   const { t } = useTranslation();
-  const { lang, setLang } = useLang();
   const toast = useToast();
   const [open, setOpen] = useState(false);
   const section = {
@@ -26,15 +25,9 @@ export function DevComponents() {
   const row = { display: "flex", flexWrap: "wrap" as const, gap: 8, alignItems: "center" };
   return (
     <main style={{ maxInlineSize: 960, margin: "0 auto", padding: "24px 16px 40px" }}>
-      <div style={{ ...row, justifyContent: "space-between" }}>
+      <div style={{ ...row, flexWrap: "nowrap", justifyContent: "space-between" }}>
         <h1 style={{ fontSize: 22 }}>{t("dev.title")}</h1>
-        <Button
-          variant="text"
-          onClick={() => setLang(lang === "ar" ? "en" : "ar")}
-          aria-label={t("lang.label")}
-        >
-          {t("lang.switchTo")}
-        </Button>
+        <LangSwitch />
       </div>
       <section style={section}>
         <h2>{t("dev.buttons")}</h2>

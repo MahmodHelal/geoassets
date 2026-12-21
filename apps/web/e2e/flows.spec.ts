@@ -61,8 +61,10 @@ for (const lang of langs) {
       await signIn(page, lang, "/assets");
       await page.getByRole("button", { name: tr(lang, "form.register") }).click();
       const form = page.getByRole("region", { name: tr(lang, "form.newAsset") });
-      const box = (await page.locator(".leaflet-container").boundingBox())!;
-      await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.3);
+      // The map has the focus when the form opens (point first, DS §7); Enter places the point
+      // at its centre. A click could land on a cluster, which zooms instead.
+      await expect(page.locator(".leaflet-container")).toBeFocused();
+      await page.keyboard.press("Enter");
       await expect(form.getByTestId("point")).toHaveText(/^\d+\.\d{6}, \d+\.\d{6}$/);
       await form.getByLabel(tr(lang, "details.name")).fill(name);
       await form
