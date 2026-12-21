@@ -1,0 +1,106 @@
+{
+  "app": {
+    "name": "GeoAssets",
+    "tagline": "Field asset inventory"
+  },
+  "auth": {
+    "title": "Sign in",
+    "username": "Username",
+    "password": "Password",
+    "signIn": "Sign in",
+    "signingIn": "Signing in…",
+    "signOut": "Sign out",
+    "sessionEnded": "Your session ended. Sign in again."
+  },
+  "nav": {
+    "assets": "Assets",
+    "dashboard": "Dashboard",
+    "categories": "Categories",
+    "users": "Users",
+    "manage": "Manage",
+    "main": "Main navigation",
+    "account": "Account"
+  },
+  "roles": {
+    "admin": "Administrator",
+    "viewer": "Viewer"
+  },
+  "status": {
+    "good": "Good condition",
+    "needs_maintenance": "Needs maintenance",
+    "out_of_service": "Out of service",
+    "legend": "Status legend"
+  },
+  "lang": {
+    "switchTo": "العربية",
+    "label": "Switch the language to Arabic"
+  },
+  "common": {
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "close": "Close",
+    "retry": "Try again",
+    "choose": "Choose…",
+    "loading": "Loading…",
+    "delete": "Delete",
+    "edit": "Edit",
+    "comingSoon": "This screen is being built."
+  },
+  "states": {
+    "noPermission": "You do not have permission for this action.",
+    "notFound": "Page not found.",
+    "notFoundHint": "Go back to the asset list.",
+    "goHome": "Go to assets",
+    "loadFailed": "The data could not be loaded.",
+    "loadFailedHint": "Check the connection, then try again."
+  },
+  "errors": {
+    "invalid_credentials": "The username or password is incorrect.",
+    "account_inactive": "This account is deactivated. Contact an Administrator.",
+    "too_many_attempts": "Too many failed attempts. Wait 15 minutes, then try again.",
+    "validation": "Some data is not valid. Check the marked fields.",
+    "unauthenticated": "Your session ended. Sign in again.",
+    "forbidden": "You do not have permission for this action.",
+    "username_taken": "This username is already taken (letter case does not matter).",
+    "version_conflict": "Another user changed this data. Review the current data, then edit again.",
+    "self_change_forbidden": "You cannot do this to your own account.",
+    "last_admin": "Last active Administrator — cannot be deactivated or demoted.",
+    "name_ar_taken": "A category already has this Arabic name.",
+    "name_en_taken": "A category already has this English name.",
+    "category_in_use": "Used by assets — cannot be deleted.",
+    "invalid_date_range": "The start date is after the end date. Correct the range.",
+    "nearby_assets": "Nearby assets of the same category.",
+    "outside_boundary": "This location is outside the Kingdom of Saudi Arabia. Choose a point inside the border.",
+    "photo_too_large": "The photo is larger than 5 MB.",
+    "photo_type": "Unsupported format. Use JPG or PNG.",
+    "location_incomplete": "Give latitude and longitude together.",
+    "photo_conflict": "A photo cannot be added and removed in the same request.",
+    "asset_deleted": "This asset was deleted.",
+    "not_found": "Not found, or it was deleted.",
+    "network": "The connection failed. Your data is still here — try again.",
+    "unknown": "Something went wrong (code: {{code}})."
+  },
+  "dev": {
+    "title": "Interface components",
+    "buttons": "Buttons",
+    "fields": "Fields",
+    "statuses": "Statuses",
+    "alerts": "Alerts",
+    "states": "General states",
+    "dialog": "Confirmation dialog",
+    "openDialog": "Open dialog",
+    "toast": "Show a message",
+    "sampleName": "Asset name",
+    "sampleError": "This field is required.",
+    "sampleHint": "Optional — up to 1,000 characters",
+    "emptyTitle": "No assets yet",
+    "emptyHint": "Register the first asset with “Register asset”.",
+    "alertInfo": "Information",
+    "alertWarn": "Warning",
+    "alertErr": "Error",
+    "alertOk": "Done",
+    "toastText": "Asset saved",
+    "dialogBody": "Asset 1024 “Al Malaz Park” will be deleted and will no longer appear in search, on the map or on the dashboard."
+  }
+}

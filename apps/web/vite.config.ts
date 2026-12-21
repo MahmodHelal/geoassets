@@ -1,6 +1,13 @@
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { defineConfig } from "vitest/config";
+
+const api = process.env.GEOASSETS_API ?? "http://localhost:8080";
 
 export default defineConfig({
   plugins: [react()],
+  server: {
+    // Dev only: the API checks Origin against APP_ORIGIN, so the proxy presents the API's own origin.
+    proxy: { "/api": { target: api, headers: { origin: api } } },
+  },
+  test: { include: ["test/**/*.test.{ts,tsx}"] },
 });
