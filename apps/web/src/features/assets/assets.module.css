@@ -375,3 +375,7 @@
     margin-block: -6px 14px;
   }
 }
+/* WCAG 1.4.1 (axe link-in-text-block): the attribution links are underlined, not only coloured. */
+:global(.leaflet-container .leaflet-control-attribution a) {
+  text-decoration: underline;
+}
