@@ -1,0 +1,116 @@
+import { MarkerClusterGroup } from "leaflet.markercluster";
+import { latLngBounds, marker, type Layer, type Marker } from "leaflet";
+import "leaflet/dist/leaflet.css";
+import "leaflet.markercluster/dist/MarkerCluster.Default.css";
+import { useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
+import { MapContainer, TileLayer, useMap } from "react-leaflet";
+import type { AssetItem } from "./data.ts";
+import { labelMarker, markerIcon } from "./markerIcon.ts";
+
+// PS §13 names (MAP_TILE_URL, MAP_TILE_ATTRIBUTION), read at build time (vite envPrefix).
+const TILE_URL = import.meta.env.MAP_TILE_URL || "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+const KINGDOM: [[number, number], [number, number]] = [
+  [16.3, 34.5],
+  [32.2, 55.7],
+];
+
+function Markers({
+  items,
+  selectedId,
+  onSelect,
+}: {
+  items: AssetItem[];
+  selectedId?: string;
+  onSelect: (id: string) => void;
+}) {
+  const map = useMap();
+  const { t } = useTranslation();
+  const group = useRef<MarkerClusterGroup | null>(null);
+  const select = useRef(onSelect);
+  useEffect(() => {
+    select.current = onSelect;
+  });
+
+  useEffect(() => {
+    const g = new MarkerClusterGroup({ chunkedLoading: true, showCoverageOnHover: false });
+    group.current = g;
+    // markercluster 2.0 ships types written for Leaflet 2; at run time it supports 1.9 (peer range).
+    const layer = g as unknown as Layer;
+    map.addLayer(layer);
+    return () => {
+      map.removeLayer(layer);
+      group.current = null;
+    };
+  }, [map]);
+
+  // Rebuild markers when the result set, the selection or the language changes.
+  useEffect(() => {
+    const g = group.current;
+    if (!g) return;
+    g.clearLayers();
+    let selectedMarker: Marker | undefined;
+    const markers: Marker[] = items.map((a) => {
+      const selected = a.id === selectedId;
+      const label = t("assets.markerLabel", {
+        number: a.number,
+        name: a.name,
+        status: t(`status.${a.status}`),
+      });
+      const m = marker([a.latitude, a.longitude], {
+        icon: markerIcon(a.status, selected),
+        keyboard: true,
+        zIndexOffset: selected ? 1000 : 0,
+      });
+      m.on("add", () => labelMarker(m.getElement(), a.id, label, selected));
+      m.on("click keypress", () => select.current(a.id));
+      if (selected) selectedMarker = m;
+      return m;
+    });
+    g.addLayers(markers);
+    // A selected asset inside a cluster: open the cluster so its marker is visible.
+    if (selectedMarker) g.zoomToShowLayer(selectedMarker as never, () => {});
+  }, [items, selectedId, t]);
+
+  // Fit to the results when the result set changes (FD F-08).
+  const ids = items.map((a) => a.id).join(",");
+  useEffect(() => {
+    if (!items.length) return;
+    map.fitBounds(latLngBounds(items.map((a) => [a.latitude, a.longitude])), {
+      padding: [40, 40],
+      maxZoom: 15,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- refit only when the set of ids changes
+  }, [map, ids]);
+
+  return null;
+}
+
+/** D-03 map (ADR-007): Leaflet + markercluster, OSM tiles, never mirrored (dir="ltr" container). */
+export function AssetMap(props: {
+  items: AssetItem[];
+  selectedId?: string;
+  onSelect: (id: string) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div
+      dir="ltr"
+      style={{ blockSize: "100%", inlineSize: "100%" }}
+      role="region"
+      aria-label={t("assets.mapLabel")}
+    >
+      <MapContainer
+        bounds={KINGDOM}
+        style={{ blockSize: "100%", inlineSize: "100%" }}
+        attributionControl
+      >
+        <TileLayer
+          url={TILE_URL}
+          attribution={import.meta.env.MAP_TILE_ATTRIBUTION || t("assets.attribution")}
+        />
+        <Markers {...props} />
+      </MapContainer>
+    </div>
+  );
+}

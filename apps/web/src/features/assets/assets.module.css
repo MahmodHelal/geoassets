@@ -1,0 +1,199 @@
+.page {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  grid-template-rows: auto auto 1fr;
+  overflow: hidden;
+}
+.toolbar {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+  padding: 10px var(--s4);
+  background: var(--surface);
+  border-block-end: 1px solid var(--line);
+}
+.search {
+  flex: 1 1 240px;
+  max-inline-size: 420px;
+  position: relative;
+}
+.search input {
+  padding-inline-start: 38px;
+}
+.search svg {
+  position: absolute;
+  inset-inline-start: 12px;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  border-radius: 999px;
+  padding-block: var(--s1);
+  padding-inline: 10px 2px;
+  font-size: var(--t-xs);
+}
+.chip button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: 50%;
+}
+.chip button:hover {
+  background: var(--line);
+}
+.filters {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  background: var(--surface);
+  border-block-end: 1px solid var(--line);
+  padding: var(--s3) var(--s4) 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s3);
+  align-items: flex-start;
+}
+.filters > * {
+  min-inline-size: 160px;
+  flex: 0 1 200px;
+}
+.list {
+  grid-row: 3;
+  background: var(--surface);
+  border-inline-end: 1px solid var(--line);
+  min-block-size: 0;
+  display: flex;
+  flex-direction: column;
+}
+.listHead {
+  padding: 10px var(--s4);
+  border-block-end: 1px solid var(--line);
+  font-size: var(--t-sm);
+  color: var(--ink-2);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s2);
+}
+.listScroll {
+  flex: 1;
+  overflow: auto;
+  min-block-size: 0;
+}
+.row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px var(--s2);
+  padding: 10px var(--s4);
+  border-block-end: 1px solid var(--line);
+  cursor: pointer;
+  text-align: start;
+}
+.row:hover {
+  background: var(--surface-2);
+}
+.row[aria-selected="true"] {
+  background: var(--accent-soft);
+}
+.name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.meta {
+  grid-column: 1 / -1;
+  font-size: var(--t-xs);
+  color: var(--ink-2);
+}
+.mapWrap {
+  grid-row: 3;
+  position: relative;
+  min-block-size: 0;
+  background: #dfe7e3;
+}
+.legend {
+  position: absolute;
+  inset-inline-end: 12px;
+  inset-block-end: 28px;
+  z-index: 500;
+  background: var(--surface);
+  border-radius: var(--r);
+  box-shadow: var(--sh);
+  padding: var(--s2) var(--s3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+}
+.legend h2 {
+  font-size: var(--t-xs);
+  margin: 0;
+  color: var(--ink-2);
+}
+.viewToggle {
+  display: none;
+}
+/* Phone map view: the no-match state is shown over the map too (the list is hidden). */
+.mapEmpty {
+  display: none;
+}
+.count {
+  font-variant-numeric: tabular-nums;
+  font-size: var(--t-sm);
+  color: var(--ink-2);
+  margin-inline-start: auto;
+}
+
+@media (max-width: 760px) {
+  .page {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto 1fr;
+  }
+  .viewToggle {
+    display: inline-flex;
+  }
+  .mapEmpty {
+    display: block;
+    position: absolute;
+    inset-inline: 12px;
+    inset-block-start: 12px;
+    z-index: 600;
+    background: var(--surface);
+    border-radius: var(--r);
+    box-shadow: var(--sh);
+  }
+  .list,
+  .mapWrap {
+    grid-column: 1;
+  }
+  .page[data-view="map"] .list {
+    display: none;
+  }
+  .page[data-view="list"] .mapWrap {
+    display: none;
+  }
+}
+
+:global(.ga-marker) {
+  background: none;
+  border: 0;
+}
+:global(.leaflet-container) {
+  font: inherit;
+  block-size: 100%;
+}

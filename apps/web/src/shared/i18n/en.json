@@ -103,5 +103,32 @@
     "alertOk": "Done",
     "toastText": "Asset saved",
     "dialogBody": "Asset 1024 “Al Malaz Park” will be deleted and will no longer appear in search, on the map or on the dashboard."
+  },
+  "assets": {
+    "searchPh": "Search by asset name or number",
+    "search": "Search",
+    "filters": "Filters",
+    "category": "Category",
+    "status": "Status",
+    "all": "All",
+    "regFrom": "Registered from",
+    "regTo": "to",
+    "clearFilters": "Clear filters",
+    "removeFilter": "Remove: {{label}}",
+    "fromChip": "From {{date}}",
+    "toChip": "To {{date}}",
+    "results_one": "{{count}} asset",
+    "results_other": "{{count}} assets",
+    "map": "Map",
+    "list": "List",
+    "view": "View",
+    "noResults": "No assets match",
+    "noResultsHint": "Try another search or clear the filters.",
+    "noAssets": "No assets yet",
+    "noAssetsHint": "No asset has been registered yet.",
+    "listLabel": "Asset list",
+    "mapLabel": "Asset map",
+    "markerLabel": "{{number}} {{name}} — {{status}}",
+    "attribution": "© OpenStreetMap contributors"
   }
 }
