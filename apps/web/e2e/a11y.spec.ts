@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { skipOnFirefox, test } from "./test.ts";
 import { E2E_PASSWORD } from "./env.ts";
 import { adminApi, ensureAssets } from "./fixtures.ts";
 import { langs, tr, useLanguage, type Lang } from "./support.ts";
@@ -53,6 +54,7 @@ for (const lang of langs) {
     test("D-03 / D-04 / D-05 / D-08 assets: map and list, details, delete dialog", async ({
       page,
     }, info) => {
+      skipOnFirefox("axe loses its execution context over BiDi; the page itself does not reload");
       const id = await seedAssetId();
       await signIn(page, lang, "/assets");
       await expect(page.getByTestId("result-count")).toBeVisible();
@@ -76,6 +78,7 @@ for (const lang of langs) {
     });
 
     test("D-06 register form (with field errors)", async ({ page }) => {
+      skipOnFirefox("axe loses its execution context over BiDi; the page itself does not reload");
       await signIn(page, lang, "/assets");
       await page.getByRole("button", { name: tr(lang, "form.register") }).click();
       const form = page.getByRole("region", { name: tr(lang, "form.newAsset") });
@@ -87,6 +90,7 @@ for (const lang of langs) {
     });
 
     test("D-09 dashboard, D-10 categories, D-11 users, not found", async ({ page }) => {
+      skipOnFirefox("axe loses its execution context over BiDi; the page itself does not reload");
       await signIn(page, lang, "/dashboard");
       await expect(page.getByTestId("dashboard-total")).toBeVisible();
       expect(await axe(page), "dashboard").toEqual([]);

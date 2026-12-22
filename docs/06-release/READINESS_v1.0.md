@@ -2,7 +2,9 @@
 
 Date: 2026-12-22 · Checked by: Claude (`release-readiness`) · Commit checked: `3816cdc` (`main`)
 
-**The application itself passed every check that was run.** The release is held by missing approvals, missing Phase 05 records and checks only a person can do. No open defect is known, but there is no bug register to prove that (blocker 1).
+**The application passed every automated check, except one open Medium bug (B-26, date format in the filters).** The release is held by missing approvals and checks only a person can do.
+
+**Updated the same day:** the Phase 05 records now exist ([test report](../05-quality/TEST_REPORT_v1.md)), and Chrome and Firefox were tested. The other rows are as first checked.
 
 | Area               | Status    | Evidence                                                                                                                                                                                                                                                  |
 | ------------------ | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -14,20 +16,20 @@ Date: 2026-12-22 · Checked by: Claude (`release-readiness`) · Commit checked: 
 | Performance        | ✅        | [perf-2026-12-22.md](../05-quality/perf-2026-12-22.md): every target met with 10,000 assets                                                                                                                                                               |
 | Backup and restore | ✅        | [restore-drill-2026-12-22.md](../05-quality/restore-drill-2026-12-22.md)                                                                                                                                                                                  |
 | Security basics    | ✅        | `npm audit --omit=dev`: 0 vulnerabilities. Pattern search of tracked files: only local, CI and test passwords, no key or certificate file. Assets API without sign-in: 401. CSP and `nosniff` headers present                                             |
-| Open bugs          | ❓        | No GitHub issues and no `B-xx` register. Defects found during implementation are only in PRs and the time log                                                                                                                                             |
+| Open bugs | 🟡 | [Bug register](../05-quality/BUG_REGISTER.md): 0 Critical, 0 High, 1 Medium (B-26), 1 Low (B-27) |
 | Feature coverage   | ✅        | 15 of 15 features built (matrix below)                                                                                                                                                                                                                    |
 | Release notes      | 🟡        | [Draft](RELEASE_NOTES_v1.0.md)                                                                                                                                                                                                                            |
-| Delivery package   | ❌        | See blockers 1, 2 and 6                                                                                                                                                                                                                                   |
+| Delivery package | ❌ | See blockers 2 and 6 |
 
 ## Blockers
 
 | #   | Blocker                                                                                                                                                                 | Source         | Who                                                                                                 |
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | --------------------------------------------------------------------------------------------------- |
-| 1   | **Phase 05 has no formal outputs:** no test cases `TC-xx`, no bug register `B-xx`, no test report and no feature → test → bug → release traceability                    | DEC-50, DEC-91 | Claude prepares, Human Owner reviews                                                                |
+| 1 | **One acceptance criterion fails:** the filter dates do not show DD/MM/YYYY (B-26, AC-13.4). The Phase 05 records are written and wait for review | DEC-91 | Human Owner decides: fix or accept; Claude fixes |
 | 2   | **Phase 02 visual approval is not recorded**, and there is no gate report for 02, 04 or 05                                                                              | DEC-61, DEC-89 | BO approves; Claude writes the gates                                                                |
 | 3   | **No sign-in from a real phone** over the HTTPS profile                                                                                                                 | T-27, DEC-88   | Human Owner                                                                                         |
 | 4   | **First Administrator not created by a person** on a clean run                                                                                                          | T-27, DEC-79   | Human Owner                                                                                         |
-| 5   | **Firefox and Safari are not tested.** Tested: Edge locally, Chromium in CI. The "phone" runs are emulation, which DEC-58 does not accept as evidence of a real browser | DEC-58         | Firefox: Claude (needs a browser download). Safari: a person with an Apple device, or a BO decision |
+| 5 | **Safari is not tested.** Chrome, Edge and Firefox were run as real desktop browsers; phone sizes are emulation, which DEC-58 does not accept as a real browser | DEC-58 | A person with an Apple device, or a BO decision |
 | 6   | **The final report is missing** (experience, time, challenges, results)                                                                                                 | ASSIGNMENT §5  | Claude drafts, Human Owner completes                                                                |
 
 ## Not blocking, but should be settled

@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { expect, test, type Browser, type Locator, type Page } from "@playwright/test";
+import { expect, type Browser, type Locator, type Page } from "@playwright/test";
+import { skipOnFirefox, test } from "./test.ts";
 import { E2E_PASSWORD } from "./env.ts";
 import { adminApi, blankTiles, deleteAssets, ensureAssets } from "./fixtures.ts";
 import { evidence, langs, useLanguage } from "./support.ts";
@@ -203,6 +204,7 @@ test("BRL-11 a point outside the Kingdom: the error is shown on the point; nothi
 test("BRL-20 the response is lost after the server saved: retry with the same key → one asset", async ({
   page,
 }) => {
+  skipOnFirefox("route.fetch() hangs over BiDi, which does not expose the request body");
   const name = unique("انقطاع الاتصال");
   await signIn(page, "/assets");
   let first = true;

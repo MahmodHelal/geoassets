@@ -21,7 +21,8 @@
     "lint:openapi": "npm run lint:openapi --workspace @geoassets/api",
     "admin:create": "npm run admin:create --workspace @geoassets/api --",
     "seed:synthetic": "npm run seed:synthetic --workspace @geoassets/api --",
-    "perf": "node scripts/perf/run.ts"
+    "perf": "node scripts/perf/run.ts",
+    "test:api-collection": "node scripts/api-collection/run.ts"
   },
   "devDependencies": {
     "@types/node": "24.19.5",

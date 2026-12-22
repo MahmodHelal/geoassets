@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "./test.ts";
 import { evidence, langs, useLanguage } from "./support.ts";
 
 /** T-15 — F-13 (AC-13.1–13.4) and the component gallery in both directions. */
