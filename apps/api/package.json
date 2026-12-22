@@ -11,8 +11,8 @@
     "openapi:write": "npm run build --workspace @geoassets/shared && node src/cli/openapi.ts dist/openapi.json",
     "lint:openapi": "npm run openapi:write && redocly lint dist/openapi.json",
     "start": "node src/server.ts",
-    "admin:create": "npm run build --workspace @geoassets/shared && node src/cli/admin.ts",
-    "seed:synthetic": "npm run build --workspace @geoassets/shared && node src/cli/synthetic.ts"
+    "admin:create": "node ../../scripts/build-shared.mjs && node src/cli/admin.ts",
+    "seed:synthetic": "node ../../scripts/build-shared.mjs && node src/cli/synthetic.ts"
   },
   "dependencies": {
     "@fastify/compress": "9.4.2",

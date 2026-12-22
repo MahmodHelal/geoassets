@@ -78,3 +78,24 @@ jobs:
           name: playwright-report
           path: apps/web/playwright-report/
           retention-days: 14
+
+  image:
+    # T-27 / ADR-012: the delivery image builds, migrates an empty database and answers /api/health.
+    runs-on: ubuntu-latest
+    needs: check
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: docker compose build app
+      - run: docker compose up -d --wait --wait-timeout 180 app
+      - run: curl --fail --silent --show-error http://localhost:8080/api/health
+      - name: Run as a non-root user
+        run: test "$(docker compose exec -T app id -u)" != "0"
+      - name: Backup and restore drill
+        run: |
+          scripts/backup.sh
+          b=$(ls -1d backups/*/ | tail -n 1)
+          scripts/restore.sh "${b%/}" --yes
+      - if: ${{ failure() }}
+        run: docker compose logs
+      - if: ${{ always() }}
+        run: docker compose down -v

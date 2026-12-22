@@ -1,12 +1,17 @@
+# ADR-012 / PS §13 — `docker compose up --build` → http://localhost:8080 (this computer).
+# Phones on the local network: `docker compose --profile https up -d` (Caddy, see README).
+# Settings come from .env (copy .env.example); every value below has a safe local default.
+name: geoassets
+
 services:
   db:
     image: postgis/postgis:17-3.5
     environment:
       POSTGRES_DB: geoassets_test
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: geoassets_local
+      POSTGRES_PASSWORD: geoassets_local # local only; the port is bound to this computer
     ports:
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
     volumes:
       - db_data:/var/lib/postgresql/data
       - ./docker/db/init.sql:/docker-entrypoint-initdb.d/10-app-db.sql:ro
@@ -16,5 +21,47 @@ services:
       timeout: 5s
       retries: 12
 
+  app:
+    build:
+      context: .
+      args:
+        MAP_TILE_URL: ${MAP_TILE_URL:-}
+        MAP_TILE_ATTRIBUTION: ${MAP_TILE_ATTRIBUTION:-}
+    image: geoassets-app:local
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql://postgres:geoassets_local@db:5432/geoassets
+      PORT: "8080"
+      PHOTO_DIR: /data/photos
+      WEB_DIST: /app/apps/web/dist
+      APP_ORIGIN: ${APP_ORIGIN:-http://localhost:8080}
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
+    volumes:
+      - photos:/data/photos
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2.10.2-alpine
+    profiles: [https]
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      LAN_HOST: ${LAN_HOST:-127.0.0.1}
+    ports:
+      - "${HTTPS_PORT:-8443}:8443"
+    volumes:
+      - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    restart: unless-stopped
+
 volumes:
   db_data:
+  photos:
+  caddy_data:
