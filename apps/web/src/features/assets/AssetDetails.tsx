@@ -1,6 +1,6 @@
 import type { AssetStatus } from "@geoassets/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../../app/api.ts";
 import { useMe } from "../../app/auth.tsx";
@@ -9,6 +9,7 @@ import { Dialog } from "../../components/Dialog.tsx";
 import { Alert, Skeleton } from "../../components/Feedback.tsx";
 import { StatusBadge } from "../../components/Status.tsx";
 import { useToast } from "../../components/Toast.tsx";
+import { ApiError } from "../../shared/api.ts";
 import { errorText } from "../../shared/errors.ts";
 import { formatDate } from "../../shared/format.ts";
 import s from "./assets.module.css";
@@ -61,7 +62,13 @@ export function AssetDetails({
       onClose();
     },
   });
-  const a = detail.data;
+  // AC-07.2 / B-35: once the server says the asset is gone, its cached data is not shown any more,
+  // and the map and list are read again.
+  const gone = detail.error instanceof ApiError && detail.error.status === 404;
+  useEffect(() => {
+    if (gone) void queryClient.invalidateQueries({ queryKey: ["assets"] });
+  }, [gone, queryClient]);
+  const a = gone ? undefined : detail.data;
 
   return (
     <section className={s.panel} aria-labelledby="details-title">

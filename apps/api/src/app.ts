@@ -97,6 +97,7 @@ export async function buildApp(config: Config, options: BuildOptions = {}) {
   const app = Fastify({
     loggerInstance: createLogger(config.logLevel, options.logStream),
     disableRequestLogging: true,
+    trustProxy: config.trustProxy ?? false, // DEC-78: the per-IP limit needs the device's address
   });
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);

@@ -164,6 +164,31 @@ describe.skipIf(Boolean(reason))("T-05 authentication and sessions", () => {
     expect((await login("Ali.Saleh", PASSWORD, "192.168.1.10")).statusCode).toBe(200);
   });
 
+  test("B-39 / DEC-78 behind the HTTPS proxy the limit counts each device, not the proxy", async () => {
+    await app.close();
+    app = await buildApp(testConfig({ TRUST_PROXY: "uniquelocal" }), { db, now: () => clock });
+    const fail100 = (ip: string) =>
+      db
+        .insertInto("login_failures")
+        .values(
+          Array.from({ length: 100 }, (_, i) => ({ username_ci: `x${i}`, ip, failed_at: clock })),
+        )
+        .execute();
+    await fail100("192.168.1.10");
+    await fail100("203.0.113.9");
+    const via = (peer: string, client: string) =>
+      app.inject({
+        method: "POST",
+        url: "/api/auth/login",
+        headers: { origin: ORIGIN, "x-forwarded-for": client },
+        payload: { username: "ali.saleh", password: PASSWORD },
+        remoteAddress: peer,
+      });
+    expect((await via("172.18.0.5", "192.168.1.20")).statusCode).toBe(200); // another device
+    expect((await via("172.18.0.5", "192.168.1.10")).statusCode).toBe(429); // the blocked device
+    expect((await via("203.0.113.9", "192.168.1.20")).statusCode).toBe(429); // header not trusted
+  });
+
   test("DEC-78 successful sign-ins are not counted against the IP", async () => {
     for (let i = 0; i < 3; i++)
       expect((await login("Ali.Saleh", PASSWORD, "192.168.1.20")).statusCode).toBe(200);

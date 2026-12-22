@@ -31,6 +31,6 @@ describe.skipIf(Boolean(reason))("T-04 health with PostGIS", () => {
     app = await buildApp(testConfig({ DATABASE_URL: process.env.DATABASE_URL ?? "" }));
     const res = await app.inject({ method: "GET", url: "/api/health" });
     expect(res.statusCode).toBe(200);
-    expect(res.json()).toEqual({ status: "ok" });
+    expect(res.json()).toEqual({ status: "ok", db: "ok" });
   });
 });

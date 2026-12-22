@@ -11,6 +11,8 @@ const envSchema = z.object({
   MAP_TILE_ATTRIBUTION: z.string().default(""),
   MAP_TILE_KEY: z.string().optional(),
   WEB_DIST: z.string().optional(),
+  // B-39: addresses whose X-Forwarded-For is believed (the HTTPS proxy), e.g. "uniquelocal".
+  TRUST_PROXY: z.string().optional(),
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
 });
 
@@ -25,6 +27,7 @@ export type Config = {
   mapTileAttribution: string;
   mapTileKey?: string;
   webDist?: string;
+  trustProxy?: string;
   logLevel: z.infer<typeof envSchema>["LOG_LEVEL"];
 };
 
@@ -47,6 +50,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     mapTileAttribution: e.MAP_TILE_ATTRIBUTION,
     mapTileKey: e.MAP_TILE_KEY || undefined,
     webDist: e.WEB_DIST,
+    trustProxy: e.TRUST_PROXY || undefined,
     logLevel: e.LOG_LEVEL,
   };
 }
