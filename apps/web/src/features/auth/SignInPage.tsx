@@ -52,7 +52,7 @@ export function SignInPage() {
   }
 
   return (
-    <main className={s.page}>
+    <main className={s.page} data-ready="true">
       <div className={s.box}>
         <div className={s.top}>
           <Brand label={t("app.name")} />

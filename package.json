@@ -20,10 +20,12 @@
     "dev": "npm run dev --workspace @geoassets/web",
     "lint:openapi": "npm run lint:openapi --workspace @geoassets/api",
     "admin:create": "npm run admin:create --workspace @geoassets/api --",
-    "seed:synthetic": "npm run seed:synthetic --workspace @geoassets/api --"
+    "seed:synthetic": "npm run seed:synthetic --workspace @geoassets/api --",
+    "perf": "node scripts/perf/run.ts"
   },
   "devDependencies": {
     "@types/node": "24.19.5",
+    "autocannon": "9.0.0",
     "eslint": "10.17.0",
     "eslint-plugin-react-hooks": "7.1.1",
     "prettier": "3.10.3",

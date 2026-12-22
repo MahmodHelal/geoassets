@@ -119,3 +119,19 @@ for (const lang of langs) {
     await evidence(page, info, "T-16", "shell-admin", lang);
   });
 }
+
+test("PS §11 data-ready marks sign-in, assets (list and every marker) and dashboard as usable", async ({
+  page,
+}) => {
+  await page.goto("/signin");
+  await expect(page.locator("main[data-ready=true]")).toBeVisible();
+  await page.getByLabel("اسم المستخدم").fill("e2e.viewer");
+  await page.getByLabel("كلمة المرور").fill(E2E_PASSWORD);
+  await page.getByRole("button", { name: "دخول" }).click();
+  await expect(page.locator("[data-ready=true]")).toHaveCount(1);
+  await expect(page.getByTestId("result-count")).not.toHaveText("");
+  await page.getByRole("searchbox").fill("لا يوجد شيء بهذا الاسم");
+  await expect(page.locator("[data-ready=true]")).toHaveCount(1); // an empty result is usable too
+  await page.getByRole("link", { name: "لوحة المؤشرات" }).click();
+  await expect(page.locator("[data-ready=true]")).toContainText("إجمالي الأصول");
+});
