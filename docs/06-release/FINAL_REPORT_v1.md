@@ -1,6 +1,6 @@
 # GeoAssets: final report (DRAFT)
 
-Assignment: AI-Assisted Software Development · 2026-12-22 · Drafted by Claude from the project records, to be completed by Mahmoud
+Assignment: AI-Assisted Software Development · 2026-12-23 · Drafted by Claude from the project records, to be completed by Mahmoud
 
 > **Not ready to send.** Parts marked **[Mahmoud]** can only come from you. The release is still [NOT READY](READINESS_v1.0.md). Arabic copy: [FINAL_REPORT_v1_AR.md](client-copy-ar/FINAL_REPORT_v1_AR.md).
 
@@ -10,9 +10,9 @@ GeoAssets is a web application for registering field assets on a map, in Arabic 
 | | Result |
 |---|---|
 | Features | 15 of 15 |
-| Automated tests | 300 unit and API tests; browser tests on Edge (205), Chrome (205) and Firefox (95); 0 failed |
+| Automated tests | 309 unit and API tests; browser tests on Edge (266), Chrome (266) and Firefox (119); 0 failed |
 | Acceptance criteria with a test case | 76 of 76 |
-| Bugs | 42 found, 42 closed |
+| Bugs | 69 found, 69 closed |
 | Speed with 10,000 assets | Slowest page 0.4 s on desktop and 2.1 s on a simulated phone network (target 3 s); slowest search 0.4 s (target 2 s) |
 | Backup and restore | Tried and passed |
 
@@ -25,8 +25,8 @@ GeoAssets is a web application for registering field assets on a map, in Arabic 
 | 02 Product Design | 15 to 16 | Functional direction approved (DEC-89); [visual approval missing](../gates/GATE-02-2026-12-22.md) |
 | 03 Engineering Planning | 15 to 16, peer review by the 20th | Approved (DEC-90, DEC-94) |
 | 04 Implementation | 20 to 22 | Built; [PR review not recorded](../gates/GATE-04-2026-12-22.md) |
-| 05 Testing | 22 | Automated part complete; [four checks left](../gates/GATE-05-2026-12-22.md) |
-| 06 Release | 22, in progress | [NOT READY](READINESS_v1.0.md) |
+| 05 Testing | 22 to 23 | Automated part complete; [four checks left](../gates/GATE-05-2026-12-22.md) |
+| 06 Release | 22 to 23, in progress | [NOT READY](READINESS_v1.0.md) |
 
 The kick-off meeting was on 8 December. Three AI tools were used:
 - **Claude** led the work: analysis, design, planning, most of the code, tests and documents.
@@ -52,7 +52,7 @@ The AI time was a little over a quarter of the plan. This is **not** a measure o
 2. **Two people or two requests at once.** Tests that ran requests in parallel found faults that normal use would rarely show, such as a retry being warned about its own asset.
 3. **Phone layout.** On a small screen a message covered the map and stopped the user from placing a point. The browser tests at phone size found it.
 4. **Delivery.** Backup and restore failed in several ways on other systems until they were really tried on Windows and Linux.
-5. **Tool limits.** Codex reached its usage limit on the first day of coding, so Claude wrote the remaining 24 tasks. Only four of them had an independent review.
+5. **Tool limits.** Codex reached its usage limit on the first day of coding, so Claude wrote the remaining 24 tasks. Codex reviewed them only afterwards.
 
 ## 5. What AI did well, and where it failed
 **Well**
@@ -60,7 +60,7 @@ The AI time was a little over a quarter of the plan. This is **not** a measure o
 - Finding its own mistakes when tests were written first and run on the real database and browsers.
 
 **Badly**
-- **Its own code looked correct to it.** Two independent reviews by Codex found 20 defects in Claude's code, 4 of them High, after its own tests had passed.
+- **Its own code looked correct to it.** Three independent reviews by Codex found 47 defects in Claude's code, 8 of them High, after its own tests had passed. One of them was caused by an earlier fix.
 - **Records fell behind.** Bugs were not logged when found, some log entries were missing, and the phase gates 02, 04 and 05 were written only at the end.
 - **"Built" was not "ready".** After all 27 tasks were built and merged, the readiness check still found 6 blockers.
 - **It noticed a wrong date format on 21 December and only mentioned it in a note.** It was treated as a bug a day later (B-26).

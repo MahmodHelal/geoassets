@@ -230,12 +230,21 @@ export async function seedSynthetic(
     is_active: i < 3 || !rng.chance(0.1),
     password_hash: passwordHash,
   }));
+  const taken = await db
+    .selectFrom("users")
+    .select("username")
+    .where(
+      sql<string>`lower(username)`,
+      "in",
+      users.map((u) => u.username),
+    )
+    .execute();
+  if (taken.length)
+    throw new Error(
+      `Accounts of the synthetic data already exist (${taken.map((u) => u.username).join(", ")}); use a fresh database.`,
+    );
   const categoryIds = await db.transaction().execute(async (trx) => {
-    await trx
-      .insertInto("users")
-      .values(users)
-      .onConflict((c) => c.doNothing())
-      .execute();
+    await trx.insertInto("users").values(users).execute();
     const rows = await trx
       .insertInto("categories")
       .values(CATEGORIES.map(([name_ar, name_en]) => ({ name_ar, name_en })))

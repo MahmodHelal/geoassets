@@ -3,7 +3,11 @@ import { assetStatuses } from "../enums.js";
 import { MAX_ASSET_NAME_LENGTH, MAX_NOTES_LENGTH } from "../limits.js";
 import { textField, version } from "./fields.js";
 
-const categoryId = z.uuid();
+// One spelling, because ids are compared as text (nearby acknowledgement, unchanged category).
+const uuid = z.uuid().toLowerCase();
+const categoryId = uuid;
+// PostgreSQL has no year 0000 (B-54).
+const day = z.iso.date().refine((value) => !value.startsWith("0000"), { error: "invalid_date" });
 const status = z.enum(assetStatuses);
 const notes = textField(0, MAX_NOTES_LENGTH);
 const coordinate = (limit: number) =>
@@ -21,7 +25,7 @@ export const assetCreateDataSchema = z.strictObject({
   latitude: coordinate(90),
   longitude: coordinate(180),
   notes: notes.optional(),
-  acknowledgedNearbyIds: z.array(z.uuid()).optional(),
+  acknowledgedNearbyIds: z.array(uuid).optional(),
 });
 
 export const assetUpdateDataSchema = assetCreateDataSchema
@@ -40,8 +44,8 @@ export const assetQuerySchema = z
     q: z.string().optional(),
     categoryId: categoryId.optional(),
     status: status.optional(),
-    from: z.iso.date().optional(),
-    to: z.iso.date().optional(),
+    from: day.optional(),
+    to: day.optional(),
   })
   .refine(({ from, to }) => from === undefined || to === undefined || from <= to, {
     error: "invalid_date_range",

@@ -10,12 +10,14 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../../app/api.ts";
-import { meKey, useMe } from "../../app/auth.tsx";
+import { meKey, useMe, type Me } from "../../app/auth.tsx";
+import { currentUserId } from "../../app/session.ts";
 import { Button } from "../../components/Button.tsx";
 import { Alert, Skeleton } from "../../components/Feedback.tsx";
 import { Field, Select, TextInput } from "../../components/Field.tsx";
 import { useToast } from "../../components/Toast.tsx";
 import { ApiError } from "../../shared/api.ts";
+import { codePoints } from "../assets/assetForm.ts";
 import { errorText } from "../../shared/errors.ts";
 import s from "./users.module.css";
 
@@ -28,15 +30,20 @@ type User = {
   version: number;
 };
 type FieldName = "username" | "fullName" | "password";
-type Errors = Partial<Record<FieldName, string>>;
+type Errors = Partial<Record<FieldName, string>>; // text keys
 const ORDER: FieldName[] = ["username", "fullName", "password"];
 
 /** D-11 — F-02 (AC-02.1–02.9, BRL-03–05, BRL-23). The server enforces every rule again. */
 export function UsersPage() {
+  const me = useMe().data;
+  // When the session ends, the cached user is cleared just before the redirect to sign-in lands.
+  return me ? <Users me={me} /> : null;
+}
+
+function Users({ me }: { me: Me }) {
   const { t } = useTranslation();
   const toast = useToast();
   const queryClient = useQueryClient();
-  const me = useMe().data!;
   const users = useQuery({ queryKey: ["users"], queryFn: () => api<User[]>("/api/users") });
   const [editing, setEditing] = useState<{ id: string; version: number } | null>(null);
   const [username, setUsername] = useState("");
@@ -44,7 +51,7 @@ export function UsersPage() {
   const [role, setRole] = useState<Role>("viewer");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<Errors>({});
-  const [failure, setFailure] = useState("");
+  const [failure, setFailure] = useState<unknown>(null); // shown in the language of the page (B-61)
   const [conflict, setConflict] = useState(false);
   const [saving, setSaving] = useState(false);
   const [toggling, setToggling] = useState("");
@@ -74,7 +81,7 @@ export function UsersPage() {
     setRole("viewer");
     setPassword("");
     setErrors({});
-    setFailure("");
+    setFailure(null);
     setConflict(false);
   };
   const focusFirst = (e: Errors) => {
@@ -92,19 +99,20 @@ export function UsersPage() {
 
   function validate(): Errors {
     const e: Errors = {};
-    if (!editing && !USERNAME_PATTERN.test(username.trim())) e.username = t("users.usernameBad");
+    if (!editing && !USERNAME_PATTERN.test(username)) e.username = "users.usernameBad";
     const name = fullName.trim();
-    if (!name) e.fullName = t("common.required");
-    else if (name.length > MAX_FULL_NAME_LENGTH) e.fullName = t("users.fullNameMax");
+    if (!name) e.fullName = "common.required";
+    else if (codePoints(name) > MAX_FULL_NAME_LENGTH) e.fullName = "users.fullNameMax";
     if (!isSelf && (!editing || password)) {
-      const name = editing ? (target?.username ?? "") : username.trim();
-      if (!password) e.password = t("common.required");
+      const name = editing ? (target?.username ?? "") : username;
+      const length = codePoints(password);
+      if (!password) e.password = "common.required";
       else if (
-        password.length < MIN_PASSWORD_LENGTH ||
-        password.length > MAX_PASSWORD_LENGTH ||
+        length < MIN_PASSWORD_LENGTH ||
+        length > MAX_PASSWORD_LENGTH ||
         !passwordDiffersFromUsername(password, name)
       )
-        e.password = t("users.passwordBad");
+        e.password = "users.passwordBad";
     }
     return e;
   }
@@ -113,7 +121,7 @@ export function UsersPage() {
     ev.preventDefault();
     const e = validate();
     setErrors(e);
-    setFailure("");
+    setFailure(null);
     if (Object.keys(e).length) return focusFirst(e);
     setSaving(true);
     try {
@@ -123,6 +131,8 @@ export function UsersPage() {
         if (!roleLock && role !== target.role) changes.role = role;
         if (Object.keys(changes).length > 1)
           await api(`/api/users/${editing.id}`, { method: "PATCH", json: changes });
+        // B-45: signed out, or in as someone else, while the first answer was on its way.
+        if (currentUserId(queryClient) !== me.id) return;
         if (password && !isSelf) {
           await api(`/api/users/${editing.id}/password`, { method: "POST", json: { password } });
           toast(t("users.passwordSaved"));
@@ -130,7 +140,7 @@ export function UsersPage() {
       } else {
         await api("/api/users", {
           method: "POST",
-          json: { username: username.trim(), fullName: fullName.trim(), role, password },
+          json: { username, fullName: fullName.trim(), role, password },
         });
         toast(t("users.saved"));
       }
@@ -145,9 +155,9 @@ export function UsersPage() {
   }
 
   async function onError(err: unknown) {
-    if (!(err instanceof ApiError)) return setFailure(errorText(t, err));
+    if (!(err instanceof ApiError)) return setFailure(err);
     if (err.code === "username_taken") {
-      const e = { username: t("errors.username_taken") };
+      const e = { username: "errors.username_taken" };
       setErrors(e);
       return focusFirst(e);
     }
@@ -155,9 +165,9 @@ export function UsersPage() {
       const fields = (err.body.errors as { field: string }[] | undefined) ?? [];
       const e: Errors = {};
       for (const f of fields) {
-        if (f.field === "username") e.username = t("users.usernameBad");
-        if (f.field === "fullName") e.fullName = t("users.fullNameMax");
-        if (f.field === "password") e.password = t("users.passwordBad");
+        if (f.field === "username") e.username = "users.usernameBad";
+        if (f.field === "fullName") e.fullName = "users.fullNameMax";
+        if (f.field === "password") e.password = "users.passwordBad";
       }
       if (Object.keys(e).length) {
         setErrors(e);
@@ -174,13 +184,13 @@ export function UsersPage() {
         return;
       }
     }
-    setFailure(errorText(t, err));
+    setFailure(err);
     void users.refetch();
   }
 
   async function toggleActive(u: User) {
     setToggling(u.id);
-    setFailure("");
+    setFailure(null);
     try {
       await api(`/api/users/${u.id}`, {
         method: "PATCH",
@@ -188,7 +198,7 @@ export function UsersPage() {
       });
       toast(t("users.saved"));
     } catch (err) {
-      setFailure(errorText(t, err));
+      setFailure(err);
     } finally {
       setToggling("");
       void queryClient.invalidateQueries({ queryKey: ["users"] });
@@ -213,7 +223,7 @@ export function UsersPage() {
           )}
           <Field
             label={`${t("users.username")} *`}
-            error={errors.username}
+            error={errors.username && t(errors.username)}
             hint={editing ? t("users.usernameFixed") : t("users.usernameRule")}
           >
             {(p) => (
@@ -228,7 +238,7 @@ export function UsersPage() {
               />
             )}
           </Field>
-          <Field label={`${t("users.fullName")} *`} error={errors.fullName}>
+          <Field label={`${t("users.fullName")} *`} error={errors.fullName && t(errors.fullName)}>
             {(p) => (
               <TextInput
                 {...p}
@@ -255,7 +265,7 @@ export function UsersPage() {
           {!isSelf && (
             <Field
               label={editing ? t("users.newPassword") : `${t("users.password")} *`}
-              error={errors.password}
+              error={errors.password && t(errors.password)}
               hint={
                 editing
                   ? `${t("users.newPasswordHint")} ${t("users.passwordRule")}`
@@ -275,16 +285,20 @@ export function UsersPage() {
               )}
             </Field>
           )}
-          {failure && (
+          {failure !== null && (
             <div className={s.formAlert}>
-              <Alert kind="err">{failure}</Alert>
+              <Alert kind="err">{errorText(t, failure)}</Alert>
             </div>
           )}
           <div className={s.formActions}>
             <Button type="submit" variant="primary" loading={saving}>
               {saving ? t("common.saving") : t("common.save")}
             </Button>
-            {editing && <Button onClick={reset}>{t("common.cancel")}</Button>}
+            {editing && (
+              <Button onClick={reset} disabled={saving}>
+                {t("common.cancel")}
+              </Button>
+            )}
           </div>
         </form>
       </section>
@@ -330,7 +344,9 @@ export function UsersPage() {
                       </td>
                       <td>
                         <div className={s.actions}>
-                          <Button onClick={() => startEdit(u)}>{t("common.edit")}</Button>
+                          <Button disabled={saving} onClick={() => startEdit(u)}>
+                            {t("common.edit")}
+                          </Button>
                           <Button
                             disabled={!!lock}
                             loading={toggling === u.id}

@@ -19,6 +19,9 @@ $out = Join-Path "backups" $stamp
 $part = Join-Path "backups" ".partial-$stamp"
 $code = 0
 try {
+  # The clock can go back: never write into, or report, a backup that is already there (B-67).
+  if (Test-Path -LiteralPath $out) { throw "$out already exists. Wait a second and try again." }
+  $wasRunning = Invoke-Checked { docker compose ps -q app } # an app that was stopped on purpose stays stopped (B-68)
   New-Item -ItemType Directory $part -ErrorAction Stop | Out-Null
   Write-Host "Stopping app (no writes during the backup)..."
   try {
@@ -30,17 +33,24 @@ try {
     $counts = Get-Sql "SELECT json_build_object('assets',(SELECT count(*) FROM assets),'categories',(SELECT count(*) FROM categories),'users',(SELECT count(*) FROM users))"
     [IO.File]::WriteAllText((Join-Path $root "$part\counts.json"), "$counts`n")
     Invoke-Checked { docker compose run --rm --no-deps -T -v "${root}\${part}:/backup" --entrypoint node app /app/scripts/photos.mjs backup /backup/photo-keys.txt /data/photos /backup }
+    if (Test-Path -LiteralPath $out) { throw "$out appeared during the backup." }
     Move-Item -LiteralPath $part -Destination $out -ErrorAction Stop
     Write-Host "Backup written to $out; rows: $counts"
   } catch {
     Write-Host "Backup FAILED; nothing kept. $_"
     $code = 1
   } finally {
-    if (Test-Path -LiteralPath $part) { Remove-Item -LiteralPath $part -Recurse -Force -Confirm:$false }
+    # The app must start again and the lock must go, whatever happens to the unfinished files (B-66).
+    if (Test-Path -LiteralPath $part) {
+      try { Remove-Item -LiteralPath $part -Recurse -Force -Confirm:$false -ErrorAction Stop }
+      catch { Write-Host "Delete the unfinished folder $part by hand."; $code = 1 }
+    }
     # The finished backup is kept whatever happens from here on.
-    Write-Host "Starting app..."
-    docker compose start app | Out-Null
-    if ($LASTEXITCODE -ne 0) { Write-Host "The app could not be started."; $code = 1 }
+    if ($wasRunning) {
+      Write-Host "Starting app..."
+      docker compose start app | Out-Null
+      if ($LASTEXITCODE -ne 0) { Write-Host "The app could not be started."; $code = 1 }
+    }
   }
   if (Test-Path -LiteralPath $out) {
     # Proposed retention for local use: the last 7 complete backups. Other folders are never touched.
@@ -48,12 +58,16 @@ try {
       $_.Name -match '^\d{8}-\d{6}$' -and -not ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) -and
       (Test-Path -LiteralPath (Join-Path $_.FullName "manifest.json"))
     }
-    $complete | Sort-Object Name | Select-Object -SkipLast 7 | ForEach-Object {
+    # Never the new one, if the clock went back (B-67).
+    $complete | Sort-Object Name | Select-Object -SkipLast 7 | Where-Object { $_.Name -ne $stamp } | ForEach-Object {
       Write-Host "Removing old backup $($_.Name)"
       try { Remove-Item -LiteralPath $_.FullName -Recurse -Force -Confirm:$false -ErrorAction Stop }
       catch { Write-Host "Could not remove $($_.Exception.Message)"; $code = 1 }
     }
   }
+} catch {
+  Write-Host "$_"
+  $code = 1
 } finally {
   Remove-Item -LiteralPath $lock -Force -Confirm:$false
 }

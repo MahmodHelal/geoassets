@@ -1,10 +1,10 @@
 # Test cases v1
 
-Phase 05 · DEC-50, DEC-91 · 2026-12-22 · Results: [test report](TEST_REPORT_v1.md) · Bugs: [bug register](BUG_REGISTER.md)
+Phase 05 · DEC-50, DEC-91 · 2026-12-23 · Results: [test report](TEST_REPORT_v1.md) · Bugs: [bug register](BUG_REGISTER.md)
 
 - One test case for each of the 76 acceptance criteria in [BUSINESS_ANALYSIS_v1](../01-business/BUSINESS_ANALYSIS_v1.md) §7 (TC-01 to TC-76), and one for each quality requirement and delivery check (TC-77 to TC-95).
 - These cases were written after the automated tests, which were built with each task. The steps and data are in the tests; this page says what each one proves.
-- **Evidence** names the test files and how many of their tests cover the criterion. "(E2E)" is a browser test in `apps/web/e2e`; the others are unit or API tests. The links to real tests and their results were checked by a script against the runs of 2026-12-22.
+- **Evidence** names the test files and how many of their tests cover the criterion. "(E2E)" is a browser test in `apps/web/e2e`; the others are unit or API tests. The links to real tests and their results were checked by a script against the runs of 2026-12-22; the browser rows show the runs of 2026-12-23.
 - Unless a row says otherwise: the preconditions are a fresh test database with the test accounts, signed in as Administrator, and the actual result equals the expected one.
 - Priority follows impact × likelihood ([test-engineering.md](../../methodology/references/test-engineering.md)).
 
@@ -18,23 +18,23 @@ Feature → task → test case → bug. Release: v1.0, not released yet.
 
 | Feature | Tasks | Test cases | Bugs |
 |---|---|---|---|
-| F-01 Sign in and sign out | T-05, T-16 | TC-01 to TC-06 | B-04, B-05, B-06, B-08, B-10, B-18, B-39 |
-| F-02 Manage user accounts | T-07, T-23 | TC-07 to TC-15 | B-07, B-09 |
-| F-03 Manage categories | T-08, T-22 | TC-16 to TC-22 | B-19, B-20 |
-| F-04 Register an asset | T-09, T-11, T-19 | TC-23 to TC-31 | B-01, B-03, B-15, B-16, B-32, B-33, B-41 |
-| F-05 Nearby-asset warning | T-10, T-11, T-13, T-19 | TC-32 to TC-39 | B-02, B-34, B-36 |
-| F-06 Edit an asset | T-13, T-19 | TC-40 to TC-45 | B-31, B-41 |
+| F-01 Sign in and sign out | T-05, T-16 | TC-01 to TC-06 | B-04, B-05, B-06, B-08, B-10, B-18, B-39, B-46, B-48, B-49 |
+| F-02 Manage user accounts | T-07, T-23 | TC-07 to TC-15 | B-07, B-09, B-43, B-45, B-47, B-59, B-60 |
+| F-03 Manage categories | T-08, T-22 | TC-16 to TC-22 | B-19, B-20, B-43, B-59, B-64 |
+| F-04 Register an asset | T-09, T-11, T-19 | TC-23 to TC-31 | B-01, B-03, B-15, B-16, B-32, B-33, B-41, B-44, B-50, B-57 |
+| F-05 Nearby-asset warning | T-10, T-11, T-13, T-19 | TC-32 to TC-39 | B-02, B-34, B-36, B-65 |
+| F-06 Edit an asset | T-13, T-19 | TC-40 to TC-45 | B-31, B-41, B-50 |
 | F-07 Delete an asset | T-13, T-18 | TC-46 to TC-49 | B-35 |
-| F-08 Asset map | T-12, T-17 | TC-50 to TC-53 | B-11, B-17, B-22, B-29 |
+| F-08 Asset map | T-12, T-17 | TC-50 to TC-53 | B-11, B-17, B-22, B-29, B-51, B-55, B-56 |
 | F-09 Asset list | T-12, T-17 | TC-54 to TC-55 | B-11, B-12 |
-| F-10 Search and filters | T-12, T-17 | TC-56 to TC-62 | B-26, B-27, B-29 |
+| F-10 Search and filters | T-12, T-17 | TC-56 to TC-62 | B-26, B-27, B-29, B-52, B-53, B-54, B-55, B-57 |
 | F-11 Asset details | T-12, T-18 | TC-63 to TC-64 | B-13, B-14, B-35, B-41 |
-| F-12 Dashboard | T-14, T-21 | TC-65 to TC-67 | B-23 |
-| F-13 Language and direction | T-15 | TC-68 to TC-71 | B-26, B-27, B-20, B-21 |
+| F-12 Dashboard | T-14, T-21 | TC-65 to TC-67 | B-23, B-58, B-63 |
+| F-13 Language and direction | T-15 | TC-68 to TC-71 | B-26, B-27, B-20, B-21, B-61 |
 | F-14 Use the device location (Could) | T-20 | TC-72 to TC-75 | B-31 |
 | F-15 Take the photo with the camera (Could) | T-20 | TC-76 | none |
 
-B-24, B-25, B-28, B-30, B-37, B-38, B-40 and B-42 belong to TC-88, TC-90 and TC-92 (delivery).
+B-24, B-25, B-28, B-30, B-37, B-38, B-40, B-42, B-62 and B-66 to B-69 belong to TC-88, TC-90 and TC-92 (delivery).
 
 ## Test cases
 ### F-01 Sign in and sign out (priority: High)
@@ -193,9 +193,9 @@ B-24, B-25, B-28, B-30, B-37, B-38, B-40 and B-42 belong to TC-88, TC-90 and TC-
 | ID | NFR | Condition | Expected | Evidence | Status |
 |---|---|---|---|---|---|
 | TC-77 | NFR-01, NFR-02 | 10,000 assets, 50 accounts, desktop and simulated Fast 4G phone | Pages within 3 s, search within 2 s | [Performance report](perf-2026-12-22.md) | Passed |
-| TC-78 | NFR-03 | Full E2E suite on installed Microsoft Edge 159 | No failure | 205 passed, 1 skipped by design | Passed |
-| TC-79 | NFR-03 | Full E2E suite on installed Google Chrome 159 | No failure | 205 passed, 1 skipped by design | Passed |
-| TC-80 | NFR-03 | E2E suite on installed Mozilla Firefox 160, desktop size | No failure | 95 passed, 8 not run: the test tool cannot do them on Firefox ([why](TEST_REPORT_v1.md#browsers)) | Passed with gap |
+| TC-78 | NFR-03 | Full E2E suite on installed Microsoft Edge 159 | No failure | 266 passed, 4 skipped by design | Passed |
+| TC-79 | NFR-03 | Full E2E suite on installed Google Chrome 159 | No failure | 266 passed, 4 skipped by design | Passed |
+| TC-80 | NFR-03 | E2E suite on installed Mozilla Firefox 160, desktop size | No failure | 119 passed, 16 not run: the test tool cannot do them on Firefox ([why](TEST_REPORT_v1.md#browsers)) | Passed with gap |
 | TC-81 | NFR-03 | Safari | No failure | Needs an Apple device | **Not run** |
 | TC-82 | NFR-04 | Main flows at 390×844 with touch | An Administrator can register and manage assets | `flows`, `register`, `users`, `categories` (E2E), phone size, emulated in Edge and Chrome | Passed |
 | TC-83 | NFR-06 | axe WCAG 2.1 A/AA on every screen, both languages; keyboard only sign-in, register, search and select | No serious or critical finding | `a11y`, `shell`, `register` (E2E) | Passed |

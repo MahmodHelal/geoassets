@@ -5,10 +5,12 @@ import { DashboardPage } from "../features/dashboard/DashboardPage.tsx";
 import { SignInPage } from "../features/auth/SignInPage.tsx";
 import { Shell } from "../features/shell/Shell.tsx";
 import { UsersPage } from "../features/users/UsersPage.tsx";
-import { onUnauthenticated } from "./api.ts";
-import { RequireAdmin, RequireAuth, signInPath } from "./auth.tsx";
+import { keepDraft } from "../features/assets/draft.ts";
+import { onForbidden, onUnauthenticated } from "./api.ts";
+import { meKey, RequireAdmin, RequireAuth, signInPath } from "./auth.tsx";
 import { NotFound } from "./pages.tsx";
 import { queryClient } from "./query.ts";
+import { onOtherTabs } from "./session.ts";
 
 const devRoutes: RouteObject[] = import.meta.env.DEV
   ? [
@@ -49,11 +51,16 @@ export const routes: RouteObject[] = [
 export function createRouter() {
   const router = createBrowserRouter(routes);
   // PS §9: a 401 on any call (session ended or account deactivated) → sign-in, then back here.
-  onUnauthenticated(() => {
+  const endSession = () => {
     const { pathname, search } = router.state.location;
     if (pathname === "/signin") return;
+    keepDraft();
     queryClient.clear();
     void router.navigate(signInPath(pathname + search, true), { replace: true });
-  });
+  };
+  onUnauthenticated(endSession);
+  onOtherTabs(queryClient, endSession);
+  // B-47: refused as a Viewer → read the role again, so the screens match it (BRL-23).
+  onForbidden(() => void queryClient.invalidateQueries({ queryKey: meKey }));
   return router;
 }

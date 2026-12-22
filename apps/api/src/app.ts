@@ -71,6 +71,9 @@ export const modules: AppModule[] = [
   dashboardModule,
 ];
 
+/** B-65: room to acknowledge every asset of the approved load (10,000 ids of 39 bytes, PS §11). */
+const MAX_FIELD_BYTES = 512 * 1024;
+
 export type BuildOptions = {
   db?: Kysely<DB>;
   modules?: AppModule[];
@@ -103,9 +106,15 @@ export async function buildApp(config: Config, options: BuildOptions = {}) {
   app.setSerializerCompiler(serializerCompiler);
 
   await app.register(cookie); // before the access hook, which reads the session cookie
-  // ADR-011: one photo of at most 5,242,880 bytes plus small text fields (≈ 6 MB per request at most).
+  // ADR-011: one photo of at most 5,242,880 bytes plus the text fields (≈ 6 MB per request at most).
   await app.register(multipart, {
-    limits: { fileSize: MAX_PHOTO_BYTES, files: 1, fields: 2, fieldSize: 65_536, parts: 3 },
+    limits: {
+      fileSize: MAX_PHOTO_BYTES,
+      files: 1,
+      fields: 2,
+      fieldSize: MAX_FIELD_BYTES,
+      parts: 3,
+    },
   });
   if (options.reconcilePhotos) {
     let timer: NodeJS.Timeout | undefined;

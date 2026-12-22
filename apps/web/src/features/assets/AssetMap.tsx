@@ -32,14 +32,33 @@ const KINGDOM: [[number, number], [number, number]] = [
  * Leaflet ignores a move asked for during its zoom animation, so the map stayed on the previous
  * results (B-29). The move waits for the end of that zoom. Returns the effect's clean-up.
  */
-function moveWhenStill(map: LeafletMap, move: () => void) {
+function moveWhenStill(map: LeafletMap, move: () => void): (() => void) | undefined {
+  // B-55: the phone's list hides the map. Without a size nothing can be fitted, so the move waits
+  // until the map is shown again (AutoResize → "resize").
+  if (!map.getContainer().clientWidth) {
+    let stop: (() => void) | undefined;
+    const shown = () => {
+      if (!map.getContainer().clientWidth) return;
+      map.off("resize", shown);
+      stop = moveWhenStill(map, move);
+    };
+    map.on("resize", shown);
+    return () => {
+      map.off("resize", shown);
+      stop?.();
+    };
+  }
   if (!(map as unknown as { _animatingZoom?: boolean })._animatingZoom) {
     move();
     return undefined;
   }
-  map.once("zoomend", move);
+  // Asked again when the zoom ends: the map can have been hidden meanwhile.
+  let stop: (() => void) | undefined;
+  const still = () => void (stop = moveWhenStill(map, move));
+  map.once("zoomend", still);
   return () => {
-    map.off("zoomend", move);
+    map.off("zoomend", still);
+    stop?.();
   };
 }
 
@@ -122,8 +141,11 @@ function Markers({
     if (markers.length) g.addLayers(markers);
     else ready.current?.(items);
     // A selected asset inside a cluster: open the cluster so its marker is visible.
-    if (selectedMarker) g.zoomToShowLayer(selectedMarker as never, () => {});
-  }, [items, selectedId, t]);
+    if (!selectedMarker) return;
+    const target = selectedMarker;
+    if (map.getContainer().clientWidth) g.zoomToShowLayer(target as never, () => {});
+    else return moveWhenStill(map, () => g.zoomToShowLayer(target as never, () => {}));
+  }, [map, items, selectedId, t]);
 
   // Fit to the results when the result set changes (FD F-08).
   const ids = items.map((a) => a.id).join(",");

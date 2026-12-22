@@ -19,6 +19,8 @@ export type ApiOptions = {
   form?: FormData;
   headers?: Record<string, string>;
   signal?: AbortSignal;
+  /** The HTTP status of an answer, for calls where 200 and 201 mean different things. */
+  onStatus?: (status: number) => void;
 };
 
 type Fetch = (url: string, init: RequestInit) => Promise<Response>;
@@ -26,7 +28,8 @@ type Fetch = (url: string, init: RequestInit) => Promise<Response>;
 export function createApi({
   fetchImpl = (url, init) => fetch(url, init),
   onUnauthenticated = () => {},
-}: { fetchImpl?: Fetch; onUnauthenticated?: () => void } = {}) {
+  onForbidden = () => {},
+}: { fetchImpl?: Fetch; onUnauthenticated?: () => void; onForbidden?: () => void } = {}) {
   return async function api<T = unknown>(path: string, options: ApiOptions = {}): Promise<T> {
     const headers = new Headers(options.headers);
     let body: BodyInit | undefined;
@@ -49,6 +52,7 @@ export function createApi({
       if (e instanceof DOMException && e.name === "AbortError") throw e;
       throw new ApiError(0, "network");
     }
+    options.onStatus?.(res.status);
     if (res.status === 204) return undefined as T;
     const type = res.headers.get("content-type") ?? "";
     const data: unknown = type.includes("json") ? await res.json() : undefined;
@@ -56,6 +60,7 @@ export function createApi({
     const problem = (data ?? {}) as Record<string, unknown>;
     const code = typeof problem.code === "string" ? problem.code : `http_${res.status}`;
     if (res.status === 401 && code === "unauthenticated") onUnauthenticated();
+    if (res.status === 403 && code === "forbidden") onForbidden();
     throw new ApiError(res.status, code, problem);
   };
 }

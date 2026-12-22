@@ -13,7 +13,8 @@ export const meKey = ["me"] as const;
 export function useMe() {
   return useQuery({
     queryKey: meKey,
-    queryFn: () => api<Me>("/api/auth/me"),
+    // The signal lets a sign-in give up an older check that is still under way (B-49).
+    queryFn: ({ signal }) => api<Me>("/api/auth/me", { signal }),
     retry: false,
     staleTime: 60_000,
   });

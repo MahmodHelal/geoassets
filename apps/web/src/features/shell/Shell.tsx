@@ -4,8 +4,12 @@ import { useTranslation } from "react-i18next";
 import { NavLink, Outlet, useNavigate } from "react-router";
 import { api } from "../../app/api.ts";
 import { useMe } from "../../app/auth.tsx";
+import { tellOtherTabs } from "../../app/session.ts";
 import { Brand } from "../../components/Brand.tsx";
 import { Button } from "../../components/Button.tsx";
+import { useToast } from "../../components/Toast.tsx";
+import { ApiError } from "../../shared/api.ts";
+import { errorText } from "../../shared/errors.ts";
 import { LangSwitch } from "./LangSwitch.tsx";
 import s from "./shell.module.css";
 
@@ -43,12 +47,20 @@ export function Shell() {
   const me = useMe().data;
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const toast = useToast();
   const items = ["assets", "dashboard", ...(me?.role === "admin" ? ["categories", "users"] : [])];
   const signOut = useMutation({
     mutationFn: () => api("/api/auth/logout", { method: "POST" }),
-    onSettled: () => {
+    onSuccess: () => {
+      tellOtherTabs(null);
       queryClient.clear();
       void navigate("/signin", { replace: true });
+    },
+    // B-48: the session is still open. A 401 means that it had already ended: this tab goes to
+    // sign-in by itself, and the other tabs are told.
+    onError: (e) => {
+      if (e instanceof ApiError && e.status === 401) tellOtherTabs(null);
+      else toast(errorText(t, e));
     },
   });
   const links = (withIcons: boolean) =>

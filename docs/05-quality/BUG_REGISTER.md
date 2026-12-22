@@ -3,20 +3,20 @@
 Phase 05 · DEC-50, DEC-91 · 2026-12-22 · Prepared by Claude.
 
 **Read this first**
-- B-01 to B-25 and B-28 were **found and fixed during Phase 04** (B-26, B-27 and B-29 to B-42 were found and fixed in Phase 05). They are recorded here afterwards, from the PRs, the T-05 review and the time log. They were not logged as bugs when found.
+- B-01 to B-25 and B-28 were **found and fixed during Phase 04** (B-26, B-27 and B-29 to B-69 were found and fixed in Phase 05). They are recorded here afterwards, from the PRs, the T-05 review and the time log. They were not logged as bugs when found.
 - Severities follow [test-engineering.md](../../methodology/references/test-engineering.md) §5. Except for B-04 to B-10 (set by the Codex review), they are **Claude's proposal and need the Human Owner's review**.
 - No GitHub issue was created for any of them.
-- "Retest" names what proves the fix. All named tests passed in the run of 2026-12-22 ([test report](TEST_REPORT_v1.md)). Where no test guards the exact defect, it says so.
+- "Retest" names what proves the fix. All named tests passed in the run of 2026-12-23 ([test report](TEST_REPORT_v1.md)). Where no test guards the exact defect, it says so.
 - Mistakes in the tests or in measuring scripts are not listed: they were never product defects.
 
 ## Summary
 | Severity | Open | Closed | Total |
 |---|---|---|---|
 | Critical | 0 | 0 | 0 |
-| High | 0 | 9 | 9 |
-| Medium | 0 | 23 | 23 |
-| Low | 0 | 10 | 10 |
-| **Total** | 0 | 42 | 42 |
+| High | 0 | 13 | 13 |
+| Medium | 0 | 38 | 38 |
+| Low | 0 | 18 | 18 |
+| **Total** | 0 | 69 | 69 |
 
 ## Open
 None.
@@ -66,10 +66,39 @@ None.
 | B-40 | Medium | NFR-13 | Two backups at once could mix data; a failed clean-up deleted the new backup (Bash); a failed restart was reported as success (PowerShell); a private backup folder could not be checked on Linux | Codex review | Lock, temporary folder, clear exit codes, PR #34 | Drill: "B-40" for the lock and a failed backup, "B-38" for the private folder in CI. No test for a failed clean-up or restart |
 | B-41 | Medium | F-04, F-06, F-11 | Rare failures at the moment of saving: a lost database connection deleted a saved photo; a clean-up error or a deleted category gave a general error; a photo being replaced failed to load; the answer could hold the next user's edit | Codex review | PR #34 | `save-races`: "B-41" ×5 |
 | B-42 | Low | NFR-12 | The README's development steps did not start the API; the health answer lacked `db` | Codex review | PR #34 | `health`; steps run once by hand |
+| B-43 | High | F-02, F-03 | While one account was being saved, another could be opened; a late refusal then put the first one's input on the second | Codex review, 2026-12-23 | The other rows and Cancel wait until the save ends, PR #36 | `second-review` (E2E): "B-43" ×2 |
+| B-44 | High | F-04 | After a lost answer, saving again overwrote what another Administrator had changed meanwhile (caused by the fix for B-33) | Codex review, 2026-12-23 | Only this user's own changes are sent, and the other edit is shown first, PR #36 | `second-review` (E2E): "B-44" ×5 (4 not on Firefox); `assetForm` (unit) |
+| B-45 | Medium | F-02 | A password reset under way went on after someone else had signed in on the same browser | Codex review, 2026-12-23 | The second step runs only for the user who started it, PR #36 | `second-review` (E2E): "B-45" |
+| B-46 | High | F-01 | Signing out in one tab left account data on the screen in another tab | Codex review, 2026-12-23 | The tabs tell each other about sign-in and sign-out, PR #36 | `second-review` (E2E): "B-46" ×3 (1 not on Firefox) |
+| B-47 | Medium | F-02 | An Administrator who was made Viewer kept the Users screen. The server refused every change | Codex review, 2026-12-23 | A refusal reads the role again and closes the screen or form, PR #36 | `second-review` (E2E): "B-47" ×2 |
+| B-48 | Medium | F-01 | A sign-out that did not reach the server looked successful, but the session was still open | Codex review, 2026-12-23 | The user stays and sees a message, PR #36 | `second-review` (E2E): "B-48" |
+| B-49 | Medium | F-01 | A slow first session check could throw the user out right after signing in | Codex review, 2026-12-23 | Signing in cancels the older check, PR #36 | `second-review` (E2E): "B-49" |
+| B-50 | Medium | F-04, F-06, NFR-09 | When the session ended, the input of an open form was lost | Codex review, 2026-12-23 | The form comes back after sign-in, for the same user only; nothing is stored in the browser, PR #36 | `second-review` (E2E): "B-50" ×2 |
+| B-51 | Medium | F-08 | While assets were loading or could not be loaded, the page drew itself again without end | Codex review, 2026-12-23 | Fixed empty list, PR #36 | `second-review` (E2E): "B-51" |
+| B-52 | Medium | F-10 | A filter chosen right after typing a search was dropped | Codex review, 2026-12-23 | The search is added to the current filters, PR #36 | `second-review` (E2E): "B-52" |
+| B-53 | Medium | F-10 | The Assets link cleared the results but not the search box and dates | Codex review, 2026-12-23 | The controls follow the address, PR #36 | `second-review` (E2E): "B-53" ×2 |
+| B-54 | Medium | F-10 | A link with an impossible date crashed the page; the year 0000 gave a server error | Codex review, 2026-12-23 | Such dates are ignored in links and refused in the field and the API, PR #36 | `second-review` (E2E): "B-54" ×2; `filters`, `second-review` (API) |
+| B-55 | Medium | F-08, F-10 | Phone: after filtering in the list, the map opened on an area without the results | Codex review, 2026-12-23 | The map moves when it is shown again, PR #36 | `second-review` (E2E): "B-55", phone |
+| B-56 | Medium | F-08 | Phone: when assets could not be loaded, the map said that nothing matched | Codex review, 2026-12-23 | The error and a retry are shown on the map, PR #36 | `second-review` (E2E): "B-56", phone |
+| B-57 | Medium | F-04, F-10 | A new asset that did not match the current filters was not on the map after saving | Codex review, 2026-12-23 | Only the filters that hide it are removed, PR #36 | `second-review` (E2E): "B-57"; `filters` (unit) |
+| B-58 | Medium | F-12 | A category added by someone else had no name on the dashboard | Codex review, 2026-12-23 | Names are read again together with the counts, PR #36 | `second-review` (E2E): "B-58" ×2 (1 not on Firefox) |
+| B-59 | Low | F-02, F-03 | Names of 100 characters were refused or cut when they held an emoji | Codex review, 2026-12-23 | Counted as the server counts, PR #36 | `second-review` (E2E): "B-59" |
+| B-60 | Low | F-02 | A space at the start of a new username was removed without a word | Codex review, 2026-12-23 | Refused with a message (AC-02.9), PR #36 | `second-review` (E2E): "B-60" |
+| B-61 | Low | F-13 | Error messages already shown stayed in the old language after switching | Codex review, 2026-12-23 | Translated when shown, PR #36 | `second-review` (E2E): "B-61" ×2 |
+| B-62 | High | NFR-13 | If the check "is the system empty?" itself failed, the restore went on and deleted the data (Bash). A half-built database with data also counted as empty (both shells) | Codex review, 2026-12-23 | An unclear answer stops the restore; every table that exists is counted, PR #36 | Drill: "B-62"; the half-built case in both shells |
+| B-63 | Low | F-12 | While others were saving, the two dashboard breakdowns could disagree | Codex review, 2026-12-23 | Both are counted at one moment, PR #36 | `second-review` (API): "B-63" |
+| B-64 | Medium | F-03 | Renaming a category that was deleted at the same moment gave a server error although the rename was stored | Codex review, 2026-12-23 | The answer is read together with the change, PR #36 | `second-review` (API): "B-64" |
+| B-65 | Low | F-05 | "Save anyway" failed with about 1,700 or more nearby assets | Codex review, 2026-12-23 | Room for all 10,000 assets, PR #36 | `second-review` (API): "B-65" |
+| B-66 | Medium | NFR-13 | A failed clean-up after a backup left the app stopped and the lock behind | Codex review, 2026-12-23 | The restart and the unlock always run, PR #36 | Drill: "B-66", Bash |
+| B-67 | Low | NFR-13 | With the clock set back, a backup could go into an older one, or the new backup could be removed as the oldest | Codex review, 2026-12-23 | Refused if the name exists; the new one is never removed, PR #36 | Drill: "B-67", Bash |
+| B-68 | Low | NFR-13 | A refused restore started an app that had been stopped on purpose | Codex review, 2026-12-23 | Only an app that was running is started again, PR #36 | Drill: "B-68", both shells |
+| B-69 | Low | NFR-01 | The sample data command reported accounts that it had not created when the names were taken | Codex review, 2026-12-23 | Refused before anything is written, PR #36 | `second-review` (API): "B-69" |
 
-Closed means fixed with the retest shown; the regression check is the full suite of 2026-12-22. B-14, B-17, B-18 and B-20 have no test for the exact defect, so a repeat could go unnoticed.
+Closed means fixed with the retest shown; the regression check is the full suite of 2026-12-23. B-14, B-17, B-18 and B-20 have no test for the exact defect, so a repeat could go unnoticed.
 
-"Drill" is [delivery-drill.sh](../../scripts/test/delivery-drill.sh). The [Codex review](CODEX_REVIEW_2026-12-22.md) has the details of B-30 to B-42.
+"Drill" is [delivery-drill.sh](../../scripts/test/delivery-drill.sh). The [Codex review](CODEX_REVIEW_2026-12-22.md) has the details of B-30 to B-42, the [second review](CODEX_REVIEW_2026-12-23.md) those of B-43 to B-69.
+
+The tests for B-43 to B-61 and B-63 to B-65 and B-69 were seen failing before the fix. The drill steps for B-62 and B-66 to B-68 were written with the fixes and were not run on the old scripts.
 
 ## Notes (not bugs)
 - **B-39 on Windows and macOS:** Docker Desktop hides the address of devices on the network, so the app cannot tell them apart there and the 100 failed sign-ins are still counted together. The limit of 5 per username is not affected. Accepted for v1.0 (DEC-98).

@@ -23,20 +23,26 @@ export const dashboardModule: AppModule = (api, { db }) => {
       },
     },
     async () => {
-      const active = activeAssets(db).select(["category_id", "status"]).as("a");
-      const [byCategory, statusRows] = await Promise.all([
-        db
-          .selectFrom("categories as c")
-          .leftJoin(active, "a.category_id", "c.id")
-          .select(["c.id as categoryId", sql<number>`count(a.category_id)::int`.as("count")])
-          .groupBy("c.id")
-          .orderBy("c.created_at")
-          .execute(),
-        activeAssets(db)
-          .select(["status", sql<number>`count(*)::int`.as("count")])
-          .groupBy("status")
-          .execute(),
-      ]);
+      // One snapshot for both counts, so they agree while others are saving (BRL-18, B-63).
+      const { byCategory, statusRows } = await db
+        .transaction()
+        .setIsolationLevel("repeatable read")
+        .execute(async (trx) => {
+          const active = activeAssets(trx).select(["category_id", "status"]).as("a");
+          return {
+            byCategory: await trx
+              .selectFrom("categories as c")
+              .leftJoin(active, "a.category_id", "c.id")
+              .select(["c.id as categoryId", sql<number>`count(a.category_id)::int`.as("count")])
+              .groupBy("c.id")
+              .orderBy("c.created_at")
+              .execute(),
+            statusRows: await activeAssets(trx)
+              .select(["status", sql<number>`count(*)::int`.as("count")])
+              .groupBy("status")
+              .execute(),
+          };
+        });
       const counted = new Map(statusRows.map((r) => [r.status, r.count]));
       const byStatus = assetStatuses.map((status) => ({ status, count: counted.get(status) ?? 0 }));
       return { total: byStatus.reduce((n, s) => n + s.count, 0), byCategory, byStatus };

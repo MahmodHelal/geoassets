@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Navigate, useNavigate, useSearchParams } from "react-router";
 import { api } from "../../app/api.ts";
 import { meKey, useMe, type Me } from "../../app/auth.tsx";
+import { tellOtherTabs } from "../../app/session.ts";
 import { Brand } from "../../components/Brand.tsx";
 import { Button } from "../../components/Button.tsx";
 import { Alert } from "../../components/Feedback.tsx";
@@ -31,10 +32,14 @@ export function SignInPage() {
   const passwordRef = useRef<HTMLInputElement>(null);
 
   const login = useMutation({
-    mutationFn: (body: { username: string; password: string }) =>
-      api<{ user: Me }>("/api/auth/login", { method: "POST", json: body }),
+    mutationFn: async (body: { username: string; password: string }) => {
+      // B-49: a late "not signed in" answer to the first check must not end the new session.
+      await queryClient.cancelQueries({ queryKey: meKey });
+      return api<{ user: Me }>("/api/auth/login", { method: "POST", json: body });
+    },
     onSuccess: ({ user }) => {
       queryClient.setQueryData(meKey, user);
+      tellOtherTabs(user.id);
       void navigate(next, { replace: true });
     },
     onError: () => setPassword(""),

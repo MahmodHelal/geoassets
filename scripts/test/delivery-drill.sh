@@ -51,6 +51,71 @@ backup || bad "backup with a photo"
 ok "B-37 retention keeps 7 complete backups and touches nothing else"
 good="$(latest)"
 
+# B-68: an app that was stopped on purpose stays stopped after a refused restore and after a backup.
+dc stop app >/dev/null 2>&1
+cp "$good/photos/$photo" photo.ok; echo broken >"$good/photos/$photo"
+if restore "$good"; then bad "a damaged photo was not noticed"; fi
+cp photo.ok "$good/photos/$photo"
+[ -z "$(dc ps -q app)" ] || bad "the refused restore started the app"
+sleep 1
+backup || bad "backup while the app is stopped"
+[ -z "$(dc ps -q app)" ] || bad "the backup started the app"
+dc up -d --no-build --wait app >/dev/null 2>&1
+good="$(latest)"
+ok "B-68 a stopped app stays stopped"
+
+# B-62: a half-built database (no assets table) that holds data is not empty either.
+dc exec -T app sh -c "mv /data/photos/$photo /tmp/$photo"
+q "ALTER TABLE assets RENAME TO assets_away" >/dev/null
+if restore "$good"; then bad "a half-built system with data was replaced"; fi
+[ "$(q "SELECT count(*) FROM categories")" = 2 ] || bad "the data of a half-built system was deleted"
+q "ALTER TABLE assets_away RENAME TO assets" >/dev/null
+dc exec -T app sh -c "mv /tmp/$photo /data/photos/$photo"
+ok "B-62 restore refuses a half-built system that has data"
+
+# B-62, B-66, B-67 need commands that fail at one exact moment: a fake docker and date in front of the
+# real ones. Bash only; the PowerShell scripts stop on every failed command (throw).
+if [ "$kind" = bash ]; then
+  mkdir -p fake
+  real="$(command -v docker)"
+  cat >fake/docker <<FAKE
+#!/usr/bin/env bash
+if [ -n "\${FAIL_ON:-}" ] && [[ "\$*" == *"\$FAIL_ON"* ]]; then echo "simulated failure" >&2; exit 1; fi
+exec "$real" "\$@"
+FAKE
+  printf '#!/usr/bin/env bash\necho "$FIXED_DATE"\n' >fake/date
+  chmod +x fake/docker fake/date
+  q "UPDATE assets SET photo_key=NULL, photo_type=NULL" >/dev/null
+  dc exec -T app sh -c "mv /data/photos/$photo /tmp/$photo"
+  for question in "FROM pg_database" "query_to_xml"; do
+    if FAIL_ON="$question" PATH="$PWD/fake:$PATH" restore "$good"; then bad "a failed check did not stop the restore"; fi
+    [ "$(counts)" = 2/1 ] || bad "a failed check let the restore delete the data"
+  done
+  dc exec -T app sh -c "mv /tmp/$photo /data/photos/$photo"
+  q "UPDATE assets SET photo_key='$photo', photo_type='image/jpeg'" >/dev/null
+  ok "B-62 the restore stops when it cannot find out whether the system is empty"
+
+  if FAIL_ON="ps -q app" PATH="$PWD/fake:$PATH" restore "$good"; then bad "a restore without an answer from Docker went on"; fi
+  [ ! -e backups/.lock ] || bad "the failed start of a restore left the lock"
+  printf '#!/usr/bin/env bash\nif [[ "$*" == *.partial-* ]]; then exit 1; fi\nexec /usr/bin/rm "$@"\n' >fake/rm
+  chmod +x fake/rm
+  mv fake/date fake/date.off
+  if FAIL_ON="pg_dump" PATH="$PWD/fake:$PATH" backup; then bad "a failed dump was reported as success"; fi
+  dc ps app --format '{{.State}}' | grep -q running || bad "the app was left stopped after a failed clean-up"
+  [ ! -e backups/.lock ] || bad "the failed clean-up left the lock"
+  rm -rf backups/.partial-* fake/rm
+  mv fake/date.off fake/date
+  ok "B-66 a failure never leaves the app stopped or the lock behind"
+
+  before="$(cat "$good/db.dump" | wc -c)/$(ls -A "$good" | wc -l)"
+  if FIXED_DATE="${good##*/}" PATH="$PWD/fake:$PATH" backup; then bad "a backup with the time of an older one was accepted"; fi
+  [ "$(cat "$good/db.dump" | wc -c)/$(ls -A "$good" | wc -l)" = "$before" ] || bad "the older backup was changed"
+  FIXED_DATE=20250101-000000 PATH="$PWD/fake:$PATH" backup || bad "backup with the clock set back"
+  [ -f backups/20250101-000000/db.dump ] || bad "the backup just written was removed as the oldest"
+  rm -rf backups/20250101-000000
+  ok "B-67 a backup never goes into one that exists, and the new one is never removed"
+fi
+
 # B-40: one at a time; a failed backup leaves nothing behind and the app running.
 mkdir backups/.lock
 if backup; then bad "a second backup was not refused"; fi

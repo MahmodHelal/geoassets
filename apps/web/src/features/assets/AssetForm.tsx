@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../../app/api.ts";
+import { currentUserId } from "../../app/session.ts";
 import { Button } from "../../components/Button.tsx";
 import { Alert } from "../../components/Feedback.tsx";
 import { Field, Select, TextArea, TextInput } from "../../components/Field.tsx";
@@ -18,7 +19,7 @@ import {
   emptyValues,
   fieldOf,
   nearbyKey,
-  patchData,
+  ownChanges,
   roundPoint,
   validate,
   valuesFrom,
@@ -28,7 +29,11 @@ import {
   type Point,
 } from "./assetForm.ts";
 import type { Category } from "./data.ts";
+import { setLiveDraft, type Draft } from "./draft.ts";
 import s from "./assets.module.css";
+
+/** A photo was chosen in an earlier attempt, so having none now means that the user removed it. */
+const wasSent = (attempts: FormValues[]) => attempts.some((x) => x.photo);
 
 type Nearby = {
   id: string;
@@ -47,6 +52,7 @@ type GpsFailure = "denied" | "timeout" | "unavailable";
  */
 export function AssetForm({
   asset,
+  draft,
   point,
   categories,
   categoryName,
@@ -56,6 +62,8 @@ export function AssetForm({
   onSaved,
 }: {
   asset?: AssetDetail;
+  /** The input of a form that was open when the session ended (B-50). */
+  draft?: Draft;
   point: Point | null;
   categories: Category[];
   categoryName: (id: string) => string;
@@ -63,16 +71,16 @@ export function AssetForm({
   /** F-14: a point from the device location, placed like a map pick (still movable). */
   onLocate: (p: Point) => void;
   onClose: () => void;
-  onSaved: (id: string) => void;
+  onSaved: (saved: AssetDetail) => void;
 }) {
   const { t } = useTranslation();
   const toast = useToast();
   const queryClient = useQueryClient();
   const formRef = useRef<HTMLFormElement>(null);
   // BRL-20: one key per opened form, reused by every retry of this registration.
-  const [idempotencyKey] = useState(() => crypto.randomUUID());
-  const [values, setValues] = useState<FormValues>(() =>
-    asset ? valuesFrom(asset) : emptyValues(),
+  const [idempotencyKey] = useState(() => draft?.idempotencyKey ?? crypto.randomUUID());
+  const [values, setValues] = useState<FormValues>(
+    () => draft?.values ?? (asset ? valuesFrom(asset) : emptyValues()),
   );
   const [errors, setErrors] = useState<FieldErrors>({});
   const [failure, setFailure] = useState<string | null>(null);
@@ -160,45 +168,79 @@ export function AssetForm({
   if (nearby && nearby.key !== nearbyKey(v)) setNearby(null);
   const warning = nearby?.items ?? null;
 
-  // B-33: the photos sent by earlier attempts of this registration whose answer may be lost.
-  const sentPhotos = useRef<(File | null)[]>([]);
+  // B-33, B-44: what the form started from and what every attempt sent; their answers may be lost.
+  const [sent] = useState<FormValues[]>(
+    () =>
+      draft?.sent ??
+      (asset
+        ? [
+            {
+              ...valuesFrom(asset),
+              point: { latitude: asset.latitude, longitude: asset.longitude },
+            },
+          ]
+        : []),
+  );
+  // B-44: an earlier attempt registered the asset, and it was edited since: saving is an edit now.
+  const [registered, setRegistered] = useState(false);
+
+  // B-50: the form reports its input, so it can be given back if the session ends.
+  const [userId] = useState(() => currentUserId(queryClient));
+  useEffect(() => {
+    if (userId) setLiveDraft({ userId, asset, values: v, idempotencyKey, sent });
+  });
+  useEffect(() => () => setLiveDraft(null), []);
+  /** B-45: false once this browser is signed in as someone else, or signed out. */
+  const sameUser = () => currentUserId(queryClient) === userId;
 
   /**
-   * Registers the asset. A retry gets the asset that an earlier attempt already stored (ADR-009 §2);
-   * what the user changed since then is saved on that asset instead of being dropped (B-33).
+   * Registers the asset. A retry gets the asset that an earlier attempt already stored (ADR-009 §2).
+   * What the user changed since then is saved on that asset (B-33), but when it has been edited
+   * meanwhile, the user sees that first and decides, as in any other edit (B-44, DEC-80).
    */
-  async function register(acknowledged?: string[]) {
-    const retry = sentPhotos.current.length > 0;
-    const samePhoto = sentPhotos.current.every((p) => p === v.photo);
-    sentPhotos.current.push(v.photo);
+  async function register(acknowledged?: string[]): Promise<AssetDetail | null> {
+    const earlier = [...sent];
+    sent.push(v);
     const form = new FormData();
     form.append("data", JSON.stringify(createData(v, acknowledged)));
     if (v.photo) form.append("photo", v.photo);
+    let status = 0;
     const { asset: stored } = await api<{ asset: AssetDetail }>("/api/assets", {
       method: "POST",
       form,
       headers: { "Idempotency-Key": idempotencyKey },
+      onStatus: (s) => (status = s),
     }).catch((e: unknown) => {
-      // A refusal answers that no attempt is stored, so there is nothing to compare with later.
-      if (e instanceof ApiError && e.status >= 400 && e.status < 500) sentPhotos.current = [];
+      // These two are answered only when no attempt is stored: nothing to compare with later.
+      if (e instanceof ApiError && ["nearby_assets", "outside_boundary"].includes(e.code))
+        sent.length = 0;
       throw e;
     });
-    if (!retry) return stored;
-    const notes = v.notes.trim() ? v.notes : "";
-    const changes = patchData(
+    if (status === 201) return stored; // this attempt registered it
+    const own = ownChanges(
       stored,
-      { ...v, notes, removePhoto: !v.photo },
-      stored.version,
+      earlier,
+      { ...v, removePhoto: !v.photo && wasSent(earlier) },
       acknowledged,
     );
-    const newPhoto = v.photo && (!samePhoto || !stored.hasPhoto) ? v.photo : null;
-    const changed = Object.keys(changes).some(
-      (k) => k !== "version" && k !== "acknowledgedNearbyIds",
-    );
-    return changed || newPhoto ? patch(stored.id, changes, newPhoto) : stored;
+    if (own.isEmpty) return stored;
+    if (stored.version === 1) return patch(stored.id, own.data, own.photo);
+    setRegistered(true);
+    setCurrent(stored);
+    return null;
+  }
+
+  /** Saves this user's changes on `base`, the newest version the form knows. */
+  function edit(base: AssetDetail, acknowledged?: string[]) {
+    const earlier = [...sent];
+    sent.push(v);
+    const removePhoto = asset ? v.removePhoto : !v.photo && wasSent(earlier);
+    const own = ownChanges(base, earlier, { ...v, removePhoto }, acknowledged);
+    return patch(base.id, own.data, own.photo);
   }
 
   async function patch(id: string, data: Record<string, unknown>, photo: File | null) {
+    if (!sameUser()) throw new ApiError(401, "unauthenticated");
     const form = new FormData();
     form.append("data", JSON.stringify(data));
     if (photo) form.append("photo", photo);
@@ -217,18 +259,14 @@ export function AssetForm({
     setSaving(true);
     setFailure(null);
     try {
-      const saved = asset
-        ? await patch(
-            asset.id,
-            patchData(asset, v, current?.version ?? asset.version, acknowledged),
-            v.photo,
-          )
-        : await register(acknowledged);
+      const base = asset || registered ? (current ?? asset) : undefined;
+      const saved = await (base ? edit(base, acknowledged) : register(acknowledged));
+      if (!saved || !sameUser()) return;
       toast(t("form.saved"));
       for (const key of ["assets", "dashboard", "categories"])
         void queryClient.invalidateQueries({ queryKey: [key] });
       queryClient.setQueryData(["asset", saved.id], saved);
-      onSaved(saved.id);
+      onSaved(saved);
     } catch (e) {
       handleError(e);
     } finally {

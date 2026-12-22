@@ -1,5 +1,7 @@
 # Third-Party Notices
 
+This file covers the agent skills copied into this repository, and the libraries, map data and container images the application uses ([below](#the-application)).
+
 This repository contains copies of third-party agent skills and the spec-kit scaffolding. They remain under their own licences. The licence texts are in [`LICENSES/`](LICENSES/); exact sources and commits are pinned in [`skills-lock.json`](skills-lock.json).
 
 Checked on 2026-12-14 against each upstream repository at the pinned commit (licence file read through the GitHub API). This is a licence-attribution record, not legal advice.
@@ -20,6 +22,53 @@ Not third-party (written for this project): `geo-business-consultant`, `phase-ga
 ## Modifications
 
 The third-party skill files are copied unchanged from the pinned commits, except `web-design-guidelines/SKILL.md`, which is project-written (see Open items). spec-kit's `constitution.md` and the project documents were written for this project from spec-kit's templates.
+
+## The application
+
+Checked on 2026-12-23 from the `license` field of each package in `package-lock.json`, the licence files installed with them, and the images themselves. The libraries are not copied into this repository: `npm ci` downloads them at the exact versions in `package-lock.json`.
+
+### In the browser (15 packages)
+The build writes the full licence texts of everything in the bundle to `apps/web/dist/.vite/license.md`, which is also in the application image.
+
+| Licence | Packages |
+|---|---|
+| MIT | react, react-dom, scheduler, react-router, @tanstack/react-query, @tanstack/query-core, @tanstack/react-virtual, @tanstack/virtual-core, i18next, react-i18next, leaflet.markercluster, zod |
+| BSD-2-Clause | leaflet |
+| **Hippocratic-2.1** | react-leaflet, @react-leaflet/core |
+
+**Hippocratic-2.1 is not a standard open-source licence.** It allows free use, but adds conditions: use must respect human rights laws and principles, the user covers the authors' losses from a breach, and some disputes go to arbitration. An organization should let its legal contact read it before using the application beyond this project. The library could be replaced by using Leaflet directly.
+
+### In the API (production packages of `@geoassets/api`)
+Their licence files are in `node_modules` inside the application image.
+
+| Licence | Packages |
+|---|---|
+| MIT | fastify and its plugins, kysely, pg, pino, zod, @node-rs/argon2, and most of the packages they need |
+| Apache-2.0 | sharp, detect-libc |
+| LGPL-3.0-or-later | libvips, the image library sharp loads (`@img/sharp-libvips-*`), used unchanged |
+| ISC, BSD-3-Clause, BlueOak-1.0.0, 0BSD | small packages they need, for example semver, fast-uri, glob, tslib |
+
+Development and test tools are not in the application image.
+
+### Map data
+| Data | Source | Licence |
+|---|---|---|
+| Map pictures shown in the browser | OpenStreetMap tile servers, or the source set in `.env` | © OpenStreetMap contributors, ODbL 1.0; the notice is shown on the map |
+| Land boundary in `data/boundary/` | geoBoundaries, from OpenStreetMap | ODbL 1.0 |
+| Sea areas in `data/boundary/` | Flanders Marine Institute, MarineRegions.org | CC BY 4.0 |
+
+Details and required attribution: [data/boundary/SOURCE.md](data/boundary/SOURCE.md).
+
+### Container images
+They are downloaded by Docker and are not part of this repository.
+
+| Image | Main software and licence |
+|---|---|
+| `postgis/postgis:17-3.5` | PostgreSQL (PostgreSQL License), PostGIS (GPL-2.0-or-later), on Debian |
+| `node:24-bookworm-slim` | Node.js (MIT and the licences listed in its `LICENSE` file), on Debian |
+| `caddy:2.10.2-alpine` (only for the phone HTTPS setting) | Caddy (Apache-2.0), on Alpine |
+
+The Debian and Alpine packages in the images have their own licences, listed inside the images.
 
 ## Scripts and runtime downloads
 

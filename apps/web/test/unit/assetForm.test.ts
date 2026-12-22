@@ -5,6 +5,7 @@ import {
   emptyValues,
   fieldOf,
   nearbyKey,
+  ownChanges,
   patchData,
   roundPoint,
   validate,
@@ -98,4 +99,16 @@ test("API error fields map to form fields", () => {
   expect(fieldOf("name")).toBe("name");
   expect(fieldOf("acknowledgedNearbyIds.0")).toBeUndefined();
   expect(roundPoint(24.1234567, 46.7654321)).toEqual({ latitude: 24.123457, longitude: 46.765432 });
+});
+
+test("B-44 a retry sends only what this user changed, whatever attempts were lost", () => {
+  const first = valuesFrom(base);
+  const point = { latitude: base.latitude, longitude: base.longitude };
+  const a = { ...first, point };
+  const b = { ...a, name: "Second name" };
+  const stored = { ...base, name: "Second name", notes: "by another user", version: 4 };
+  // Back to the first name after an edit whose answer was lost.
+  expect(ownChanges(stored, [a, b], a).data).toEqual({ version: 4, name: base.name });
+  // Never changed here: the other user's name and notes stay.
+  expect(ownChanges(stored, [a, a], a)).toMatchObject({ isEmpty: true, data: { version: 4 } });
 });

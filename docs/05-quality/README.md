@@ -6,5 +6,6 @@
 | [restore-drill-2026-12-22.md](restore-drill-2026-12-22.md) | T-27 backup/restore drill and HTTPS profile check (NFR-13)          |
 | [TEST_REPORT_v1.md](TEST_REPORT_v1.md) | Phase 05 test report: results, browsers, exit criteria, risks |
 | [TEST_CASES_v1.md](TEST_CASES_v1.md) | 95 test cases and feature → task → test → bug traceability |
-| [BUG_REGISTER.md](BUG_REGISTER.md) | 42 bugs, all closed |
+| [BUG_REGISTER.md](BUG_REGISTER.md) | 69 bugs, all closed |
 | [CODEX_REVIEW_2026-12-22.md](CODEX_REVIEW_2026-12-22.md) | Independent review of asset saving and delivery: 32 findings, 13 bugs |
+| [CODEX_REVIEW_2026-12-23.md](CODEX_REVIEW_2026-12-23.md) | Independent review of the rest of the API, the web application and the latest fixes: 32 findings, 27 bugs |
