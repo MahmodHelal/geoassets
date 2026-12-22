@@ -84,7 +84,9 @@ test("AC-10.1 / AC-10.2 search ignores ة/ه and is kept in the URL", async ({ p
   await expect(count(page)).toHaveText("3 أصل");
 });
 
-test("AC-10.3–10.5 category and status filters combine; chips remove them", async ({ page }) => {
+test("AC-10.3 / AC-10.4 / AC-10.5 category and status filters combine; chips remove them", async ({
+  page,
+}) => {
   await signIn(page);
   await page.getByRole("button", { name: "الفلاتر" }).click();
   await page.getByLabel("التصنيف", { exact: true }).selectOption({ label: "مدرسة" });
@@ -123,6 +125,16 @@ test("AC-10.7 from after to: inline error, the range is not applied", async ({ p
 test("AC-10.1 search by number", async ({ page }) => {
   await signIn(page, "e2e.viewer", "/assets?q=3");
   await expect(count(page)).toHaveText("1 أصل");
+});
+
+test("AC-08.3 selecting an asset on the map shows its details", async ({ page }) => {
+  await signIn(page, "e2e.viewer", "/assets?q=%D8%A7%D9%84%D9%85%D9%84%D8%B2"); // الملز: one marker, not clustered
+  await expect(count(page)).toHaveText("1 أصل");
+  const marker = page.locator(".leaflet-marker-icon[data-asset-id]");
+  await expect(marker).toHaveCount(1);
+  await marker.click();
+  await expect(page).toHaveURL(/asset=/);
+  await expect(page.getByRole("region", { name: "تفاصيل الأصل" })).toContainText("حديقة الملز");
 });
 
 test("selecting a list row marks the row and its marker", async ({ page }) => {
