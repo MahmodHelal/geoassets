@@ -1,4 +1,5 @@
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { expect, type Browser, type Page } from "@playwright/test";
+import { test } from "./test.ts";
 import { E2E_PASSWORD } from "./env.ts";
 import { adminApi, blankTiles, createScratchUser, ensureAssets } from "./fixtures.ts";
 import { evidence, langs, useLanguage } from "./support.ts";

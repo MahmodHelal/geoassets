@@ -4,9 +4,12 @@ import { API_ORIGIN, API_PORT, E2E_DATABASE_URL } from "./e2e/env.ts";
 /**
  * PS §12 E2E. Locally the installed Microsoft Edge is used (no browser download); CI installs
  * Chromium (T-25) and sets PW_CHANNEL=chromium. Phone 390×844 and desktop 1366×768.
+ * PW_CHANNEL=chrome or moz-firefox runs the installed browser (DEC-58). Firefox runs the desktop
+ * project only: Playwright has no phone emulation for it.
  * Map tiles come from a local blank tile server (PS §11, ADR-007), never from a provider.
  */
 const channel = process.env.PW_CHANNEL ?? "msedge";
+const isFirefox = channel === "moz-firefox";
 const baseURL = "http://localhost:5173";
 const TILE_PORT = 8099;
 
@@ -25,7 +28,14 @@ export default defineConfig({
   projects: [
     {
       name: "desktop",
-      use: { ...devices["Desktop Chrome"], viewport: { width: 1366, height: 768 } },
+      use: {
+        ...devices[isFirefox ? "Desktop Firefox" : "Desktop Chrome"],
+        viewport: { width: 1366, height: 768 },
+        // An ungranted location is refused at once; otherwise Firefox waits on a prompt nobody answers.
+        ...(isFirefox && {
+          launchOptions: { firefoxUserPrefs: { "permissions.default.geo": 2 } },
+        }),
+      },
     },
     {
       name: "phone",
@@ -36,7 +46,7 @@ export default defineConfig({
         hasTouch: true,
       },
     },
-  ],
+  ].slice(0, isFirefox ? 1 : 2),
   webServer: [
     {
       command: "node e2e/tile-server.ts",
