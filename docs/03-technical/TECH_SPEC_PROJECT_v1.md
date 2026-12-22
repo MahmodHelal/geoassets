@@ -229,7 +229,7 @@ Validation details per field are in the shared schemas (`packages/shared/src/sch
 | Repudiation | admin actions | Security log with actor, action, target, time (NFR-08) | Log review |
 | Information disclosure: data without sign-in | all reads, photos | Default deny, photos via API only, `no-store` | Anonymous requests → 401 |
 | Information disclosure: asset data to third parties | map | Only tile coordinates go to tile servers; no analytics | Network review in E2E |
-| Information disclosure: secrets | repo, logs | No secrets committed; env vars; logs redact `password`, cookies | Secret scan in CI; log check |
+| Information disclosure: secrets | repo, logs | No secrets committed, except the local database password (DEC-96); env vars; logs redact `password`, cookies | Secret scan in CI; log check |
 | Denial of service | login, upload, list | Rate limit on login; photo file limit 5,242,880 bytes and whole request limit 6 MB; list limited to active assets | Perf test (T-26) |
 | Elevation: self role change / last admin | users | Guards in service + tests | AC-02.4, AC-02.5 |
 | XSS via asset names/notes | web, map markers | React escaping; no `dangerouslySetInnerHTML`; Leaflet markers built with DOM APIs, never HTML strings with data (ADR-007); CSP `default-src 'self'` + tile hosts | Names with `<script>`, quotes and `" onmouseover=` render as text in list, details, markers and aria-labels |

@@ -72,6 +72,6 @@ Closed means fixed with the retest shown; the regression check is the full suite
 "Drill" is [delivery-drill.sh](../../scripts/test/delivery-drill.sh). The [Codex review](CODEX_REVIEW_2026-12-22.md) has the details of B-30 to B-42.
 
 ## Notes (not bugs)
-- **B-39 on Windows and macOS:** Docker Desktop hides the address of devices on the network, so the app cannot tell them apart there and the 100 failed sign-ins are still counted together. The limit of 5 per username is not affected. Recommendation: accept for v1.0.
+- **B-39 on Windows and macOS:** Docker Desktop hides the address of devices on the network, so the app cannot tell them apart there and the 100 failed sign-ins are still counted together. The limit of 5 per username is not affected. Accepted for v1.0 (DEC-98).
 - **The OpenAPI document is incomplete:** it lists the success answers only, not the error codes, and not the form body of asset create and edit. It cannot be noticed from the screens, so it is not filed as a bug. It matters only if another system will use the API.
 - **Five photo uploads at once** took up to 195 ms, about twice a single one. No target applies ([performance report](perf-2026-12-22.md)). Recommendation: accept.
