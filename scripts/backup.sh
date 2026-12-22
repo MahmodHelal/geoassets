@@ -19,7 +19,8 @@ trap 'rc=$?; [ "$rc" -ne 0 ] && rm -rf -- "$out" && echo "Backup FAILED; nothing
 dc exec -T db pg_dump -U postgres -Fc geoassets > "$out/db.dump"
 psql_at "SELECT photo_key FROM assets WHERE photo_key IS NOT NULL ORDER BY 1" > "$out/photo-keys.txt"
 psql_at "SELECT json_build_object('assets',(SELECT count(*) FROM assets),'categories',(SELECT count(*) FROM categories),'users',(SELECT count(*) FROM users))" > "$out/counts.json"
-dc run --rm --no-deps -T -v "$here/$out:/backup" --entrypoint node app \
+# As the host user, so the backup files belong to whoever ran the script (Linux bind mounts).
+dc run --rm --no-deps -T --user "$(id -u):$(id -g)" -v "$here/$out:/backup" --entrypoint node app \
   /app/scripts/photos.mjs backup /backup/photo-keys.txt /data/photos /backup
 
 echo "Backup written to $out ($(du -sh "$out" | cut -f1)); rows: $(cat "$out/counts.json")"

@@ -92,6 +92,7 @@ jobs:
         run: test "$(docker compose exec -T app id -u)" != "0"
       - name: Backup and restore drill
         run: |
+          docker compose exec -T app npm run seed:synthetic -- --assets 1000
           scripts/backup.sh
           b=$(ls -1d backups/*/ | tail -n 1)
           scripts/restore.sh "${b%/}" --yes

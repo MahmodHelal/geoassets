@@ -5,11 +5,13 @@
 //   verify  <keys.txt> <photoDir> <manifest>  every photo_key resolves to a file with the manifest checksum
 import { createHash } from "node:crypto";
 import {
+  chownSync,
   copyFileSync,
   existsSync,
   mkdirSync,
   readdirSync,
   readFileSync,
+  statSync,
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
@@ -55,7 +57,12 @@ if (mode === "backup") {
     );
   const src = join(backupDir, "photos");
   const names = existsSync(src) ? readdirSync(src).filter((f) => KEY.test(f)) : [];
-  for (const f of names) copyFileSync(join(src, f), join(photoDir, f));
+  // When run as root, the restored files go to the photo folder's owner (the app user).
+  const { uid, gid } = statSync(photoDir);
+  for (const f of names) {
+    copyFileSync(join(src, f), join(photoDir, f));
+    if (process.getuid?.() === 0) chownSync(join(photoDir, f), uid, gid);
+  }
   console.log(`photos: ${names.length} restored`);
 } else if (mode === "verify") {
   const [keysFile, photoDir, manifestFile] = args;

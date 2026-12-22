@@ -17,7 +17,8 @@ dc stop app 2>/dev/null || true
 psql_at "DROP DATABASE IF EXISTS geoassets WITH (FORCE)" postgres
 psql_at "CREATE DATABASE geoassets" postgres
 dc exec -T db pg_restore -U postgres -d geoassets --no-owner < "$dir/db.dump"
-dc run --rm --no-deps -T -v "$here/$dir:/backup" --entrypoint node app \
+# As root, to read the host folder whoever owns it; photos.mjs gives the files to the volume's owner.
+dc run --rm --no-deps -T --user 0:0 -v "$here/$dir:/backup" --entrypoint node app \
   /app/scripts/photos.mjs restore /backup /data/photos
 
 # Drill checks (PS §14): every photo_key resolves to a file with the manifest checksum; row counts match.
