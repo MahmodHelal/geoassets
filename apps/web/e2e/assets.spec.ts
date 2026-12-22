@@ -101,6 +101,40 @@ test("AC-10.3 / AC-10.4 / AC-10.5 category and status filters combine; chips rem
   await expect(count(page)).toHaveText(`${seedAssets.length} أصول`);
 });
 
+test("B-29 a second filter during the map's zoom: the map still moves to the new result", async ({
+  page,
+}) => {
+  await signIn(page);
+  await page.getByRole("button", { name: "الفلاتر" }).click();
+  await expect.poll(() => mapTotal(page)).toBe(seedAssets.length);
+  // Timed inside the page: the zoom takes 250 ms, too short for two separate test steps.
+  await page.evaluate(async () => {
+    const choose = (label: string, option: string) => {
+      const field = [...document.querySelectorAll("label")].find((l) => l.textContent === label)!;
+      const select = document.getElementById(field.htmlFor) as HTMLSelectElement;
+      select.value = [...select.options].find((o) => o.text === option)!.value;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    };
+    choose("التصنيف", "مدرسة");
+    await new Promise((r) => setTimeout(r, 120));
+    choose("الحالة", "بحالة جيدة");
+  });
+  await expect(count(page)).toHaveText("أصل واحد");
+  // One result: its marker ends in the middle of the map.
+  const fromCentre = () =>
+    page.evaluate(() => {
+      const marker = document.querySelector(".leaflet-marker-icon[data-asset-id]");
+      if (!marker) return Infinity;
+      const m = marker.getBoundingClientRect();
+      const box = document.querySelector(".leaflet-container")!.getBoundingClientRect();
+      return Math.hypot(
+        m.x + m.width / 2 - box.x - box.width / 2,
+        m.y + m.height / 2 - box.y - box.height / 2,
+      );
+    });
+  await expect.poll(fromCentre).toBeLessThan(30);
+});
+
 test("AC-10.6 registration date range; a range with no result shows the no-match state", async ({
   page,
 }) => {
