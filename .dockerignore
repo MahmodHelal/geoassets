@@ -12,3 +12,7 @@
 docs
 methodology
 _status-ar
+backups
+**/playwright-report
+**/test-results
+.e2e-photos

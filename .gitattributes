@@ -1,3 +1,6 @@
 
 # Boundary data is stored byte for byte; SOURCE.md records its SHA-256 (T-09).
 data/boundary/*.geojson -text
+# Shell scripts and the Caddyfile run inside Linux tools: always LF (T-27).
+*.sh text eol=lf
+docker/caddy/Caddyfile text eol=lf

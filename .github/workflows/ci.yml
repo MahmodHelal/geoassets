@@ -78,3 +78,29 @@ jobs:
           name: playwright-report
           path: apps/web/playwright-report/
           retention-days: 14
+
+  image:
+    # T-27 / ADR-012: the delivery image builds, migrates an empty database and answers /api/health.
+    runs-on: ubuntu-latest
+    needs: check
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: docker compose build app
+      - run: docker compose up -d --wait --wait-timeout 180 app
+      - run: curl --fail --silent --show-error http://localhost:8080/api/health
+      - name: Run as a non-root user
+        run: test "$(docker compose exec -T app id -u)" != "0"
+      - name: Backup and restore drill
+        run: |
+          docker compose exec -T app npm run seed:synthetic -- --assets 1000
+          scripts/backup.sh
+          b=$(ls -1d backups/*/ | tail -n 1)
+          # Restore into a non-empty system must refuse and change nothing.
+          if scripts/restore.sh "${b%/}" --yes; then echo "restore into a non-empty system did not refuse"; exit 1; fi
+          docker compose exec -T db psql -U postgres -d geoassets -Atc "SELECT count(*) FROM assets" | grep -qx 1000
+          docker compose down -v
+          scripts/restore.sh "${b%/}" --yes
+      - if: ${{ failure() }}
+        run: docker compose logs
+      - if: ${{ always() }}
+        run: docker compose down -v

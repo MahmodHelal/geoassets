@@ -1,0 +1,14 @@
+# T-27 — ADR-012 (F-3): HTTPS for phones on the local network, profile "https".
+# Caddy makes its own local certificate authority (tls internal); trust its root certificate on the
+# phone as the README says. LAN_HOST is this computer's address on the network (from .env).
+{
+	admin off
+	# Browsers send no SNI when the address is an IP (the phone case): use the LAN certificate then.
+	default_sni {$LAN_HOST:127.0.0.1}
+}
+
+https://localhost:8443, https://{$LAN_HOST:127.0.0.1}:8443 {
+	tls internal
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy app:8080
+}
