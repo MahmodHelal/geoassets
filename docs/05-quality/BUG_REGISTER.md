@@ -3,7 +3,7 @@
 Phase 05 · DEC-50, DEC-91 · 2026-12-22 · Prepared by Claude.
 
 **Read this first**
-- B-01 to B-25 and B-28 were **found and fixed during Phase 04** and are recorded here afterwards, from the PRs, the T-05 review and the time log. They were not logged as bugs when found.
+- B-01 to B-25 and B-28 were **found and fixed during Phase 04** (B-26 and B-27 were found and fixed in Phase 05). They are recorded here afterwards, from the PRs, the T-05 review and the time log. They were not logged as bugs when found.
 - Severities follow [test-engineering.md](../../methodology/references/test-engineering.md) §5. Except for B-04 to B-10 (set by the Codex review), they are **Claude's proposal and need the Human Owner's review**.
 - No GitHub issue was created for any of them.
 - "Retest" names what proves the fix. All named tests passed in the run of 2026-12-22 ([test report](TEST_REPORT_v1.md)). Where no test guards the exact defect, it says so.
@@ -14,15 +14,12 @@ Phase 05 · DEC-50, DEC-91 · 2026-12-22 · Prepared by Claude.
 |---|---|---|---|
 | Critical | 0 | 0 | 0 |
 | High | 0 | 7 | 7 |
-| Medium | 1 | 12 | 13 |
-| Low | 1 | 7 | 8 |
-| **Total** | 2 | 26 | 28 |
+| Medium | 0 | 13 | 13 |
+| Low | 0 | 8 | 8 |
+| **Total** | 0 | 28 | 28 |
 
 ## Open
-| ID | Severity | Feature · Test case | Bug | Expected | Evidence | Status |
-|---|---|---|---|---|---|---|
-| B-26 | Medium | F-10, F-13 · TC-71 | The two date fields in the filters show the browser's own format (`mm/dd/yyyy` on the tested PC), while the rest of the app shows DD/MM/YYYY. 03/04 can be read as the wrong day. **Steps:** sign in → Assets → Filters → look at "Registration date from / to" | DD/MM/YYYY in both languages (AC-13.4) | [Screenshot](../04-implementation/screenshots/T-17/assets-filtered-ar-desktop.png). Noted in PR #18 for the visual review, never decided | **Open.** Needs a decision: build a custom date field, or accept the native field in a DEC |
-| B-27 | Low | F-10, F-13 | The Arabic result count does not follow Arabic plural rules: "4 أصل" instead of "4 أصول". **Steps:** sign in in Arabic → Assets → filter until 3 to 10 results remain | "4 أصول" (wording; no AC covers it) | Same screenshot. The E2E tests currently expect the wrong text | **Open.** Small fix in the Arabic texts and those tests |
+None.
 
 ## Closed
 | ID | Severity | Feature | Bug | Found by | Fix | Retest |
@@ -53,6 +50,8 @@ Phase 05 · DEC-50, DEC-91 · 2026-12-22 · Prepared by Claude.
 | B-24 | High | NFR-04 | The HTTPS profile failed when opened by IP address, which is how a phone opens it | Drill, T-27 | `default_sni`, PR #28 | Checked on the LAN IP ([drill](restore-drill-2026-12-22.md)); real phone not run |
 | B-25 | High | NFR-13 | Restore dropped the database before it refused a system that was not empty | CI drill, T-27 | Check moved first, PR #28 | CI job `image`: refusal keeps the 1,000 assets |
 | B-28 | High | NFR-13 | Backup failed on Linux: the container could not write to the backup folder | CI drill, T-27 | PR #28 | CI job `image`: drill on Ubuntu |
+| B-26 | Medium | F-10, F-13 · TC-71 | The two date fields in the filters showed the browser's own format (`mm/dd/yyyy` on the tested PC) instead of DD/MM/YYYY, so 03/04 could be read as the wrong day | Screenshot review, Phase 05 | Own date field, always DD/MM/YYYY; the browser's calendar still opens from its button, PR #31 | `format` (unit) and `assets` (E2E): "B-26". [Before](evidence/B-26-B-27-before.png), [after](evidence/B-26-B-27-after-ar-desktop.png), [after, phone size](evidence/B-26-B-27-after-ar-phone.png) |
+| B-27 | Low | F-10, F-13 | The Arabic result count ignored Arabic plural rules: "4 أصل" instead of "4 أصول" | Screenshot review, Phase 05 | Right form for each number, PR #31 | `plurals` (unit): "B-27"; `assets` (E2E). Same screenshots |
 
 Closed means fixed with the retest shown; the regression check is the full suite of 2026-12-22. B-14, B-17, B-18 and B-20 have no test for the exact defect, so a repeat could go unnoticed.
 

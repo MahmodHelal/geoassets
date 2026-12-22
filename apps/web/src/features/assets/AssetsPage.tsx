@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useMe } from "../../app/auth.tsx";
 import { useSearchParams } from "react-router";
 import { Button } from "../../components/Button.tsx";
+import { DateField } from "../../components/DateField.tsx";
 import { Alert, EmptyState, Skeleton } from "../../components/Feedback.tsx";
 import { Field, Select, TextInput } from "../../components/Field.tsx";
 import { StatusBadge } from "../../components/Status.tsx";
@@ -77,7 +78,9 @@ export function AssetsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- apply when the typed range changes
   }, [range.from, range.to, badRange]);
 
+  const [cleared, setCleared] = useState(0); // starts the date fields again, also a refused text
   const clearAll = () => {
+    setCleared((n) => n + 1);
     setQuery("");
     setRange({ from: "", to: "" });
     setParams(new URLSearchParams(), { replace: true });
@@ -220,29 +223,19 @@ export function AssetsPage() {
             </Select>
           )}
         </Field>
-        <Field label={t("assets.regFrom")}>
-          {(p) => (
-            <TextInput
-              {...p}
-              type="date"
-              value={range.from}
-              onChange={(e) => setRange((r) => ({ ...r, from: e.target.value }))}
-            />
-          )}
-        </Field>
-        <Field
+        <DateField
+          key={`from-${cleared}`}
+          label={t("assets.regFrom")}
+          value={range.from}
+          onChange={(from) => setRange((r) => ({ ...r, from }))}
+        />
+        <DateField
+          key={`to-${cleared}`}
           label={t("assets.regTo")}
+          value={range.to}
+          onChange={(to) => setRange((r) => ({ ...r, to }))}
           error={badRange ? t("errors.invalid_date_range") : undefined}
-        >
-          {(p) => (
-            <TextInput
-              {...p}
-              type="date"
-              value={range.to}
-              onChange={(e) => setRange((r) => ({ ...r, to: e.target.value }))}
-            />
-          )}
-        </Field>
+        />
       </div>
 
       <section className={s.list} aria-label={t("assets.listLabel")}>

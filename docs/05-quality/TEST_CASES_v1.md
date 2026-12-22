@@ -9,8 +9,8 @@ Phase 05 · DEC-50, DEC-91 · 2026-12-22 · Results: [test report](TEST_REPORT_v
 - Priority follows impact × likelihood ([test-engineering.md](../../methodology/references/test-engineering.md)).
 
 ## Summary
-**95 test cases: 90 passed (one of them with a gap), 1 failed, 4 not run.**
-- Failed: TC-71, date format in the filters (B-26).
+**95 test cases: 91 passed (one of them with a gap), 0 failed, 4 not run.**
+- TC-71 failed in the first run (B-26, date format in the filters) and passed in the retest after the fix.
 - Not run: TC-81 Safari, TC-88 real phone, TC-91 first Administrator by a person, TC-95 BO visual review.
 
 ## Traceability
@@ -146,7 +146,7 @@ B-24, B-25 and B-28 belong to TC-88 and TC-92 (delivery).
 | TC-58 | AC-10.3 | Equivalence | "احمد", "مبنى", "حديقه", tatweel, diacritics | Finds the equal spellings | `read`, `contracts`, `assets (E2E)`: 9 passed | Passed |
 | TC-59 | AC-10.4 | Use case | Apply filters and compare the list with the map | Same assets in both | `assets (E2E)`: 4 passed | Passed |
 | TC-60 | AC-10.5 | State transition | Search for a deleted asset | Not found | `read`, `update-delete`: 2 passed | Passed |
-| TC-61 | AC-10.6 | Checklist | Digits in both languages | Shown as 123 | `format`, `components (E2E)`: 5 passed. Typing Arabic-Indic digits is not tested | Passed |
+| TC-61 | AC-10.6 | Checklist | Digits in both languages | Shown as 123 | `format`, `components (E2E)`: 5 passed. Typing Arabic-Indic digits is tested in the date fields only | Passed |
 | TC-62 | AC-10.7 | Boundary value | Range edges at 23:59:59 and 00:00 Riyadh time; one bound only; start after end | Both days included; reversed range refused with a message | `read`, `assets`, `assets (E2E)`: 8 passed | Passed |
 
 ### F-11 Asset details (priority: Medium)
@@ -171,7 +171,7 @@ B-24, B-25 and B-28 belong to TC-88 and TC-92 (delivery).
 | TC-68 | AC-13.1 | Use case | First visit | Arabic, right to left | `i18n`, `components (E2E)`: 3 passed | Passed |
 | TC-69 | AC-13.2 | State transition | Switch language, reload | The choice is kept on the device | `i18n`, `components (E2E)`, `shell (E2E)`: 5 passed | Passed |
 | TC-70 | AC-13.3 | Use case | Categories and asset names in both languages | Category in the interface language, asset text as entered | `create`, `categories (E2E)`, `flows (E2E)`: 7 passed | Passed |
-| TC-71 | AC-13.4 | Checklist | Dates and digits on every screen, both languages | DD/MM/YYYY and Western digits | `format`, `components (E2E)`, `details (E2E)`: 8 passed | **Failed** ([B-26](BUG_REGISTER.md)) |
+| TC-71 | AC-13.4 | Checklist | Dates and digits on every screen, both languages | DD/MM/YYYY and Western digits | `format`, `components (E2E)`, `details (E2E)`, `assets (E2E)`: filter dates typed and shown in both languages | Passed after fix ([B-26](BUG_REGISTER.md)) |
 
 ### F-14 Use the device location (GPS) (priority: Medium)
 
@@ -193,9 +193,9 @@ B-24, B-25 and B-28 belong to TC-88 and TC-92 (delivery).
 | ID | NFR | Condition | Expected | Evidence | Status |
 |---|---|---|---|---|---|
 | TC-77 | NFR-01, NFR-02 | 10,000 assets, 50 accounts, desktop and simulated Fast 4G phone | Pages within 3 s, search within 2 s | [Performance report](perf-2026-12-22.md) | Passed |
-| TC-78 | NFR-03 | Full E2E suite on installed Microsoft Edge 159 | No failure | 189 passed, 1 skipped by design | Passed |
-| TC-79 | NFR-03 | Full E2E suite on installed Google Chrome 159 | No failure | 189 passed, 1 skipped by design | Passed |
-| TC-80 | NFR-03 | E2E suite on installed Mozilla Firefox 160, desktop size | No failure | 88 passed, 7 not run: the test tool cannot do them on Firefox ([why](TEST_REPORT_v1.md#browsers)) | Passed with gap |
+| TC-78 | NFR-03 | Full E2E suite on installed Microsoft Edge 159 | No failure | 195 passed, 1 skipped by design | Passed |
+| TC-79 | NFR-03 | Full E2E suite on installed Google Chrome 159 | No failure | 195 passed, 1 skipped by design | Passed |
+| TC-80 | NFR-03 | E2E suite on installed Mozilla Firefox 160, desktop size | No failure | 91 passed, 7 not run: the test tool cannot do them on Firefox ([why](TEST_REPORT_v1.md#browsers)) | Passed with gap |
 | TC-81 | NFR-03 | Safari | No failure | Needs an Apple device | **Not run** |
 | TC-82 | NFR-04 | Main flows at 390×844 with touch | An Administrator can register and manage assets | `flows`, `register`, `users`, `categories` (E2E), phone size, emulated in Edge and Chrome | Passed |
 | TC-83 | NFR-06 | axe WCAG 2.1 A/AA on every screen, both languages; keyboard only sign-in, register, search and select | No serious or critical finding | `a11y`, `shell`, `register` (E2E) | Passed |

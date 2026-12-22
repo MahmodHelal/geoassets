@@ -44,7 +44,7 @@ test("AC-08.1 / AC-09.1 / BRL-17 list count = result count = assets on the map",
   page,
 }) => {
   await signIn(page);
-  await expect(count(page)).toHaveText(`${seedAssets.length} أصل`);
+  await expect(count(page)).toHaveText(`${seedAssets.length} أصول`);
   if (!isPhone(page)) await expect(rows(page)).toHaveCount(seedAssets.length);
   await expect.poll(() => mapTotal(page)).toBe(seedAssets.length);
 });
@@ -64,7 +64,7 @@ test("XSS: a name with HTML shows as text in the list and the marker label; no s
   page,
 }) => {
   await signIn(page, "e2e.viewer", `/assets?q=${encodeURIComponent("onerror")}`);
-  await expect(count(page)).toHaveText("1 أصل");
+  await expect(count(page)).toHaveText("أصل واحد");
   if (isPhone(page)) await page.getByRole("button", { name: "القائمة" }).click();
   await expect(rows(page).first()).toContainText(XSS_NAME);
   await expect(page.locator(".leaflet-marker-icon[data-asset-id]")).toHaveAttribute(
@@ -78,11 +78,11 @@ test("XSS: a name with HTML shows as text in the list and the marker label; no s
 test("AC-10.1 / AC-10.2 search ignores ة/ه and is kept in the URL", async ({ page }) => {
   await signIn(page);
   await page.getByRole("searchbox").fill("حديقه");
-  await expect(count(page)).toHaveText("3 أصل");
+  await expect(count(page)).toHaveText("3 أصول");
   await expect(page).toHaveURL(/q=%D8%AD%D8%AF%D9%8A%D9%82%D9%87/);
   await page.reload();
   await expect(page.getByRole("searchbox")).toHaveValue("حديقه");
-  await expect(count(page)).toHaveText("3 أصل");
+  await expect(count(page)).toHaveText("3 أصول");
 });
 
 test("AC-10.3 / AC-10.4 / AC-10.5 category and status filters combine; chips remove them", async ({
@@ -91,14 +91,14 @@ test("AC-10.3 / AC-10.4 / AC-10.5 category and status filters combine; chips rem
   await signIn(page);
   await page.getByRole("button", { name: "الفلاتر" }).click();
   await page.getByLabel("التصنيف", { exact: true }).selectOption({ label: "مدرسة" });
-  await expect(count(page)).toHaveText("2 أصل");
+  await expect(count(page)).toHaveText("أصلان");
   await page.getByLabel("الحالة", { exact: true }).selectOption({ label: "بحالة جيدة" });
-  await expect(count(page)).toHaveText("1 أصل");
+  await expect(count(page)).toHaveText("أصل واحد");
   await expect.poll(() => mapTotal(page)).toBe(1);
   await page.getByRole("button", { name: "إزالة: مدرسة" }).click();
-  await expect(count(page)).toHaveText("4 أصل");
+  await expect(count(page)).toHaveText("4 أصول");
   await page.getByRole("button", { name: "مسح الفلاتر" }).click();
-  await expect(count(page)).toHaveText(`${seedAssets.length} أصل`);
+  await expect(count(page)).toHaveText(`${seedAssets.length} أصول`);
 });
 
 test("AC-10.6 registration date range; a range with no result shows the no-match state", async ({
@@ -106,31 +106,87 @@ test("AC-10.6 registration date range; a range with no result shows the no-match
 }) => {
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Riyadh" }).format(new Date());
   await signIn(page, "e2e.viewer", `/assets?from=${today}&to=${today}`);
-  await expect(count(page)).toHaveText(`${seedAssets.length} أصل`);
+  await expect(count(page)).toHaveText(`${seedAssets.length} أصول`);
   await page.goto("/assets?to=2020-01-01");
   await expect(count(page)).toHaveText("0 أصل");
   await expect(page.getByText("لا توجد أصول مطابقة").filter({ visible: true })).toHaveCount(1);
 });
 
+for (const lang of langs)
+  test(`B-26 AC-13.4 filter dates are typed and shown as DD/MM/YYYY in ${lang}`, async ({
+    page,
+  }) => {
+    await useLanguage(page, lang);
+    await signIn(page);
+    await page.getByRole("button", { name: /^(الفلاتر|Filters)$/ }).click();
+    const from = page.getByRole("textbox", { name: /^(تاريخ التسجيل من|Registered from)$/ });
+    const to = page.getByRole("textbox", { name: /^(إلى|to)$/ });
+    await expect(from).toHaveAttribute("placeholder", "DD/MM/YYYY");
+
+    await from.pressSequentially("03042020"); // the phone's number pad has no slash
+    await from.blur();
+    await expect(from).toHaveValue("03/04/2020");
+    await expect(page).toHaveURL(/from=2020-04-03/); // 3 April, not 4 March
+    await page.reload();
+    await page.getByRole("button", { name: /^(الفلاتر|Filters)$/ }).click();
+    await expect(from).toHaveValue("03/04/2020");
+
+    // An impossible day is named on the field and is not applied.
+    await to.fill("12/20/2026");
+    await to.blur();
+    await expect(to).toHaveAttribute("aria-invalid", "true");
+    await expect(page).not.toHaveURL(/to=/);
+
+    // Clearing the filters empties both fields, also the refused one.
+    await page.getByRole("button", { name: /^(مسح الفلاتر|Clear filters)$/ }).click();
+    await expect(from).toHaveValue("");
+    await expect(to).toHaveValue("");
+    await expect(to).not.toHaveAttribute("aria-invalid", "true");
+    await expect(page).not.toHaveURL(/from=/);
+  });
+
+test("B-26 the calendar button opens the browser's calendar; a chosen day fills the field", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    // The calendar belongs to the browser and cannot be clicked by a test: choose a day for it.
+    HTMLInputElement.prototype.showPicker = function () {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(
+        this,
+        "2020-04-03",
+      );
+      this.dispatchEvent(new Event("input", { bubbles: true }));
+    };
+  });
+  await signIn(page);
+  await page.getByRole("button", { name: "الفلاتر" }).click();
+  await page.getByRole("button", { name: "فتح التقويم: تاريخ التسجيل من" }).click();
+  await expect(page.getByRole("textbox", { name: "تاريخ التسجيل من" })).toHaveValue("03/04/2020");
+  await expect(page).toHaveURL(/from=2020-04-03/);
+});
+
 test("AC-10.7 from after to: inline error, the range is not applied", async ({ page }) => {
   await signIn(page);
   await page.getByRole("button", { name: "الفلاتر" }).click();
-  await page.getByLabel("تاريخ التسجيل من").fill("2026-12-20");
-  await page.getByLabel("إلى", { exact: true }).fill("2026-12-01");
+  await page.getByRole("textbox", { name: "تاريخ التسجيل من" }).fill("20/12/2026");
+  await page.getByRole("textbox", { name: "إلى", exact: true }).fill("01/12/2026");
   await expect(page.getByText("تاريخ البداية بعد تاريخ النهاية. صحّح النطاق.")).toBeVisible();
-  await expect(page.getByLabel("إلى", { exact: true })).toHaveAttribute("aria-invalid", "true");
-  await expect(count(page)).toHaveText(`${seedAssets.length} أصل`);
+  await expect(page.getByRole("textbox", { name: "إلى", exact: true })).toHaveAttribute(
+    "aria-invalid",
+    "true",
+  );
+  await expect(count(page)).toHaveText(`${seedAssets.length} أصول`);
   await expect(page).not.toHaveURL(/to=2026-12-01/);
 });
 
 test("AC-10.1 search by number", async ({ page }) => {
   await signIn(page, "e2e.viewer", "/assets?q=3");
-  await expect(count(page)).toHaveText("1 أصل");
+  await expect(count(page)).toHaveText("أصل واحد");
 });
 
 test("AC-08.3 selecting an asset on the map shows its details", async ({ page }) => {
   await signIn(page, "e2e.viewer", "/assets?q=%D8%A7%D9%84%D9%85%D9%84%D8%B2"); // الملز: one marker, not clustered
-  await expect(count(page)).toHaveText("1 أصل");
+  await expect(count(page)).toHaveText("أصل واحد");
   const marker = page.locator(".leaflet-marker-icon[data-asset-id]");
   await expect(marker).toHaveCount(1);
   await marker.click();
@@ -168,7 +224,7 @@ for (const lang of langs) {
       await page
         .getByLabel(lang === "ar" ? "الحالة" : "Status", { exact: true })
         .selectOption("good");
-      await expect(count(page)).toHaveText(lang === "ar" ? "4 أصل" : "4 assets");
+      await expect(count(page)).toHaveText(lang === "ar" ? "4 أصول" : "4 assets");
       await evidence(page, info, "T-17", "assets-filtered", lang);
     }
   });

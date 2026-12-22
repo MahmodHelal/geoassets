@@ -60,6 +60,10 @@ for (const lang of langs) {
       await expect(page.getByTestId("result-count")).toBeVisible();
       await expect(page.locator(".leaflet-marker-icon, .marker-cluster").first()).toBeVisible();
       expect(await axe(page), "assets map").toEqual([]);
+      const filters = page.getByRole("button", { name: tr(lang, "assets.filters"), exact: true });
+      await filters.click();
+      expect(await axe(page), "filters open").toEqual([]);
+      await filters.click();
       if (info.project.name === "phone") {
         await page.getByRole("button", { name: tr(lang, "assets.list") }).click();
         expect(await axe(page), "assets list (phone)").toEqual([]);

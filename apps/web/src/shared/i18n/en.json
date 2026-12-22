@@ -36,6 +36,7 @@
     "label": "Switch the language to Arabic"
   },
   "common": {
+    "openCalendar": "Open the calendar: {{label}}",
     "save": "Save",
     "saving": "Saving…",
     "cancel": "Cancel",
@@ -56,6 +57,7 @@
     "loadFailedHint": "Check the connection, then try again."
   },
   "errors": {
+    "date_format": "Enter a valid date as DD/MM/YYYY.",
     "invalid_credentials": "The username or password is incorrect.",
     "account_inactive": "This account is deactivated. Contact an Administrator.",
     "too_many_attempts": "Too many failed attempts. Wait 15 minutes, then try again.",

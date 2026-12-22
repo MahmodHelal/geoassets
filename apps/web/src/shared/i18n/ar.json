@@ -36,6 +36,7 @@
     "label": "تغيير اللغة إلى الإنجليزية"
   },
   "common": {
+    "openCalendar": "فتح التقويم: {{label}}",
     "save": "حفظ",
     "saving": "جارٍ الحفظ…",
     "cancel": "إلغاء",
@@ -56,6 +57,7 @@
     "loadFailedHint": "تحقق من الاتصال ثم حاول مرة أخرى."
   },
   "errors": {
+    "date_format": "اكتب تاريخًا صحيحًا: يوم/شهر/سنة.",
     "invalid_credentials": "اسم المستخدم أو كلمة المرور غير صحيحة.",
     "account_inactive": "هذا الحساب موقوف. تواصل مع مدير النظام.",
     "too_many_attempts": "محاولات كثيرة غير ناجحة. انتظر 15 دقيقة ثم حاول مرة أخرى.",
@@ -117,10 +119,10 @@
     "fromChip": "من {{date}}",
     "toChip": "إلى {{date}}",
     "results_zero": "{{count}} أصل",
-    "results_one": "{{count}} أصل",
-    "results_two": "{{count}} أصل",
-    "results_few": "{{count}} أصل",
-    "results_many": "{{count}} أصل",
+    "results_one": "أصل واحد",
+    "results_two": "أصلان",
+    "results_few": "{{count}} أصول",
+    "results_many": "{{count}} أصلًا",
     "results_other": "{{count}} أصل",
     "map": "الخريطة",
     "list": "القائمة",
