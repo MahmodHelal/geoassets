@@ -86,6 +86,37 @@
 .input[aria-invalid="true"] {
   border-color: var(--out);
 }
+.date {
+  position: relative;
+}
+.date .input {
+  padding-inline: 48px var(--s3); /* the field itself is always left to right */
+  text-align: start;
+}
+.dateButton {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  inline-size: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+/* Only its calendar is used; it stays in place so the calendar opens beside the field. */
+.dateCalendar {
+  position: absolute;
+  inset-block-end: 0;
+  left: 0;
+  inline-size: 44px;
+  block-size: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
 textarea.input {
   min-block-size: 88px;
   resize: vertical;

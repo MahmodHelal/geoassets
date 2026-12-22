@@ -27,8 +27,6 @@ Prepared 2026-12-22 from commit `3816cdc`. The date and final commit are filled 
 
 ## Known issues and limits
 
-- B-26 (Medium): the date fields in the filters use the browser's own date format instead of DD/MM/YYYY.
-- B-27 (Low): the Arabic result count does not follow plural rules ("4 أصل").
 - Tested on desktop Edge, Chrome and Firefox. Safari and real phones are not tested yet.
 - The map needs internet access for OpenStreetMap tiles, unless another tile source is set in `.env`.
 - With the phone (HTTPS) setting, sign-in works only at the address in `APP_ORIGIN`.

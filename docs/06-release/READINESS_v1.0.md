@@ -2,9 +2,9 @@
 
 Date: 2026-12-22 · Checked by: Claude (`release-readiness`) · Commit checked: `3816cdc` (`main`)
 
-**The application passed every automated check, except one open Medium bug (B-26, date format in the filters).** The release is held by missing approvals and checks only a person can do.
+**The application passed every automated check.** The release is held by missing approvals and checks only a person can do.
 
-**Updated the same day:** the Phase 05 records now exist ([test report](../05-quality/TEST_REPORT_v1.md)), and Chrome and Firefox were tested. The other rows are as first checked.
+**Updated the same day:** the Phase 05 records now exist ([test report](../05-quality/TEST_REPORT_v1.md)), Chrome and Firefox were tested, and B-26 and B-27 were found, fixed and retested. The other rows are as first checked.
 
 | Area               | Status    | Evidence                                                                                                                                                                                                                                                  |
 | ------------------ | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -16,7 +16,7 @@ Date: 2026-12-22 · Checked by: Claude (`release-readiness`) · Commit checked: 
 | Performance        | ✅        | [perf-2026-12-22.md](../05-quality/perf-2026-12-22.md): every target met with 10,000 assets                                                                                                                                                               |
 | Backup and restore | ✅        | [restore-drill-2026-12-22.md](../05-quality/restore-drill-2026-12-22.md)                                                                                                                                                                                  |
 | Security basics    | ✅        | `npm audit --omit=dev`: 0 vulnerabilities. Pattern search of tracked files: only local, CI and test passwords, no key or certificate file. Assets API without sign-in: 401. CSP and `nosniff` headers present                                             |
-| Open bugs | 🟡 | [Bug register](../05-quality/BUG_REGISTER.md): 0 Critical, 0 High, 1 Medium (B-26), 1 Low (B-27) |
+| Open bugs | ✅ | [Bug register](../05-quality/BUG_REGISTER.md): 28 recorded, none open |
 | Feature coverage   | ✅        | 15 of 15 features built (matrix below)                                                                                                                                                                                                                    |
 | Release notes      | 🟡        | [Draft](RELEASE_NOTES_v1.0.md)                                                                                                                                                                                                                            |
 | Delivery package | ❌ | See blockers 2 and 6 |
@@ -25,7 +25,7 @@ Date: 2026-12-22 · Checked by: Claude (`release-readiness`) · Commit checked: 
 
 | #   | Blocker                                                                                                                                                                 | Source         | Who                                                                                                 |
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | --------------------------------------------------------------------------------------------------- |
-| 1 | **One acceptance criterion fails:** the filter dates do not show DD/MM/YYYY (B-26, AC-13.4). The Phase 05 records are written and wait for review | DEC-91 | Human Owner decides: fix or accept; Claude fixes |
+| 1 | **Phase 05 records wait for review:** [test report](../05-quality/TEST_REPORT_v1.md), test cases and the proposed bug severities | DEC-50, DEC-91 | Human Owner |
 | 2   | **Phase 02 visual approval is not recorded**, and there is no gate report for 02, 04 or 05                                                                              | DEC-61, DEC-89 | BO approves; Claude writes the gates                                                                |
 | 3   | **No sign-in from a real phone** over the HTTPS profile                                                                                                                 | T-27, DEC-88   | Human Owner                                                                                         |
 | 4   | **First Administrator not created by a person** on a clean run                                                                                                          | T-27, DEC-79   | Human Owner                                                                                         |
