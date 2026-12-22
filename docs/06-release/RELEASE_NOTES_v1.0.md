@@ -29,6 +29,7 @@ Prepared 2026-12-22 from commit `3816cdc`. The date and final commit are filled 
 
 - Tested on desktop Edge, Chrome and Firefox. Safari and real phones are not tested yet.
 - The map needs internet access for OpenStreetMap tiles, unless another tile source is set in `.env`.
+- On Windows and macOS (Docker Desktop), all devices that use the HTTPS address share the limit of 100 failed sign-ins in 15 minutes.
 - With the phone (HTTPS) setting, sign-in works only at the address in `APP_ORIGIN`.
 
 ## How to run

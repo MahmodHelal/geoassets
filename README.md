@@ -46,13 +46,24 @@ Not allowed (DEC-88): browser flags that ignore certificate errors, clicking thr
   - `manifest.json` (every `photo_key` → SHA-256);
   - row counts.
 
-  Only the last 7 backups are kept (proposed retention). No RPO/RTO is claimed (DEC-59).
+  Only the last 7 complete backups are kept (proposed retention); other folders in `backups/` are not touched. No RPO/RTO is claimed (DEC-59).
 
-- **Restore into an empty system:** `docker compose down -v`, then `scripts/restore.sh backups/<date-time> --yes` or `.\scripts\restore.ps1 -Backup backups\<date-time> -Yes`. The script checks that every restored `photo_key` has its file with the manifest checksum and that the row counts match. Evidence: [restore drill](docs/05-quality/restore-drill-2026-12-22.md).
+- **Restore into an empty system:** `docker compose down -v`, then `scripts/restore.sh backups/<date-time> --yes` or `.\scripts\restore.ps1 -Backup backups\<date-time> -Yes`. The script refuses a system that already has users, categories, assets or photos. If a restore fails, it empties the system again so you can repeat it. It checks that every restored `photo_key` has its file with the manifest checksum and that the row counts match. Evidence: [restore drill](docs/05-quality/restore-drill-2026-12-22.md).
 
 ### Development
 
-`docker compose up -d db`, then `npm ci` and `npm run dev` (Node 24 LTS). Tests: `npm test`. E2E: `cd apps/web && npx playwright test`. Performance: `npm run perf` ([report](docs/05-quality/perf-2026-12-22.md)).
+Node 24 LTS. In a first terminal, the database and the API:
+
+```powershell
+docker compose up -d db
+npm ci
+npm run build --workspace @geoassets/shared
+$env:DATABASE_URL = "postgresql://postgres:geoassets_local@localhost:5432/geoassets"
+npm run db:migrate
+npm start --workspace @geoassets/api
+```
+
+In a second terminal, `npm run dev`, then open the address it prints. Tests: `npm test`. E2E: `cd apps/web && npx playwright test`. Performance: `npm run perf` ([report](docs/05-quality/perf-2026-12-22.md)).
 
 ## For the Business Owner and reviewers
 

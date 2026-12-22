@@ -2,10 +2,10 @@
 
 2026-12-22 · Commit `be7f378` · Reviewer: Codex (read-only) · Checked by: Claude, who wrote the code · Severities are proposals for the Human Owner
 
-Codex reported 32 findings on T-11, T-13 and T-27. Each one was checked before it was accepted here. Nothing has been fixed yet.
+Codex reported 32 findings on T-11, T-13 and T-27. Each one was checked before it was accepted here. All 13 bugs were fixed the same day (PR #34); the [bug register](BUG_REGISTER.md) shows how each was retested. This page keeps the state before the fixes.
 
 ## Confirmed by running it
-Screens: the web application in Edge at desktop size. Scripts: Bash on Windows, in a separate Docker project with test data. The PowerShell scripts have the same faults in the code but were not run.
+Screens: the web application in Edge at desktop size. Scripts: Bash on Windows, in a separate Docker project with test data. The PowerShell scripts had the same faults in the code but were not run before the fix.
 
 | Bug | Codex | Severity | What happens | Where |
 |---|---|---|---|---|
