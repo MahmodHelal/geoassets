@@ -27,9 +27,9 @@ Screens: the web application in Edge at desktop size. Scripts: Bash on Windows, 
 | B-41 | R-01, R-07, R-08, R-09, R-10 | Medium | Rare failures at the moment of saving: a lost database connection can delete a saved photo; a clean-up error or a category deleted at that moment gives a general error; a photo being replaced can fail to load once; the answer can contain the next user's edit |
 | B-42 | DEL-13, DEL-14 | Low | The README's development steps start only the web part; the health answer lacks the `db` field in the spec |
 
-## For a decision
-- **DEL-05, database password in the repository.** It is a known local default, and the port is open only on the same computer. The spec says no secrets are committed. Recommendation: accept for local delivery and record it, or read it from `.env`.
-- **DEL-12, Administrator command log.** Its log lines appear in the terminal only, not in the application log. Recommendation: accept for v1.0.
+## Decided on 2026-12-22
+- **DEL-05, database password in the repository.** It is a known local default, and the port is open only on the same computer. The spec says no secrets are committed. Accepted for local delivery (DEC-96).
+- **DEL-12, Administrator command log.** Its log lines appear in the terminal only, not in the application log. Accepted for v1.0 (DEC-97).
 
 ## Notes, not bugs
 | Codex | Why |

@@ -32,13 +32,16 @@ Date: 2026-12-22 · Checked by: Claude (`release-readiness`) · Commit checked: 
 | 5 | **Safari is not tested.** Chrome, Edge and Firefox were run as real desktop browsers; phone sizes are emulation, which DEC-58 does not accept as a real browser | DEC-58 | A person with an Apple device, or a BO decision |
 | 6 | **The final report is a [draft](FINAL_REPORT_v1.md):** human time and personal experience are missing | ASSIGNMENT §5 | Human Owner completes |
 
+## Accepted known issues
+
+- **Database password:** `docker-compose.yml` holds a known local password, and the database port is open on the same computer only. Accepted for local delivery only, as an exception to the project spec (DEC-96).
+- **Administrator command:** its log lines appear in the terminal only, not in the application log. Accepted for v1.0 (DEC-97).
+- **Sign-in limit on Docker Desktop:** devices behind the HTTPS address are counted together (B-39 in the bug register). Accepted for v1.0 (DEC-98).
+
 ## Not blocking, but should be settled
 
 - **Human Active Time is "not recorded"** for every Phase 04 task (DEC-86). Only the Human Owner can supply it; it must not be invented.
 - **Independent review:** Claude wrote T-04–T-27. Codex reviewed T-05 (7 findings) and T-11, T-13 and T-27 ([13 bugs](../05-quality/CODEX_REVIEW_2026-12-22.md)); all are fixed. The other tasks have had no independent review.
-- **Database password:** `docker-compose.yml` holds a known local password, and the database port is open on the same computer only. The project spec says no secrets are committed. Needs a decision; recommendation: accept for local delivery.
-- **Administrator command:** its log lines appear in the terminal only, not in the application log. Needs a decision; recommendation: accept for v1.0.
-- **Sign-in limit on Docker Desktop:** devices behind the HTTPS address are counted together (B-39 in the bug register). Recommendation: accept for v1.0.
 - **Upload finding from T-26:** with 5 uploads at once the worst took about 2× a single one (195 ms). No target applies. Recommendation: accept.
 - `THIRD_PARTY_NOTICES.md` covers the skills only. Runtime libraries, the map data shown and the container images are not listed.
 - The optional user guide (DEC-60) is not written.
