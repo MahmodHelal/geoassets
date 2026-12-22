@@ -14,6 +14,9 @@ psql_at() { dc exec -T db psql -U postgres -d "${2:-geoassets}" -At -c "$1"; }
 
 dc up -d --wait db
 dc stop app 2>/dev/null || true
+# Checked before anything is changed: the photo folder must be empty.
+dc run --rm --no-deps -T --user 0:0 --entrypoint node app /app/scripts/photos.mjs empty /data/photos \
+  || { dc start app >/dev/null; echo "Nothing was changed."; exit 1; }
 psql_at "DROP DATABASE IF EXISTS geoassets WITH (FORCE)" postgres
 psql_at "CREATE DATABASE geoassets" postgres
 dc exec -T db pg_restore -U postgres -d geoassets --no-owner < "$dir/db.dump"

@@ -2,6 +2,7 @@
 // (node /app/scripts/photos.mjs …) with the photos volume at /data/photos and the backup folder at /backup.
 //   backup  <keys.txt> <photoDir> <outDir>    copy every photo_key file, write manifest.json (SHA-256)
 //   restore <backupDir> <photoDir>            copy the backed-up files into an empty photo folder
+//   empty   <photoDir>                        exit 1 if the photo folder already holds photos
 //   verify  <keys.txt> <photoDir> <manifest>  every photo_key resolves to a file with the manifest checksum
 import { createHash } from "node:crypto";
 import {
@@ -48,6 +49,14 @@ if (mode === "backup") {
     JSON.stringify({ count: keys.length, files }, null, 2),
   );
   console.log(`photos: ${keys.length} copied, manifest written`);
+} else if (mode === "empty") {
+  const [photoDir] = args;
+  const existing = readdirSync(photoDir).filter((f) => KEY.test(f));
+  if (existing.length)
+    fail(
+      `the photo folder is not empty (${existing.length} photos); restore needs an empty system (docker compose down -v)`,
+    );
+  console.log("photo folder is empty");
 } else if (mode === "restore") {
   const [backupDir, photoDir] = args;
   const existing = readdirSync(photoDir).filter((f) => KEY.test(f));

@@ -55,6 +55,14 @@ Restore complete.
 {"status":"ok"}
 ```
 
+## Restore into a system that is not empty
+
+Run before `down -v`, both scripts refuse with "the photo folder is not empty (21 photos)" and "Nothing was changed.". The 1,000 assets are still there and `app` is running again. The photo check now runs before the database is dropped; CI found this order problem (PR #28), and the CI job checks it on every run.
+
+## Linux
+
+The CI job `image` (ubuntu) runs the same drill. On Linux, the photo step of the backup runs as the host user and the restore runs as root, then gives the files to the app user (uid 1000). Docker Desktop on Windows had hidden this ownership issue.
+
 ## Retention
 
 With 7 older backup folders present, a new backup kept the newest 7 and removed the 4 oldest ("Removing old backup …" lines). This proposed retention is for local use only.

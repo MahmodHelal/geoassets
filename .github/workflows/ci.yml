@@ -95,6 +95,10 @@ jobs:
           docker compose exec -T app npm run seed:synthetic -- --assets 1000
           scripts/backup.sh
           b=$(ls -1d backups/*/ | tail -n 1)
+          # Restore into a non-empty system must refuse and change nothing.
+          if scripts/restore.sh "${b%/}" --yes; then echo "restore into a non-empty system did not refuse"; exit 1; fi
+          docker compose exec -T db psql -U postgres -d geoassets -Atc "SELECT count(*) FROM assets" | grep -qx 1000
+          docker compose down -v
           scripts/restore.sh "${b%/}" --yes
       - if: ${{ failure() }}
         run: docker compose logs

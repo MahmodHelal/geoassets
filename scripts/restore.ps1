@@ -16,6 +16,8 @@ function Invoke-Photos { docker compose run --rm --no-deps -T -v "${dir}:/backup
 
 Invoke-Checked { docker compose up -d --wait db }
 docker compose stop app 2>$null | Out-Null
+# Checked before anything is changed: the photo folder must be empty.
+try { Invoke-Photos empty /data/photos } catch { docker compose start app 2>$null | Out-Null; Write-Host "Nothing was changed."; throw }
 Get-Sql "DROP DATABASE IF EXISTS geoassets WITH (FORCE)" "postgres" | Out-Null
 Get-Sql "CREATE DATABASE geoassets" "postgres" | Out-Null
 Invoke-Checked { cmd /c "docker compose exec -T db pg_restore -U postgres -d geoassets --no-owner < `"$dir\db.dump`"" }
