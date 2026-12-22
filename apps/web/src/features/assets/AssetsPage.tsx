@@ -13,7 +13,7 @@ import { AssetForm } from "./AssetForm.tsx";
 import type { Point } from "./assetForm.ts";
 import { AssetList } from "./AssetList.tsx";
 import { AssetMap } from "./AssetMap.tsx";
-import { useAssets, useCategories } from "./data.ts";
+import { useAssets, useCategories, type AssetItem } from "./data.ts";
 import { filterKeys, hasFilters, rangeInvalid, readFilters, type Filters } from "./filters.ts";
 import s from "./assets.module.css";
 
@@ -28,6 +28,8 @@ export function AssetsPage() {
   const [query, setQuery] = useState(applied.q);
   const [range, setRange] = useState({ from: applied.from, to: applied.to });
   const assets = useAssets(applied);
+  // PS §11: the page is "usable" when the current result set is in the list and all on the map.
+  const [mapShows, setMapShows] = useState<AssetItem[] | null>(null);
   const categories = useCategories();
   const isAdmin = useMe().data?.role === "admin";
   // D-06: register (no asset) or edit (the asset as loaded); the point is placed on the map.
@@ -105,7 +107,12 @@ export function AssetsPage() {
   const total = assets.data?.total ?? 0;
 
   return (
-    <div className={s.page} data-view={view} data-form={form ? "true" : undefined}>
+    <div
+      className={s.page}
+      data-view={view}
+      data-form={form ? "true" : undefined}
+      data-ready={assets.isSuccess && !assets.isFetching && mapShows === items ? "true" : undefined}
+    >
       <div className={s.toolbar}>
         <div className={s.search}>
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
@@ -273,6 +280,7 @@ export function AssetsPage() {
           items={items}
           selectedId={form ? undefined : selectedId}
           onSelect={form ? () => {} : select}
+          onReady={setMapShows}
           pick={
             form
               ? {

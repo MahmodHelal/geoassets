@@ -58,7 +58,7 @@ export function DashboardPage() {
   const statusMax = Math.max(0, ...(d?.byStatus.map((c) => c.count) ?? []));
 
   return (
-    <div className={s.page}>
+    <div className={s.page} data-ready={d && categories.data ? "true" : undefined}>
       <h1>{t("dashboard.title")}</h1>
       <p className={s.sub}>{t("dashboard.sub")}</p>
       {dashboard.isPending && <Skeleton rows={4} label={t("common.loading")} />}

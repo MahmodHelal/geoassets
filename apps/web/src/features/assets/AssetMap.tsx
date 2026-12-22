@@ -43,21 +43,33 @@ function Markers({
   items,
   selectedId,
   onSelect,
+  onReady,
 }: {
   items: AssetItem[];
   selectedId?: string;
   onSelect: (id: string) => void;
+  onReady?: (items: AssetItem[]) => void;
 }) {
   const map = useMap();
   const { t } = useTranslation();
   const group = useRef<MarkerClusterGroup | null>(null);
   const select = useRef(onSelect);
+  const ready = useRef(onReady);
+  const pending = useRef<AssetItem[]>([]);
   useEffect(() => {
     select.current = onSelect;
+    ready.current = onReady;
   });
 
   useEffect(() => {
-    const g = new MarkerClusterGroup({ chunkedLoading: true, showCoverageOnHover: false });
+    const g = new MarkerClusterGroup({
+      chunkedLoading: true,
+      showCoverageOnHover: false,
+      // PS §11 "usable": every marker of the current result set is on the map.
+      chunkProgress: (processed: number, total: number) => {
+        if (processed === total) ready.current?.(pending.current);
+      },
+    });
     group.current = g;
     // markercluster 2.0 ships types written for Leaflet 2; at run time it supports 1.9 (peer range).
     const layer = g as unknown as Layer;
@@ -91,7 +103,9 @@ function Markers({
       if (selected) selectedMarker = m;
       return m;
     });
-    g.addLayers(markers);
+    pending.current = items;
+    if (markers.length) g.addLayers(markers);
+    else ready.current?.(items);
     // A selected asset inside a cluster: open the cluster so its marker is visible.
     if (selectedMarker) g.zoomToShowLayer(selectedMarker as never, () => {});
   }, [items, selectedId, t]);
@@ -216,6 +230,7 @@ export function AssetMap({
   items: AssetItem[];
   selectedId?: string;
   onSelect: (id: string) => void;
+  onReady?: (items: AssetItem[]) => void;
   pick?: Pick;
 }) {
   const { t } = useTranslation();
