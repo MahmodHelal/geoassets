@@ -10,9 +10,9 @@ GeoAssets is a web application for registering field assets on a map, in Arabic 
 | | Result |
 |---|---|
 | Features | 15 of 15 |
-| Automated tests | 292 unit and API tests; browser tests on Edge (195), Chrome (195) and Firefox (91); 0 failed |
+| Automated tests | 292 unit and API tests; browser tests on Edge (197), Chrome (197) and Firefox (92); 0 failed |
 | Acceptance criteria with a test case | 76 of 76 |
-| Bugs | 28 found, 28 closed |
+| Bugs | 29 found, 29 closed |
 | Speed with 10,000 assets | Slowest page 0.4 s on desktop and 2.1 s on a simulated phone network (target 3 s); slowest search 0.4 s (target 2 s) |
 | Backup and restore | Tried and passed |
 

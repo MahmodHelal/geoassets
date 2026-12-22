@@ -3,24 +3,24 @@
 Phase 05 · DEC-50, DEC-58, DEC-91 · 2026-12-22 · Prepared by Claude, to be reviewed by the Human Owner
 
 ## Result
-**The application passes all its automated tests, but Phase 05 is not complete.** Four checks need a person or a device: Safari, a real phone, the first Administrator, and the BO's visual review. The first run found two bugs (B-26, B-27); both were fixed and retested the same day.
+**The application passes all its automated tests, but Phase 05 is not complete.** Four checks need a person or a device: Safari, a real phone, the first Administrator, and the BO's visual review. Three bugs were found in this phase (B-26, B-27, B-29); all were fixed and retested the same day.
 
 | | Count |
 |---|---|
 | [Test cases](TEST_CASES_v1.md) | 95: 91 passed, 0 failed, 4 not run |
 | Acceptance criteria with a test case | 76 of 76 |
-| [Bugs](BUG_REGISTER.md) | 28, all closed |
+| [Bugs](BUG_REGISTER.md) | 29, all closed |
 | Open bugs | 0 |
 
 ## What was run on 2026-12-22
-Code: branch `fix/B-26-B-27-date-plural`: `main` at `3816cdc` plus the fixes for B-26 and B-27. The numbers are from the full rerun after the fixes; the API collection ran before them, and the API did not change.
+Code: branch `fix/B-29-map-refit`: `main` at `7d15440` plus the fix for B-29. The numbers are from the full rerun after the fixes; the API collection ran before them, and the API did not change.
 
 | Run | Passed | Failed | Skipped |
 |---|---|---|---|
 | Unit and API tests (`npm test`): API 234, web 29, shared 29 | 292 | 0 | 0 |
-| E2E on Microsoft Edge 159.0.4402.72, desktop and phone size | 195 | 0 | 1 |
-| E2E on Google Chrome 159.0.8154.110, desktop and phone size | 195 | 0 | 1 |
-| E2E on Mozilla Firefox 160.0.1, desktop size | 91 | 0 | 7 |
+| E2E on Microsoft Edge 159.0.4402.72, desktop and phone size | 197 | 0 | 1 |
+| E2E on Google Chrome 159.0.8154.110, desktop and phone size | 197 | 0 | 1 |
+| E2E on Mozilla Firefox 160.0.1, desktop size | 92 | 0 | 7 |
 | API collection, Postman CLI 1.73.0: 64 requests | 183 checks | 0 | 0 |
 
 - Environment: Windows 11, Node.js 24.19, PostgreSQL with PostGIS in Docker, separate test databases, test accounts, local blank map tiles.
@@ -52,6 +52,7 @@ Code: branch `fix/B-26-B-27-date-plural`: `main` at `3816cdc` plus the fixes for
 | Evidence stored | Yes: this folder, the CI runs and the PRs |
 
 ## Remaining risks
+- **Timing:** B-29 passed several full runs before one CI run caught it. Other faults that depend on timing may still exist.
 - **Real phone:** location, camera and the local HTTPS certificate behave differently on a real device. This is the most important check left.
 - **Safari** may differ in the calendar, camera and certificate handling.
 - **Four fixed bugs have no test for the exact defect** (B-14, B-17, B-18, B-20), so they could come back unnoticed.

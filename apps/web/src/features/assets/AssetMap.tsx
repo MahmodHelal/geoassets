@@ -28,6 +28,21 @@ const KINGDOM: [[number, number], [number, number]] = [
   [32.2, 55.7],
 ];
 
+/**
+ * Leaflet ignores a move asked for during its zoom animation, so the map stayed on the previous
+ * results (B-29). The move waits for the end of that zoom. Returns the effect's clean-up.
+ */
+function moveWhenStill(map: LeafletMap, move: () => void) {
+  if (!(map as unknown as { _animatingZoom?: boolean })._animatingZoom) {
+    move();
+    return undefined;
+  }
+  map.once("zoomend", move);
+  return () => {
+    map.off("zoomend", move);
+  };
+}
+
 /** Keeps Leaflet's size in step with its box (the phone form sheet changes the map's height). */
 function AutoResize() {
   const map = useMap();
@@ -114,10 +129,8 @@ function Markers({
   const ids = items.map((a) => a.id).join(",");
   useEffect(() => {
     if (!items.length) return;
-    map.fitBounds(latLngBounds(items.map((a) => [a.latitude, a.longitude])), {
-      padding: [40, 40],
-      maxZoom: 15,
-    });
+    const bounds = latLngBounds(items.map((a) => [a.latitude, a.longitude]));
+    return moveWhenStill(map, () => map.fitBounds(bounds, { padding: [40, 40], maxZoom: 15 }));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- refit only when the set of ids changes
   }, [map, ids]);
 
@@ -194,9 +207,11 @@ function PickLayer({ point, error, onPick }: Pick) {
   const lon = point?.longitude;
   useEffect(() => {
     if (lat === undefined || lon === undefined) return;
-    if (!map.getBounds().pad(-0.1).contains([lat, lon])) {
-      map.setView([lat, lon], Math.max(map.getZoom(), 16), { animate: false });
-    }
+    return moveWhenStill(map, () => {
+      if (!map.getBounds().pad(-0.1).contains([lat, lon])) {
+        map.setView([lat, lon], Math.max(map.getZoom(), 16), { animate: false });
+      }
+    });
   }, [map, lat, lon]);
 
   const pin = useRef<Marker | null>(null);
