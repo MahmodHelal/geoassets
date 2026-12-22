@@ -107,6 +107,34 @@ export function patchData(
   return d;
 }
 
+/**
+ * B-44: what this user changed and still has to be saved on `stored`. `sent` holds the values the form
+ * started from and those of every attempt, because the answer to any of them can be lost. A field that
+ * is the same in all of them was never changed here: another user's edit of it stays (DEC-80).
+ */
+export function ownChanges(
+  stored: AssetDetail,
+  sent: FormValues[],
+  v: FormValues,
+  acknowledgedNearbyIds?: string[],
+) {
+  const notes = (x: FormValues) => (x.notes.trim() ? x.notes : "");
+  const touched = (field: (x: FormValues) => unknown) => sent.some((x) => field(x) !== field(v));
+  const data = patchData(stored, { ...v, notes: notes(v) }, stored.version, acknowledgedNearbyIds);
+  if (!touched((x) => x.name.trim())) delete data.name;
+  if (!touched((x) => x.categoryId)) delete data.categoryId;
+  if (!touched((x) => x.status)) delete data.status;
+  if (!touched(notes)) delete data.notes;
+  if (!touched((x) => `${x.point?.latitude}|${x.point?.longitude}`)) {
+    delete data.latitude;
+    delete data.longitude;
+  }
+  const photo = touched((x) => x.photo) ? v.photo : null;
+  const isEmpty =
+    !photo && Object.keys(data).every((k) => k === "version" || k === "acknowledgedNearbyIds");
+  return { data, photo, isEmpty };
+}
+
 /** The nearby check runs again only when location or category changed (AC-05.6, AC-05.7, R-03). */
 export const nearbyKey = (v: FormValues) =>
   `${v.categoryId}|${v.point?.latitude ?? ""}|${v.point?.longitude ?? ""}`;

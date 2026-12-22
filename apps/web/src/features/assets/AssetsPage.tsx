@@ -1,5 +1,5 @@
 import { assetStatuses } from "@geoassets/shared";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useMe } from "../../app/auth.tsx";
 import { useSearchParams } from "react-router";
@@ -15,8 +15,18 @@ import type { Point } from "./assetForm.ts";
 import { AssetList } from "./AssetList.tsx";
 import { AssetMap } from "./AssetMap.tsx";
 import { useAssets, useCategories, type AssetItem } from "./data.ts";
-import { filterKeys, hasFilters, rangeInvalid, readFilters, type Filters } from "./filters.ts";
+import { draftFor, dropDraft, type Draft } from "./draft.ts";
+import {
+  filterKeys,
+  hasFilters,
+  hiding,
+  rangeInvalid,
+  readFilters,
+  type Filters,
+} from "./filters.ts";
 import s from "./assets.module.css";
+
+const NO_ASSETS: AssetItem[] = []; // one array: a new one on every render restarts the map (B-51)
 
 /** D-03 / D-04 — F-08, F-09, F-10. */
 export function AssetsPage() {
@@ -32,10 +42,16 @@ export function AssetsPage() {
   // PS §11: the page is "usable" when the current result set is in the list and all on the map.
   const [mapShows, setMapShows] = useState<AssetItem[] | null>(null);
   const categories = useCategories();
-  const isAdmin = useMe().data?.role === "admin";
+  const me = useMe().data;
+  const isAdmin = me?.role === "admin";
   // D-06: register (no asset) or edit (the asset as loaded); the point is placed on the map.
-  const [form, setForm] = useState<{ asset?: AssetDetail } | null>(null);
-  const [point, setPoint] = useState<Point | null>(null);
+  const [opened, setForm] = useState<{ asset?: AssetDetail; draft?: Draft } | null>(() => {
+    const draft = isAdmin ? draftFor(me.id) : null; // the form that was open when the session ended
+    return draft && { asset: draft.asset, draft };
+  });
+  const form = isAdmin ? opened : null; // the role can change while the form is open (B-47)
+  const [point, setPoint] = useState<Point | null>(form?.draft?.values.point ?? null);
+  useEffect(dropDraft, []);
   const [pointError, setPointError] = useState(false);
   const pickPoint = (p: Point) => {
     setPoint(p);
@@ -63,22 +79,51 @@ export function AssetsPage() {
       { replace: true },
     );
 
+  // B-52: the search timer must add to the address as it is when the timer fires.
+  const latestUpdate = useRef(update);
+  useEffect(() => {
+    latestUpdate.current = update;
+  });
+
+  // B-53: the address can also change from outside, for example the Assets link. `sent` is what this
+  // page wrote itself; anything else is copied into the search box and the date fields.
+  const sent = useRef({ q: applied.q, from: applied.from, to: applied.to });
+  const searchTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const [cleared, setCleared] = useState(0); // starts the date fields again, also a refused text
+  useEffect(() => {
+    if (applied.q === sent.current.q) return;
+    clearTimeout(searchTimer.current); // the new address replaces a search that was still waiting
+    sent.current.q = applied.q;
+    setQuery(applied.q);
+  }, [applied.q]);
+  useEffect(() => {
+    if (applied.from === sent.current.from && applied.to === sent.current.to) return;
+    sent.current.from = applied.from;
+    sent.current.to = applied.to;
+    setRange({ from: applied.from, to: applied.to });
+    setCleared((n) => n + 1);
+  }, [applied.from, applied.to]);
+
   // Search: 300 ms after the last keystroke (FD F-08).
   useEffect(() => {
     if (query === applied.q) return;
-    const timer = setTimeout(() => update({ q: query }), 300);
-    return () => clearTimeout(timer);
+    searchTimer.current = setTimeout(() => {
+      sent.current.q = query;
+      latestUpdate.current({ q: query });
+    }, 300);
+    return () => clearTimeout(searchTimer.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- debounce on the typed text only
   }, [query]);
 
   // Date range: applied only when valid (AC-10.7).
   const badRange = rangeInvalid(range);
   useEffect(() => {
-    if (!badRange && (range.from !== applied.from || range.to !== applied.to)) update(range);
+    if (badRange || (range.from === applied.from && range.to === applied.to)) return;
+    Object.assign(sent.current, range);
+    update(range);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- apply when the typed range changes
   }, [range.from, range.to, badRange]);
 
-  const [cleared, setCleared] = useState(0); // starts the date fields again, also a refused text
   const clearAll = () => {
     setCleared((n) => n + 1);
     setQuery("");
@@ -106,8 +151,17 @@ export function AssetsPage() {
     update({ [key]: "" });
   };
 
-  const items = assets.data?.items ?? [];
+  const items = assets.data?.items ?? NO_ASSETS;
   const total = assets.data?.total ?? 0;
+  // In the list, and on the phone's map as well, where the list is hidden (B-56).
+  const loadError = (
+    <Alert kind="err" title={t("states.loadFailed")}>
+      {t("states.loadFailedHint")}{" "}
+      <Button variant="text" onClick={() => void assets.refetch()}>
+        {t("common.retry")}
+      </Button>
+    </Alert>
+  );
 
   return (
     <div
@@ -242,12 +296,7 @@ export function AssetsPage() {
         {assets.isPending ? (
           <Skeleton rows={5} label={t("common.loading")} />
         ) : assets.isError ? (
-          <Alert kind="err" title={t("states.loadFailed")}>
-            {t("states.loadFailedHint")}{" "}
-            <Button variant="text" onClick={() => void assets.refetch()}>
-              {t("common.retry")}
-            </Button>
-          </Alert>
+          loadError
         ) : items.length === 0 ? (
           hasFilters(applied) ? (
             <EmptyState
@@ -284,7 +333,8 @@ export function AssetsPage() {
               : undefined
           }
         />
-        {!form && !assets.isPending && items.length === 0 && hasFilters(applied) && (
+        {!form && assets.isError && <div className={s.mapEmpty}>{loadError}</div>}
+        {!form && assets.isSuccess && items.length === 0 && hasFilters(applied) && (
           <div className={s.mapEmpty}>
             <EmptyState
               title={t("assets.noResults")}
@@ -304,15 +354,18 @@ export function AssetsPage() {
         <AssetForm
           key={form.asset?.id ?? "new"}
           asset={form.asset}
+          draft={form.draft}
           point={point}
           categories={categories.data ?? []}
           categoryName={categories.nameOf}
           onPointError={setPointError}
           onLocate={pickPoint}
           onClose={() => setForm(null)}
-          onSaved={(id) => {
+          onSaved={(saved) => {
+            // A new asset must be visible on the map: filters that would hide it are removed (B-57).
+            const off = form.asset ? [] : hiding(applied, saved);
             setForm(null);
-            update({ asset: id });
+            update({ ...Object.fromEntries(off.map((k) => [k, ""])), asset: saved.id });
           }}
         />
       ) : (

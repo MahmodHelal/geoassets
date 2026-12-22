@@ -8,13 +8,14 @@ import { Alert, EmptyState, Skeleton } from "../../components/Feedback.tsx";
 import { Field, TextInput } from "../../components/Field.tsx";
 import { useToast } from "../../components/Toast.tsx";
 import { ApiError } from "../../shared/api.ts";
+import { codePoints } from "../assets/assetForm.ts";
 import { errorText } from "../../shared/errors.ts";
 import { formatNumber } from "../../shared/format.ts";
 import { useCategories, type Category } from "../assets/data.ts";
 import s from "./categories.module.css";
 
 type Editing = { id: string; version: number } | null;
-type Errors = Partial<Record<"nameAr" | "nameEn", string>>;
+type Errors = Partial<Record<"nameAr" | "nameEn", string>>; // text keys
 
 /** D-10 — F-03 (AC-03.1–03.7, BRL-15, BRL-16): add / rename inline; delete only when unused. */
 export function CategoriesPage() {
@@ -26,7 +27,7 @@ export function CategoriesPage() {
   const [nameAr, setNameAr] = useState("");
   const [nameEn, setNameEn] = useState("");
   const [errors, setErrors] = useState<Errors>({});
-  const [failure, setFailure] = useState("");
+  const [failure, setFailure] = useState<unknown>(null); // shown in the language of the page (B-61)
   const [conflict, setConflict] = useState(false);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState("");
@@ -43,7 +44,7 @@ export function CategoriesPage() {
     setNameAr("");
     setNameEn("");
     setErrors({});
-    setFailure("");
+    setFailure(null);
     setConflict(false);
   };
   const focusFirst = (e: Errors) => (e.nameAr ? arRef : enRef).current?.focus();
@@ -60,10 +61,12 @@ export function CategoriesPage() {
     e.preventDefault();
     const body = { nameAr: nameAr.trim(), nameEn: nameEn.trim() };
     const required: Errors = {};
-    if (!body.nameAr) required.nameAr = t("common.required");
-    if (!body.nameEn) required.nameEn = t("common.required");
+    for (const k of ["nameAr", "nameEn"] as const) {
+      if (!body[k]) required[k] = "common.required";
+      else if (codePoints(body[k]) > MAX_CATEGORY_NAME_LENGTH) required[k] = "form.maxName";
+    }
     setErrors(required);
-    setFailure("");
+    setFailure(null);
     if (required.nameAr || required.nameEn) return focusFirst(required);
     setSaving(true);
     try {
@@ -86,13 +89,13 @@ export function CategoriesPage() {
   }
 
   async function onError(err: unknown) {
-    if (!(err instanceof ApiError)) return setFailure(errorText(t, err));
+    if (!(err instanceof ApiError)) return setFailure(err);
     if (err.code === "name_ar_taken" || err.code === "name_en_taken") {
       const list = (err.body.errors as { field: string; code: string }[] | undefined) ?? [
         { field: err.code === "name_ar_taken" ? "nameAr" : "nameEn", code: err.code },
       ];
       const next: Errors = {};
-      for (const fe of list) next[fe.field as keyof Errors] = t(`errors.${fe.code}`);
+      for (const fe of list) next[fe.field as keyof Errors] = `errors.${fe.code}`;
       setErrors(next);
       return focusFirst(next);
     }
@@ -107,7 +110,7 @@ export function CategoriesPage() {
         return;
       }
     }
-    setFailure(errorText(t, err));
+    setFailure(err);
   }
 
   async function onDelete(c: Category) {
@@ -118,7 +121,7 @@ export function CategoriesPage() {
       if (editing?.id === c.id) reset();
       refresh();
     } catch (err) {
-      setFailure(errorText(t, err));
+      setFailure(err);
       refresh();
     } finally {
       setDeleting("");
@@ -142,40 +145,42 @@ export function CategoriesPage() {
               </Alert>
             </div>
           )}
-          <Field label={`${t("categories.nameAr")} *`} error={errors.nameAr}>
+          <Field label={`${t("categories.nameAr")} *`} error={errors.nameAr && t(errors.nameAr)}>
             {(p) => (
               <TextInput
                 {...p}
                 ref={arRef}
                 dir="rtl"
-                maxLength={MAX_CATEGORY_NAME_LENGTH}
                 value={nameAr}
                 onChange={(e) => setNameAr(e.target.value)}
               />
             )}
           </Field>
-          <Field label={`${t("categories.nameEn")} *`} error={errors.nameEn}>
+          <Field label={`${t("categories.nameEn")} *`} error={errors.nameEn && t(errors.nameEn)}>
             {(p) => (
               <TextInput
                 {...p}
                 ref={enRef}
                 dir="ltr"
-                maxLength={MAX_CATEGORY_NAME_LENGTH}
                 value={nameEn}
                 onChange={(e) => setNameEn(e.target.value)}
               />
             )}
           </Field>
-          {failure && (
+          {failure !== null && (
             <div className={s.formAlert}>
-              <Alert kind="err">{failure}</Alert>
+              <Alert kind="err">{errorText(t, failure)}</Alert>
             </div>
           )}
           <div className={s.formActions}>
             <Button type="submit" variant="primary" loading={saving}>
               {saving ? t("common.saving") : t("common.save")}
             </Button>
-            {editing && <Button onClick={reset}>{t("common.cancel")}</Button>}
+            {editing && (
+              <Button onClick={reset} disabled={saving}>
+                {t("common.cancel")}
+              </Button>
+            )}
           </div>
         </form>
       </section>
@@ -218,7 +223,9 @@ export function CategoriesPage() {
                       </td>
                       <td>
                         <div className={s.actions}>
-                          <Button onClick={() => startEdit(c)}>{t("common.edit")}</Button>
+                          <Button disabled={saving} onClick={() => startEdit(c)}>
+                            {t("common.edit")}
+                          </Button>
                           <Button
                             variant="danger"
                             disabled={c.inUse}

@@ -24,17 +24,17 @@ $lock = Join-Path $root "backups\.lock"
 try { New-Item -ItemType Directory $lock -ErrorAction Stop | Out-Null }
 catch { Write-Host "Another backup or restore is running. If none is, delete the folder backups\.lock and try again."; exit 1 }
 $changed = $false
-$hadApp = docker compose ps -aq app
+$hadApp = $false # true when this script stops a running app; an app that was stopped stays stopped (B-68)
 $code = 0
 try {
   # Everything that can be refused is checked before anything is changed.
   Invoke-Photos check /backup
   Invoke-Checked { docker compose up -d --wait db }
-  if ($hadApp) { Invoke-Checked { docker compose stop app } }
+  if (Invoke-Checked { docker compose ps -q app }) { $hadApp = $true; Invoke-Checked { docker compose stop app } }
   Invoke-Photos empty /data/photos
-  if ((Get-Sql "SELECT count(*) FROM pg_database WHERE datname='geoassets'" "postgres") -eq "1" -and
-      (Get-Sql "SELECT to_regclass('public.assets') IS NOT NULL") -eq "t") {
-    $rows = Get-Sql "SELECT (SELECT count(*) FROM assets)+(SELECT count(*) FROM categories)+(SELECT count(*) FROM users)"
+  # Every table that exists is counted, also in a half-built database (B-62).
+  if ((Get-Sql "SELECT count(*) FROM pg_database WHERE datname='geoassets'" "postgres") -ne "0") {
+    $rows = Get-Sql "SELECT coalesce(sum((xpath('/row/n/text()', query_to_xml(format('SELECT count(*) AS n FROM public.%I', tablename), false, true, '')))[1]::text::bigint), 0) FROM pg_tables WHERE schemaname='public' AND tablename IN ('users','categories','assets')"
     if ($rows -ne "0") { throw "The system is not empty ($rows users, categories and assets). To replace it: docker compose down -v, which deletes its data, then restore." }
   }
 

@@ -1,6 +1,6 @@
 import type { AssetStatus } from "@geoassets/shared";
 import { useQuery } from "@tanstack/react-query";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../../app/api.ts";
 import { Button } from "../../components/Button.tsx";
@@ -46,7 +46,7 @@ function Bars({
 /** D-09 — F-12 (AC-12.1–12.3, BRL-18): labelled bars with the number on each; no drill-down (DEC-38). */
 export function DashboardPage() {
   const { t } = useTranslation();
-  const categories = useCategories();
+  const categories = useCategories({ fresh: true });
   const dashboard = useQuery({
     queryKey: ["dashboard"],
     queryFn: () => api<Dashboard>("/api/dashboard"),
@@ -54,6 +54,12 @@ export function DashboardPage() {
     refetchOnMount: "always",
   });
   const d = dashboard.data;
+  // The names can come from an answer that is older than the counts: read them once more.
+  const { data: names, refetch: refetchNames } = categories;
+  useEffect(() => {
+    if (names && d?.byCategory.some((c) => !names.some((n) => n.id === c.categoryId)))
+      void refetchNames();
+  }, [d, names, refetchNames]);
   const catMax = Math.max(0, ...(d?.byCategory.map((c) => c.count) ?? []));
   const statusMax = Math.max(0, ...(d?.byStatus.map((c) => c.count) ?? []));
 
@@ -62,10 +68,16 @@ export function DashboardPage() {
       <h1>{t("dashboard.title")}</h1>
       <p className={s.sub}>{t("dashboard.sub")}</p>
       {dashboard.isPending && <Skeleton rows={4} label={t("common.loading")} />}
-      {dashboard.isError && (
+      {(dashboard.isError || categories.isError) && (
         <Alert kind="err" title={t("states.loadFailed")}>
           {t("states.loadFailedHint")}{" "}
-          <Button variant="text" onClick={() => void dashboard.refetch()}>
+          <Button
+            variant="text"
+            onClick={() => {
+              void dashboard.refetch();
+              void categories.refetch();
+            }}
+          >
             {t("common.retry")}
           </Button>
         </Alert>

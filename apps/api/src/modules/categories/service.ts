@@ -56,29 +56,35 @@ function uniqueViolation(error: unknown): never {
 }
 
 export function categoriesService({ db }: AppContext) {
-  const byId = (id: string) =>
-    selectCategories(db).where("c.id", "=", id).executeTakeFirstOrThrow();
+  // Read inside the change's own transaction: afterwards another user may have changed it (B-64).
+  const byId = (trx: Kysely<DB>, id: string) =>
+    selectCategories(trx).where("c.id", "=", id).executeTakeFirstOrThrow();
 
   return {
     list: () => selectCategories(db).execute(),
 
     async create(actor: Actor, input: CategoryInput) {
       await assertNamesFree(db, input);
-      const row = await db
-        .insertInto("categories")
-        .values({ name_ar: input.nameAr, name_en: input.nameEn })
-        .returning("id")
-        .executeTakeFirstOrThrow()
+      const created = await db
+        .transaction()
+        .execute(async (trx) => {
+          const { id } = await trx
+            .insertInto("categories")
+            .values({ name_ar: input.nameAr, name_en: input.nameEn })
+            .returning("id")
+            .executeTakeFirstOrThrow();
+          return byId(trx, id);
+        })
         .catch(uniqueViolation);
       actor.log.info(
-        { event: "category.created", actorId: actor.id, targetId: row.id },
+        { event: "category.created", actorId: actor.id, targetId: created.id },
         "category created",
       );
-      return byId(row.id);
+      return created;
     },
 
     async update(actor: Actor, id: string, input: CategoryInput & { version: number }) {
-      await db
+      const updated = await db
         .transaction()
         .execute(async (trx) => {
           const current = await trx
@@ -100,13 +106,14 @@ export function categoriesService({ db }: AppContext) {
             })
             .where("id", "=", id)
             .execute();
+          return byId(trx, id);
         })
         .catch(uniqueViolation);
       actor.log.info(
         { event: "category.updated", actorId: actor.id, targetId: id },
         "category updated",
       );
-      return byId(id);
+      return updated;
     },
 
     /** AC-03.4/03.5: refused while any asset, deleted ones included, uses it; the FK is the backstop. */

@@ -24,7 +24,7 @@ if ! mkdir backups/.lock 2>/dev/null; then
   exit 1
 fi
 changed=0
-had_app="$(dc ps -aq app)"
+had_app="" # set when this script stops a running app; an app that was stopped stays stopped (B-68)
 finish() {
   rc=$?
   trap - EXIT
@@ -43,16 +43,19 @@ trap 'exit 130' INT TERM
 
 # Everything that can be refused is checked before anything is changed.
 photos check /backup
+running="$(dc ps -q app)"
 dc up -d --wait db
-[ -z "$had_app" ] || dc stop app
+if [ -n "$running" ]; then had_app=1; dc stop app; fi
 photos empty /data/photos
-if [ "$(psql_at "SELECT count(*) FROM pg_database WHERE datname='geoassets'" postgres)" = 1 ] &&
-  [ "$(psql_at "SELECT to_regclass('public.assets') IS NOT NULL")" = t ]; then
-  rows="$(psql_at "SELECT (SELECT count(*) FROM assets)+(SELECT count(*) FROM categories)+(SELECT count(*) FROM users)")"
-  if [ "$rows" != 0 ]; then
-    echo "The system is not empty ($rows users, categories and assets). To replace it: docker compose down -v, which deletes its data, then restore."
-    exit 1
-  fi
+# Each answer is kept first: a question that fails inside `if [ … ]` would count as "no" and let the
+# restore go on to delete the data. Every table that exists is counted, also in a half-built database
+# (B-62).
+exists="$(psql_at "SELECT count(*) FROM pg_database WHERE datname='geoassets'" postgres)"
+rows=0
+if [ "$exists" != 0 ]; then rows="$(psql_at "SELECT coalesce(sum((xpath('/row/n/text()', query_to_xml(format('SELECT count(*) AS n FROM public.%I', tablename), false, true, '')))[1]::text::bigint), 0) FROM pg_tables WHERE schemaname='public' AND tablename IN ('users','categories','assets')")"; fi
+if [ "$rows" != 0 ]; then
+  echo "The system is not empty ($rows users, categories and assets). To replace it: docker compose down -v, which deletes its data, then restore."
+  exit 1
 fi
 
 changed=1

@@ -34,12 +34,16 @@ export function useAssets(filters: Filters) {
   });
 }
 
-export function useCategories() {
+/** `fresh`: read again together with data that names categories, such as the dashboard (B-58). */
+export function useCategories({ fresh = false } = {}) {
   const { i18n } = useTranslation();
   const query = useQuery({
     queryKey: ["categories"],
     queryFn: () => api<Category[]>("/api/categories"),
     staleTime: 60_000,
+    ...(fresh
+      ? { refetchOnWindowFocus: "always" as const, refetchOnMount: "always" as const }
+      : {}),
   });
   const nameOf = (id: string) => {
     const c = query.data?.find((x) => x.id === id);
