@@ -1,37 +1,74 @@
 #!/usr/bin/env bash
 # T-27 — PS §14 / ADR-012: restore a backup into an empty system, then check it.
 # Usage: scripts/restore.sh backups/<date-time> --yes
-# The app database is replaced and the photo folder must be empty (e.g. after `docker compose down -v`).
+# The system must be empty: no users, categories, assets or photos (e.g. after `docker compose down -v`).
+# The backup is checked first; if a later step fails, the system is emptied again so it can be retried.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export MSYS_NO_PATHCONV=1
-here="$(pwd -W 2>/dev/null || pwd)"
-dir="${1:-}"
-[ -n "$dir" ] && [ -f "$dir/db.dump" ] || { echo "Usage: scripts/restore.sh backups/<date-time> --yes"; exit 2; }
-[ "${2:-}" = "--yes" ] || { echo "This replaces the GeoAssets database. Add --yes to go ahead."; exit 2; }
+[ -n "${1:-}" ] && [ -f "$1/db.dump" ] || { echo "Usage: scripts/restore.sh backups/<date-time> --yes"; exit 2; }
+[ "${2:-}" = "--yes" ] || { echo "This restores into an empty GeoAssets system. Add --yes to go ahead."; exit 2; }
+dir="$(cd "$1" && { pwd -W 2>/dev/null || pwd; })" # one full path for every step (B-38)
 dc() { docker compose "$@"; }
-psql_at() { dc exec -T db psql -U postgres -d "${2:-geoassets}" -At -c "$1"; }
-
-dc up -d --wait db
-dc stop app 2>/dev/null || true
-# Checked before anything is changed: the photo folder must be empty.
-dc run --rm --no-deps -T --user 0:0 --entrypoint node app /app/scripts/photos.mjs empty /data/photos \
-  || { dc start app >/dev/null; echo "Nothing was changed."; exit 1; }
-psql_at "DROP DATABASE IF EXISTS geoassets WITH (FORCE)" postgres
-psql_at "CREATE DATABASE geoassets" postgres
-dc exec -T db pg_restore -U postgres -d geoassets --no-owner < "$dir/db.dump"
+psql_at() { dc exec -T db psql -U postgres -d "${2:-geoassets}" -v ON_ERROR_STOP=1 -At -c "$1"; }
 # As root, to read the host folder whoever owns it; photos.mjs gives the files to the volume's owner.
-dc run --rm --no-deps -T --user 0:0 -v "$here/$dir:/backup" --entrypoint node app \
-  /app/scripts/photos.mjs restore /backup /data/photos
+photos() { dc run --rm --no-deps -T --user 0:0 -v "$dir:/backup" --entrypoint node app /app/scripts/photos.mjs "$@"; }
+empty_database() {
+  psql_at "DROP DATABASE IF EXISTS geoassets WITH (FORCE)" postgres
+  psql_at "CREATE DATABASE geoassets" postgres
+}
+
+mkdir -p backups
+if ! mkdir backups/.lock 2>/dev/null; then
+  echo "Another backup or restore is running. If none is, delete the folder backups/.lock and try again."
+  exit 1
+fi
+changed=0
+had_app="$(dc ps -aq app)"
+finish() {
+  rc=$?
+  trap - EXIT
+  if [ "$rc" -ne 0 ]; then
+    if [ "$changed" = 0 ]; then echo "Nothing was changed."
+    elif empty_database >/dev/null && photos clear /data/photos; then
+      echo "Restore FAILED; the system is empty again and the restore can be repeated."
+    else echo "Restore FAILED and the system could not be emptied: run docker compose down -v before the next try."; fi
+    [ -z "$had_app" ] || dc start app >/dev/null || echo "The app could not be started."
+  fi
+  rmdir backups/.lock 2>/dev/null || true
+  exit "$rc"
+}
+trap finish EXIT
+trap 'exit 130' INT TERM
+
+# Everything that can be refused is checked before anything is changed.
+photos check /backup
+dc up -d --wait db
+[ -z "$had_app" ] || dc stop app
+photos empty /data/photos
+if [ "$(psql_at "SELECT count(*) FROM pg_database WHERE datname='geoassets'" postgres)" = 1 ] &&
+  [ "$(psql_at "SELECT to_regclass('public.assets') IS NOT NULL")" = t ]; then
+  rows="$(psql_at "SELECT (SELECT count(*) FROM assets)+(SELECT count(*) FROM categories)+(SELECT count(*) FROM users)")"
+  if [ "$rows" != 0 ]; then
+    echo "The system is not empty ($rows users, categories and assets). To replace it: docker compose down -v, which deletes its data, then restore."
+    exit 1
+  fi
+fi
+
+changed=1
+empty_database
+dc exec -T db pg_restore -U postgres -d geoassets --no-owner --single-transaction --exit-on-error < "$dir/db.dump"
+photos restore /backup /data/photos
 
 # Drill checks (PS §14): every photo_key resolves to a file with the manifest checksum; row counts match.
 psql_at "SELECT photo_key FROM assets WHERE photo_key IS NOT NULL ORDER BY 1" > "$dir/restored-keys.txt"
-dc run --rm --no-deps -T -v "$here/$dir:/backup" --entrypoint node app \
-  /app/scripts/photos.mjs verify /backup/restored-keys.txt /data/photos /backup/manifest.json
+photos verify /backup/restored-keys.txt /data/photos /backup/manifest.json
 now="$(psql_at "SELECT json_build_object('assets',(SELECT count(*) FROM assets),'categories',(SELECT count(*) FROM categories),'users',(SELECT count(*) FROM users))")"
 if [ "$now" != "$(cat "$dir/counts.json")" ]; then
   echo "Row counts differ: backup $(cat "$dir/counts.json"), restored $now"; exit 1
 fi
 echo "Row counts match: $now"
-dc up -d --wait app
+changed=0 # the restored data is complete and checked: a start-up error must not remove it
+had_app=""
+dc up -d --wait app || { trap - EXIT; rmdir backups/.lock; echo "The data is restored, but the app did not start."; exit 1; }
 echo "Restore complete."

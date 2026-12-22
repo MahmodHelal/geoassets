@@ -40,6 +40,9 @@ services:
       PHOTO_DIR: /data/photos
       WEB_DIST: /app/apps/web/dist
       APP_ORIGIN: ${APP_ORIGIN:-http://localhost:8080}
+      # Caddy (https profile) reaches the app over the private Docker network. The app's own port is
+      # bound to this computer, so nobody on the network can send a false address (DEC-78).
+      TRUST_PROXY: uniquelocal
     ports:
       - "127.0.0.1:${APP_PORT:-8080}:8080"
     volumes:

@@ -10,9 +10,9 @@ GeoAssets is a web application for registering field assets on a map, in Arabic 
 | | Result |
 |---|---|
 | Features | 15 of 15 |
-| Automated tests | 292 unit and API tests; browser tests on Edge (197), Chrome (197) and Firefox (92); 0 failed |
+| Automated tests | 300 unit and API tests; browser tests on Edge (205), Chrome (205) and Firefox (95); 0 failed |
 | Acceptance criteria with a test case | 76 of 76 |
-| Bugs | 29 found, 29 closed |
+| Bugs | 42 found, 42 closed |
 | Speed with 10,000 assets | Slowest page 0.4 s on desktop and 2.1 s on a simulated phone network (target 3 s); slowest search 0.4 s (target 2 s) |
 | Backup and restore | Tried and passed |
 
@@ -52,7 +52,7 @@ The AI time was a little over a quarter of the plan. This is **not** a measure o
 2. **Two people or two requests at once.** Tests that ran requests in parallel found faults that normal use would rarely show, such as a retry being warned about its own asset.
 3. **Phone layout.** On a small screen a message covered the map and stopped the user from placing a point. The browser tests at phone size found it.
 4. **Delivery.** Backup and restore failed in several ways on other systems until they were really tried on Windows and Linux.
-5. **Tool limits.** Codex reached its usage limit on the first day of coding, so Claude wrote the remaining 24 tasks and most had no independent review.
+5. **Tool limits.** Codex reached its usage limit on the first day of coding, so Claude wrote the remaining 24 tasks. Only four of them had an independent review.
 
 ## 5. What AI did well, and where it failed
 **Well**
@@ -60,13 +60,13 @@ The AI time was a little over a quarter of the plan. This is **not** a measure o
 - Finding its own mistakes when tests were written first and run on the real database and browsers.
 
 **Badly**
-- **Its own code looked correct to it.** The one independent review of Claude's code found 7 defects, 2 of them High.
+- **Its own code looked correct to it.** Two independent reviews by Codex found 20 defects in Claude's code, 4 of them High, after its own tests had passed.
 - **Records fell behind.** Bugs were not logged when found, some log entries were missing, and the phase gates 02, 04 and 05 were written only at the end.
 - **"Built" was not "ready".** After all 27 tasks were built and merged, the readiness check still found 6 blockers.
 - **It noticed a wrong date format on 21 December and only mentioned it in a note.** It was treated as a bug a day later (B-26).
 
 ## 6. Lessons
-- Ask for an independent review of the riskiest parts, not only the first one.
+- Ask for an independent review of the riskiest parts before calling them finished.
 - Log bugs and human time on the same day.
 - Try delivery steps early, on a clean machine.
 - Test on a real phone before the end.

@@ -92,6 +92,12 @@ export function AssetForm({
   const [gpsError, setGpsError] = useState<{ key: string; code: GpsFailure } | null>(null);
   const accuracy = gpsFix?.key === pointKey ? gpsFix.accuracy : null;
   const gpsFailure = gpsError?.key === pointKey ? gpsError.code : null;
+  // B-31: an answer that arrives after this form was closed must not move the next form's point.
+  const open = useRef(true);
+  useEffect(() => {
+    open.current = true;
+    return () => void (open.current = false);
+  }, []);
   const locate = () => {
     const geo = navigator.geolocation as Geolocation | undefined;
     setGpsError(null);
@@ -99,6 +105,7 @@ export function AssetForm({
     setLocating(true);
     geo.getCurrentPosition(
       (pos) => {
+        if (!open.current) return;
         setLocating(false);
         const p = roundPoint(pos.coords.latitude, pos.coords.longitude);
         setGpsFix({ key: `${p.latitude}|${p.longitude}`, accuracy: pos.coords.accuracy });
@@ -137,18 +144,72 @@ export function AssetForm({
   );
   useEffect(() => () => void (preview && URL.revokeObjectURL(preview)), [preview]);
 
-  // DS §7: focus goes to the first field with an error.
+  // DS §7: focus goes to the first field with an error, once per refused save: correcting one field
+  // also changes `errors` and must not move the cursor (B-32).
+  const [refusals, setRefusals] = useState(0);
   useEffect(() => {
     formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
-  }, [errors]);
+  }, [refusals]);
+  const showErrors = (next: FieldErrors) => {
+    setErrors(next);
+    setRefusals((n) => n + 1);
+  };
 
-  // R-03: a warning belongs to the category and point it was given for.
-  const warning = nearby && nearby.key === nearbyKey(v) ? nearby.items : null;
+  // R-03: a warning belongs to the category and point it was given for; after a change it is gone
+  // for good, and only a new save checks again (B-36).
+  if (nearby && nearby.key !== nearbyKey(v)) setNearby(null);
+  const warning = nearby?.items ?? null;
+
+  // B-33: the photos sent by earlier attempts of this registration whose answer may be lost.
+  const sentPhotos = useRef<(File | null)[]>([]);
+
+  /**
+   * Registers the asset. A retry gets the asset that an earlier attempt already stored (ADR-009 §2);
+   * what the user changed since then is saved on that asset instead of being dropped (B-33).
+   */
+  async function register(acknowledged?: string[]) {
+    const retry = sentPhotos.current.length > 0;
+    const samePhoto = sentPhotos.current.every((p) => p === v.photo);
+    sentPhotos.current.push(v.photo);
+    const form = new FormData();
+    form.append("data", JSON.stringify(createData(v, acknowledged)));
+    if (v.photo) form.append("photo", v.photo);
+    const { asset: stored } = await api<{ asset: AssetDetail }>("/api/assets", {
+      method: "POST",
+      form,
+      headers: { "Idempotency-Key": idempotencyKey },
+    }).catch((e: unknown) => {
+      // A refusal answers that no attempt is stored, so there is nothing to compare with later.
+      if (e instanceof ApiError && e.status >= 400 && e.status < 500) sentPhotos.current = [];
+      throw e;
+    });
+    if (!retry) return stored;
+    const notes = v.notes.trim() ? v.notes : "";
+    const changes = patchData(
+      stored,
+      { ...v, notes, removePhoto: !v.photo },
+      stored.version,
+      acknowledged,
+    );
+    const newPhoto = v.photo && (!samePhoto || !stored.hasPhoto) ? v.photo : null;
+    const changed = Object.keys(changes).some(
+      (k) => k !== "version" && k !== "acknowledgedNearbyIds",
+    );
+    return changed || newPhoto ? patch(stored.id, changes, newPhoto) : stored;
+  }
+
+  async function patch(id: string, data: Record<string, unknown>, photo: File | null) {
+    const form = new FormData();
+    form.append("data", JSON.stringify(data));
+    if (photo) form.append("photo", photo);
+    return (await api<{ asset: AssetDetail }>(`/api/assets/${id}`, { method: "PATCH", form }))
+      .asset;
+  }
 
   async function save(acknowledged?: string[]) {
     const found = validate(v);
     if (Object.values(found).some(Boolean)) {
-      setErrors(found);
+      showErrors(found);
       setPointErrorKey(pointKey);
       onPointError(Boolean(found.point));
       return;
@@ -156,19 +217,13 @@ export function AssetForm({
     setSaving(true);
     setFailure(null);
     try {
-      const form = new FormData();
-      const data = asset
-        ? patchData(asset, v, current?.version ?? asset.version, acknowledged)
-        : createData(v, acknowledged);
-      form.append("data", JSON.stringify(data));
-      if (v.photo) form.append("photo", v.photo);
-      const { asset: saved } = asset
-        ? await api<{ asset: AssetDetail }>(`/api/assets/${asset.id}`, { method: "PATCH", form })
-        : await api<{ asset: AssetDetail }>("/api/assets", {
-            method: "POST",
-            form,
-            headers: { "Idempotency-Key": idempotencyKey },
-          });
+      const saved = asset
+        ? await patch(
+            asset.id,
+            patchData(asset, v, current?.version ?? asset.version, acknowledged),
+            v.photo,
+          )
+        : await register(acknowledged);
       toast(t("form.saved"));
       for (const key of ["assets", "dashboard", "categories"])
         void queryClient.invalidateQueries({ queryKey: [key] });
@@ -194,18 +249,18 @@ export function AssetForm({
       setCurrent(body.current);
       setShowCurrent(false);
     } else if (e.code === "outside_boundary") {
-      setErrors({ point: "errors.outside_boundary" });
+      showErrors({ point: "errors.outside_boundary" });
       setPointErrorKey(pointKey);
       onPointError(true);
     } else if (e.code === "photo_too_large" || e.code === "photo_type") {
-      setErrors({ photo: `errors.${e.code}` });
+      showErrors({ photo: `errors.${e.code}` });
     } else if (e.status === 422 && body.errors?.length) {
       const next: FieldErrors = {};
       for (const fe of body.errors) {
         const key = fieldOf(fe.field);
         if (key) next[key] = "form.invalid";
       }
-      setErrors(next);
+      showErrors(next);
       setFailure(errorText(t, e));
     } else {
       setFailure(errorText(t, e)); // network, 5xx, 410, 404 …: the input stays (D-12)

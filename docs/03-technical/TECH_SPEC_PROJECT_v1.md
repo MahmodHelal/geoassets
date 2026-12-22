@@ -321,12 +321,12 @@ Tests are written before code in each task (constitution V). Test cases get `TC-
 ## 13. CI, configuration and run
 
 - **Run:** `docker compose up --build` → `http://localhost:8080`; first Administrator: `docker compose exec app npm run admin:create`. Synthetic data: `npm run seed:synthetic -- --assets 10000` (T-24).
-- **Config (env):** `DATABASE_URL`, `PORT`, `APP_ORIGIN`, `PHOTO_DIR`, `SESSION_IDLE_MIN`, `SESSION_MAX_HOURS`, `MAP_TILE_URL`, `MAP_TILE_ATTRIBUTION`, optional `MAP_TILE_KEY`. `.env.example` has names and safe defaults, no secrets.
+- **Config (env):** `DATABASE_URL`, `PORT`, `APP_ORIGIN`, `PHOTO_DIR`, `SESSION_IDLE_MIN`, `SESSION_MAX_HOURS`, `MAP_TILE_URL`, `MAP_TILE_ATTRIBUTION`, optional `MAP_TILE_KEY`, optional `TRUST_PROXY` (addresses whose `X-Forwarded-For` is believed; Compose sets it for Caddy, B-39). `.env.example` has names and safe defaults, no secrets.
 - **CI:** ADR-012. Branch per task `task/T-xx-<slug>`, one PR per task, PR template lists the task, F/AC covered, tests run, evidence. Main stays green.
 
 ## 14. Backup and restore (NFR-13, DEC-59)
 
-`scripts/backup.sh|ps1`: stops `app`, `pg_dump -Fc` of the database, copy of the photos volume and a manifest (`photo_key` → SHA-256) into `backups/<date-time>/`, then starts `app` (ADR-012). The restore drill checks that every `photo_key` resolves to a file with the manifest checksum. `scripts/restore`: into an empty database and volume. Proposed retention for local use: keep the last 7. No RPO/RTO is claimed (DEC-59). A restore drill is evidence in T-27.
+`scripts/backup.sh|ps1`: stops `app`, `pg_dump -Fc` of the database, copy of the photos volume and a manifest (`photo_key` → SHA-256) into `backups/<date-time>/`, then starts `app` (ADR-012). The restore drill checks that every `photo_key` resolves to a file with the manifest checksum. `scripts/restore`: into an empty database and volume; it refuses any other system, and empties it again if a step fails. Proposed retention for local use: keep the last 7. No RPO/RTO is claimed (DEC-59). A restore drill is evidence in T-27.
 
 ## 15. Coding standards
 

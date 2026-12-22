@@ -108,3 +108,5 @@ Each task is logged with separate times: Human Active Time, AI Execution Time, A
 | 2026-12-22 | B-26, B-27 fixes | not recorded | not measured (Claude) | included | gates + full E2E on Edge, Chrome and Firefox + screenshot review | not measured | not reported | 1 (error message wording and its full stop in Arabic) |
 | 2026-12-22 | Gates 02, 04, 05 and draft final report | not recorded | not measured (Claude) | included | link and number check | not measured | not reported | 0 |
 | 2026-12-22 | B-29 fix | not recorded | not measured (Claude) | included | gates + full E2E on Edge, Chrome and Firefox | not measured | not reported | 1 (the first reproduction test did not show the fault) |
+| 2026-12-22 | Codex review of T-11, T-13, T-27 | not recorded | 418 s and 369 s in parallel (Codex) | not measured (Claude) | screen and script reproduction | not measured | 2.69 M and 1.66 M input tokens | 1 (failed start) |
+| 2026-12-22 | B-30 to B-42 fixes | not recorded | not measured (Claude) | included | gates + full E2E on Edge, Chrome and Firefox + API collection + drill (Bash, PowerShell) | not measured | not reported | 1 (a check script that did not end) |

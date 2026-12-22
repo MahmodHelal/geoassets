@@ -14,7 +14,7 @@ export function registerHealth(app: FastifyInstance, db: Kysely<DB>) {
         summary: "Liveness and database check",
         security: [],
         response: {
-          200: z.object({ status: z.literal("ok") }),
+          200: z.object({ status: z.literal("ok"), db: z.literal("ok") }),
           503: z.object({
             type: z.string(),
             title: z.string(),
@@ -27,7 +27,7 @@ export function registerHealth(app: FastifyInstance, db: Kysely<DB>) {
     async (request, reply) => {
       try {
         await sql`SELECT 1`.execute(db);
-        return { status: "ok" as const };
+        return { status: "ok" as const, db: "ok" as const };
       } catch (error) {
         request.log.warn({ err: error }, "health: database unavailable");
         return sendProblem(reply, 503, "service_unavailable");

@@ -4,7 +4,7 @@ Date: 2026-12-22 · Checked by: Claude (`release-readiness`) · Commit checked: 
 
 **The application passed every automated check.** The release is held by missing approvals and checks only a person can do.
 
-**Updated the same day:** the Phase 05 records now exist ([test report](../05-quality/TEST_REPORT_v1.md)), Chrome and Firefox were tested, and B-26, B-27 and B-29 were found, fixed and retested. The other rows are as first checked.
+**Updated the same day:** the Phase 05 records now exist ([test report](../05-quality/TEST_REPORT_v1.md)), Chrome and Firefox were tested, and B-26, B-27 and B-29 to B-42 were found, fixed and retested. The other rows are as first checked.
 
 | Area               | Status    | Evidence                                                                                                                                                                                                                                                  |
 | ------------------ | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -16,7 +16,7 @@ Date: 2026-12-22 · Checked by: Claude (`release-readiness`) · Commit checked: 
 | Performance        | ✅        | [perf-2026-12-22.md](../05-quality/perf-2026-12-22.md): every target met with 10,000 assets                                                                                                                                                               |
 | Backup and restore | ✅        | [restore-drill-2026-12-22.md](../05-quality/restore-drill-2026-12-22.md)                                                                                                                                                                                  |
 | Security basics    | ✅        | `npm audit --omit=dev`: 0 vulnerabilities. Pattern search of tracked files: only local, CI and test passwords, no key or certificate file. Assets API without sign-in: 401. CSP and `nosniff` headers present                                             |
-| Open bugs | ✅ | [Bug register](../05-quality/BUG_REGISTER.md): 29 recorded, none open |
+| Open bugs | ✅ | [Bug register](../05-quality/BUG_REGISTER.md): 42 recorded, none open |
 | Feature coverage   | ✅        | 15 of 15 features built (matrix below)                                                                                                                                                                                                                    |
 | Release notes      | 🟡        | [Draft](RELEASE_NOTES_v1.0.md)                                                                                                                                                                                                                            |
 | Delivery package | ❌ | See blockers 2 and 6 |
@@ -35,7 +35,10 @@ Date: 2026-12-22 · Checked by: Claude (`release-readiness`) · Commit checked: 
 ## Not blocking, but should be settled
 
 - **Human Active Time is "not recorded"** for every Phase 04 task (DEC-86). Only the Human Owner can supply it; it must not be invented.
-- **Little independent review:** Claude wrote T-04–T-27, and Codex reviewed only T-05 (7 findings, all fixed). One Codex review of the asset write path and the delivery scripts is recommended.
+- **Independent review:** Claude wrote T-04–T-27. Codex reviewed T-05 (7 findings) and T-11, T-13 and T-27 ([13 bugs](../05-quality/CODEX_REVIEW_2026-12-22.md)); all are fixed. The other tasks have had no independent review.
+- **Database password:** `docker-compose.yml` holds a known local password, and the database port is open on the same computer only. The project spec says no secrets are committed. Needs a decision; recommendation: accept for local delivery.
+- **Administrator command:** its log lines appear in the terminal only, not in the application log. Needs a decision; recommendation: accept for v1.0.
+- **Sign-in limit on Docker Desktop:** devices behind the HTTPS address are counted together (B-39 in the bug register). Recommendation: accept for v1.0.
 - **Upload finding from T-26:** with 5 uploads at once the worst took about 2× a single one (195 ms). No target applies. Recommendation: accept.
 - `THIRD_PARTY_NOTICES.md` covers the skills only. Runtime libraries, the map data shown and the container images are not listed.
 - The optional user guide (DEC-60) is not written.

@@ -177,6 +177,8 @@ test("AC-05.1 / AC-05.3 nearby warning: Back keeps the input, Save anyway saves"
   await f.getByLabel("التصنيف").selectOption({ label: "حديقة" });
   await expect(warn).toBeHidden();
   await f.getByLabel("التصنيف").selectOption({ label: "مسجد" });
+  await expect(f.getByLabel("التصنيف")).not.toHaveValue("");
+  await expect(warn).toBeHidden(); // B-36: the old warning does not come back by itself
   await f.getByRole("button", { name: "حفظ", exact: true }).click();
   await warn.getByRole("button", { name: "الحفظ على أي حال" }).click();
   await expect(page.locator("[aria-live=polite]").getByText("تم حفظ الأصل")).toBeVisible();
@@ -234,6 +236,100 @@ async function adminPage(browser: Browser, path: string) {
   await signIn(page, path);
   return page;
 }
+
+const saveButton = (f: Locator) => f.getByRole("button", { name: "حفظ", exact: true });
+const savedToast = (page: Page) => page.locator("[aria-live=polite]").getByText("تم حفظ الأصل");
+const detailsPanel = (page: Page) => page.getByRole("region", { name: "تفاصيل الأصل" });
+
+test("B-31 the device location arrives after the form was cancelled: another asset is not moved", async ({
+  page,
+}) => {
+  const name = unique("موقع متأخر");
+  const a = await apiAsset(name, 24.71011, 46.71022);
+  await page.addInitScript(() => {
+    navigator.geolocation.getCurrentPosition = (ok) => {
+      (window as unknown as { answer: () => void }).answer = () =>
+        ok({ coords: { latitude: 21.5, longitude: 39.2, accuracy: 5 } } as GeolocationPosition);
+    };
+  });
+  await signIn(page, `/assets?asset=${a.id}`);
+  await expect(detailsPanel(page).getByTestId("coordinates")).toBeVisible();
+  await page.getByRole("button", { name: "تسجيل أصل" }).click();
+  await form(page).getByRole("button", { name: "استخدام موقعي" }).click();
+  await form(page).getByRole("button", { name: "إلغاء" }).click();
+  await detailsPanel(page).getByRole("button", { name: "تعديل" }).click();
+  await page.evaluate(() => (window as unknown as { answer: () => void }).answer());
+  await form(page).getByLabel("ملاحظات").fill("تعديل الملاحظات فقط");
+  await expect(form(page).getByTestId("point")).toHaveText("24.710110, 46.710220");
+  await saveButton(form(page)).click();
+  await expect(savedToast(page)).toBeVisible();
+  await expect(detailsPanel(page).getByTestId("coordinates")).toHaveText("24.710110, 46.710220");
+});
+
+test("B-32 after a refused save the name can be typed without the cursor moving", async ({
+  page,
+}) => {
+  await signIn(page, "/assets");
+  await page.getByRole("button", { name: "تسجيل أصل" }).click();
+  const f = form(page);
+  await clickMap(page, 0.45, 0.3);
+  await saveButton(f).click();
+  await expect(f.getByLabel("اسم الأصل")).toBeFocused();
+  await page.keyboard.type("Gate North", { delay: 20 });
+  await expect(f.getByLabel("اسم الأصل")).toHaveValue("Gate North");
+  await expect(f.getByLabel("اسم الأصل")).toBeFocused();
+  // A second refused save still leads to the next field with an error.
+  await saveButton(f).click();
+  await expect(f.getByLabel("التصنيف")).toBeFocused();
+});
+
+test("B-33 the answer is lost, the input is changed, saved again: one asset with the new input", async ({
+  page,
+}) => {
+  skipOnFirefox("route.fetch() hangs over BiDi, which does not expose the request body");
+  const first = unique("اسم أول");
+  const second = unique("اسم معدل");
+  await signIn(page, "/assets");
+  let lost = false;
+  await page.route("**/api/assets", async (route) => {
+    if (route.request().method() === "POST" && !lost) {
+      lost = true;
+      await route.fetch();
+      await route.abort("connectionfailed");
+    } else await route.continue();
+  });
+  await page.getByRole("button", { name: "تسجيل أصل" }).click();
+  const f = form(page);
+  await clickMap(page, 0.45, 0.3);
+  await fillForm(f, first);
+  await saveButton(f).click();
+  await expect(f.getByRole("alert")).toContainText("لم يُحفظ");
+  await f.getByLabel("اسم الأصل").fill(second);
+  await f.getByLabel("ملاحظات").fill("ملاحظة بعد الانقطاع");
+  await saveButton(f).click();
+  await expect(savedToast(page)).toBeVisible();
+  await expect(detailsPanel(page)).toContainText(second);
+  await expect(detailsPanel(page)).toContainText("ملاحظة بعد الانقطاع");
+  expect(await assetsNamed(first)).toHaveLength(0);
+  expect(await assetsNamed(second)).toHaveLength(1);
+});
+
+test("B-35 / AC-07.2 an asset deleted by someone else: its old data and buttons are not shown", async ({
+  page,
+}) => {
+  const name = unique("محذوف من مستخدم آخر");
+  const a = await apiAsset(name, 24.72011, 46.72022);
+  await signIn(page, `/assets?q=${encodeURIComponent(name)}&asset=${a.id}`);
+  const panel = detailsPanel(page);
+  await expect(panel.getByTestId("coordinates")).toBeVisible();
+  await panel.getByRole("button", { name: "إغلاق" }).click();
+  await deleteAssets([a.id]);
+  await page.locator("[data-asset-id]").first().click();
+  await expect(panel.getByRole("alert")).toBeVisible();
+  await expect(panel.getByTestId("coordinates")).toHaveCount(0);
+  await expect(panel.getByRole("button", { name: "تعديل" })).toHaveCount(0);
+  await expect(page.locator("[data-asset-id]")).toHaveCount(0); // it leaves the map as well
+});
 
 test("BRL-21 / DEC-80 two editors: the second save is refused, input kept, current data shown, retry saves", async ({
   browser,

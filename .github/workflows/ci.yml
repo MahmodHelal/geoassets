@@ -100,6 +100,8 @@ jobs:
           docker compose exec -T db psql -U postgres -d geoassets -Atc "SELECT count(*) FROM assets" | grep -qx 1000
           docker compose down -v
           scripts/restore.sh "${b%/}" --yes
+      - name: What backup and restore do when something is wrong (B-30, B-37, B-38, B-40)
+        run: scripts/test/delivery-drill.sh
       - if: ${{ failure() }}
         run: docker compose logs
       - if: ${{ always() }}
