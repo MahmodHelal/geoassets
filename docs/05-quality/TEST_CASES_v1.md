@@ -196,7 +196,7 @@ B-24, B-25, B-28, B-30, B-37, B-38, B-40, B-42, B-62 and B-66 to B-69 belong to 
 | TC-78 | NFR-03 | Full E2E suite on installed Microsoft Edge 159 | No failure | 266 passed, 4 skipped by design | Passed |
 | TC-79 | NFR-03 | Full E2E suite on installed Google Chrome 159 | No failure | 266 passed, 4 skipped by design | Passed |
 | TC-80 | NFR-03 | E2E suite on installed Mozilla Firefox 160, desktop size | No failure | 119 passed, 16 not run: the test tool cannot do them on Firefox ([why](TEST_REPORT_v1.md#browsers)) | Passed with gap |
-| TC-81 | NFR-03 | Safari | No failure | Needs an Apple device | **Not run** |
+| TC-81 | NFR-03 | Safari | No failure | No Apple device available. Known limit of v1.0, no longer blocking (DEC-99) | **Not run** |
 | TC-82 | NFR-04 | Main flows at 390×844 with touch | An Administrator can register and manage assets | `flows`, `register`, `users`, `categories` (E2E), phone size, emulated in Edge and Chrome | Passed |
 | TC-83 | NFR-06 | axe WCAG 2.1 A/AA on every screen, both languages; keyboard only sign-in, register, search and select | No serious or critical finding | `a11y`, `shell`, `register` (E2E) | Passed |
 | TC-84 | NFR-07 | Every API route as anonymous, Viewer and Administrator; foreign Origin; session limits; script in a name | Refused by default; text stays text | `matrix`, `auth`, `app`; `assets` (E2E) XSS | Passed |

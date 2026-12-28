@@ -16,7 +16,7 @@ GeoAssets is a web application for registering field assets on a map, in Arabic 
 | Speed with 10,000 assets | Slowest page 0.4 s on desktop and 2.1 s on a simulated phone network (target 3 s); slowest search 0.4 s (target 2 s) |
 | Backup and restore | Tried and passed |
 
-**Not finished:** a test on a real phone, Safari, creating the first Administrator by hand on a clean installation, and the Business Owner's visual approval of the design.
+**Not finished:** a test on a real phone, creating the first Administrator by hand on a clean installation, and the Business Owner's visual approval of the design. Safari is not tested and is recorded as a known limit of v1.0 (DEC-99).
 
 ## 2. How the work was done
 | Phase | Dates (December 2026) | State |
@@ -25,7 +25,7 @@ GeoAssets is a web application for registering field assets on a map, in Arabic 
 | 02 Product Design | 15 to 16 | Functional direction approved (DEC-89); [visual approval missing](../gates/GATE-02-2026-12-22.md) |
 | 03 Engineering Planning | 15 to 16, peer review by the 20th | Approved (DEC-90, DEC-94) |
 | 04 Implementation | 20 to 22 | Built; [PR review not recorded](../gates/GATE-04-2026-12-22.md) |
-| 05 Testing | 22 to 23 | Automated part complete; [four checks left](../gates/GATE-05-2026-12-22.md) |
+| 05 Testing | 22 to 23 | Automated part complete; [three checks left](../gates/GATE-05-2026-12-22.md) |
 | 06 Release | 22 to 23, in progress | [NOT READY](READINESS_v1.0.md) |
 
 The kick-off meeting was on 8 December. Three AI tools were used:

@@ -29,13 +29,13 @@ Date: 2026-12-22 · Checked by: Claude (`release-readiness`) · Commit checked: 
 | 2 | **Gates 02, 04 and 05 are NO-GO** ([02](../gates/GATE-02-2026-12-22.md), [04](../gates/GATE-04-2026-12-22.md), [05](../gates/GATE-05-2026-12-22.md)): the BO's visual approval and the Human Owner's review of the PRs are not recorded | DEC-61, DEC-89, lifecycle | BO approves the design; Human Owner reviews the PRs |
 | 3   | **No sign-in from a real phone** over the HTTPS profile                                                                                                                 | T-27, DEC-88   | Human Owner                                                                                         |
 | 4   | **First Administrator not created by a person** on a clean run                                                                                                          | T-27, DEC-79   | Human Owner                                                                                         |
-| 5 | **Safari is not tested.** Chrome, Edge and Firefox were run as real desktop browsers; phone sizes are emulation, which DEC-58 does not accept as a real browser | DEC-58 | A person with an Apple device, or a BO decision |
 | 6 | **The final report is a [draft](FINAL_REPORT_v1.md):** human time and personal experience are missing | ASSIGNMENT §5 | Human Owner completes |
 
 ## Accepted known issues
 
 - **Database password:** `docker-compose.yml` holds a known local password, and the database port is open on the same computer only. Accepted for local delivery only, as an exception to the project spec (DEC-96).
 - **Administrator command:** its log lines appear in the terminal only, not in the application log. Accepted for v1.0 (DEC-97).
+- **Safari:** not tested, no Apple device available. Known limit of v1.0 by the BO's decision (DEC-99); it was blocker 5.
 - **Sign-in limit on Docker Desktop:** devices behind the HTTPS address are counted together (B-39 in the bug register). Accepted for v1.0 (DEC-98).
 
 ## Not blocking, but should be settled

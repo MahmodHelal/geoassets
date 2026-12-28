@@ -27,17 +27,22 @@ Prepared 2026-12-22 from commit `3816cdc`. The date and final commit are filled 
 
 ## Known issues and limits
 
-- Tested on desktop Edge, Chrome and Firefox. Safari and real phones are not tested yet.
+- Tested on desktop Edge, Chrome and Firefox. A real phone is not tested yet.
+- **Safari is not tested**, because no Apple device was available. It may differ in the calendar, the camera and the certificate. Use Chrome, Edge or Firefox (DEC-99).
+- For one computer and its local network. The database password is a known local one and must be replaced before any wider deployment (DEC-96).
+- The packaged image is for 64-bit Intel and AMD processors. On others, build from the source.
+- `react-leaflet` has an unusual licence (Hippocratic-2.1) with conditions on use: see `THIRD_PARTY_NOTICES.md`.
 - The map needs internet access for OpenStreetMap tiles, unless another tile source is set in `.env`.
 - On Windows and macOS (Docker Desktop), all devices that use the HTTPS address share the limit of 100 failed sign-ins in 15 minutes.
 - With the phone (HTTPS) setting, sign-in works only at the address in `APP_ORIGIN`.
 
 ## How to run
 
-See [Run it](../../README.md#run-it-t-27-adr-012) in the README:
+Follow `INSTALL.md` (Arabic: `INSTALL_AR.md`) in the package:
 
 ```
-docker compose up --build -d
+docker load -i geoassets-app-image.tar.gz
+docker compose up -d --no-build --wait
 docker compose exec app npm run admin:create
 ```
 

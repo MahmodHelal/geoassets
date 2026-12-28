@@ -2,9 +2,11 @@
 
 A **responsive web application** (desktop and mobile browsers, Arabic and English) for a public-utilities organization to register field assets on a map, track their condition and view a simple dashboard. Part of the **AI-Assisted Software Development** assignment at SYAD, built with Claude Code, OpenAI Codex and Google Antigravity across a six-phase lifecycle.
 
-> **Current status (2026-12-22):** all 15 features are built, every automated test passes and no bug is open. The release is [NOT READY](docs/06-release/READINESS_v1.0.md): it waits for a test on a real phone, Safari, a first Administrator created by a person, the BO's visual approval and the Human Owner's reviews. The [final report](docs/06-release/FINAL_REPORT_v1.md) is a draft.
+> **Current status (2026-12-28):** all 15 features are built, every automated test passes and no bug is open. The release is [NOT READY](docs/06-release/READINESS_v1.0.md): it waits for a test on a real phone, a first Administrator created by a person, the BO's visual approval and the Human Owner's reviews. Safari is a known limit (DEC-99). The [final report](docs/06-release/FINAL_REPORT_v1.md) is a draft.
 
 ## Run it (T-27, ADR-012)
+
+To run the ready-made package without the source code, follow [INSTALL](docs/06-release/INSTALL.md) ([Arabic](docs/06-release/client-copy-ar/INSTALL_AR.md)). `scripts/package.sh v1.0` makes that package. To build from the source:
 
 **Prerequisites:** Docker Desktop (or Docker Engine with Compose v2) and Git. Nothing else is installed on the computer. Node.js 24 is only needed to work on the code.
 
