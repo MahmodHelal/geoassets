@@ -3,13 +3,13 @@
 Phase 05 · DEC-50, DEC-58, DEC-91 · 2026-12-23 · Prepared by Claude, to be reviewed by the Human Owner
 
 ## Result
-**The application passes all its automated tests, but Phase 05 is not complete.** Three checks need a person: a real phone, the first Administrator, and the BO's visual review. Safari was not tested and is a known limit (DEC-99). 43 bugs were found in this phase: three in our own tests (B-26, B-27, B-29) and forty in two independent reviews by Codex, on [22 December](CODEX_REVIEW_2026-12-22.md) (B-30 to B-42) and [23 December](CODEX_REVIEW_2026-12-23.md) (B-43 to B-69). All were fixed and retested.
+**The application passes all its automated tests, but Phase 05 is not complete.** Three checks need a person: a real phone, the first Administrator, and the BO's visual review. Safari was not tested and is a known limit (DEC-99). 44 bugs were found in this phase: one on the screen by the Human Owner on 29 December (B-70), three in our own tests (B-26, B-27, B-29) and forty in two independent reviews by Codex, on [22 December](CODEX_REVIEW_2026-12-22.md) (B-30 to B-42) and [23 December](CODEX_REVIEW_2026-12-23.md) (B-43 to B-69). All were fixed and retested.
 
 | | Count |
 |---|---|
 | [Test cases](TEST_CASES_v1.md) | 95: 91 passed, 0 failed, 4 not run |
 | Acceptance criteria with a test case | 76 of 76 |
-| [Bugs](BUG_REGISTER.md) | 69, all closed |
+| [Bugs](BUG_REGISTER.md) | 70, all closed |
 | Open bugs | 0 |
 
 ## What was run on 2026-12-23
@@ -53,6 +53,7 @@ Code: branch `fix/second-review-and-notices`: `main` at `b50fd59` plus the fixes
 | Evidence stored | Yes: this folder, the CI runs and the PRs |
 
 ## Remaining risks
+- **Map background:** the automated tests use blank local tiles, so they cannot notice a fault with the real map server (B-70). Look at the real map after each delivery.
 - **Timing:** B-29 passed several full runs before one CI run caught it. Other faults that depend on timing may still exist.
 - **Real phone:** location, camera and the local HTTPS certificate behave differently on a real device. This is the most important check left.
 - **Safari** may differ in the calendar, camera and certificate handling.

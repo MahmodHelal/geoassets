@@ -25,7 +25,7 @@ Feature → task → test case → bug. Release: v1.0, not released yet.
 | F-05 Nearby-asset warning | T-10, T-11, T-13, T-19 | TC-32 to TC-39 | B-02, B-34, B-36, B-65 |
 | F-06 Edit an asset | T-13, T-19 | TC-40 to TC-45 | B-31, B-41, B-50 |
 | F-07 Delete an asset | T-13, T-18 | TC-46 to TC-49 | B-35 |
-| F-08 Asset map | T-12, T-17 | TC-50 to TC-53 | B-11, B-17, B-22, B-29, B-51, B-55, B-56 |
+| F-08 Asset map | T-12, T-17 | TC-50 to TC-53 | B-11, B-17, B-22, B-29, B-51, B-55, B-56, B-70 |
 | F-09 Asset list | T-12, T-17 | TC-54 to TC-55 | B-11, B-12 |
 | F-10 Search and filters | T-12, T-17 | TC-56 to TC-62 | B-26, B-27, B-29, B-52, B-53, B-54, B-55, B-57 |
 | F-11 Asset details | T-12, T-18 | TC-63 to TC-64 | B-13, B-14, B-35, B-41 |
@@ -204,7 +204,7 @@ B-24, B-25, B-28, B-30, B-37, B-38, B-40, B-42, B-62 and B-66 to B-69 belong to 
 | TC-86 | NFR-09 | Lost response, parallel retries, two editors, failed photo write | Input kept, no duplicate, no silent overwrite, no orphan row | `create`, `update-delete`; `register` (E2E) | Passed |
 | TC-87 | NFR-10 | Distances against GeographicLib; border and coast points | Within 1 mm; correct side of the border | `nearby`, `boundary` | Passed |
 | TC-88 | NFR-04, F-01, F-14, F-15 | A real phone over the HTTPS address: sign in, use my location, take a photo, save | Works as on the desktop | Needs a person with the phone (DEC-88) | **Not run** |
-| TC-89 | NFR-11 | Which outside hosts the page may load images from | Only the map tile host; no asset data sent | `app`: CSP test | Passed |
+| TC-89 | NFR-11 | Which outside hosts the page may load images from | Only the map tile host; no asset data sent | `app`: CSP and referrer test. Since B-70 the site's address (origin only) is sent to the map host | Passed |
 | TC-90 | NFR-12 | Fresh clone, started by the README | App healthy, sample data loaded | [Readiness report](../06-release/READINESS_v1.0.md) | Passed |
 | TC-91 | NFR-12 | First Administrator with `admin:create` on that clean run | Account created from the hidden prompt | Needs a person at a terminal (DEC-79). The command's logic is covered by `admin-cli` | **Not run** |
 | TC-92 | NFR-13 | Backup, wipe, restore; refuse a system that is not empty | Rows and photos equal | [Restore drill](restore-drill-2026-12-22.md); `delivery-drill.sh`; CI job `image` | Passed |

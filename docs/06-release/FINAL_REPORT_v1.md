@@ -12,7 +12,7 @@ GeoAssets is a web application for registering field assets on a map, in Arabic 
 | Features | 15 of 15 |
 | Automated tests | 309 unit and API tests; browser tests on Edge (266), Chrome (266) and Firefox (119); 0 failed |
 | Acceptance criteria with a test case | 76 of 76 |
-| Bugs | 69 found, 69 closed |
+| Bugs | 70 found, 70 closed |
 | Speed with 10,000 assets | Slowest page 0.4 s on desktop and 2.1 s on a simulated phone network (target 3 s); slowest search 0.4 s (target 2 s) |
 | Backup and restore | Tried and passed |
 
@@ -70,6 +70,7 @@ The AI time was a little over a quarter of the plan. This is **not** a measure o
 - Log bugs and human time on the same day.
 - Try delivery steps early, on a clean machine.
 - Test on a real phone before the end.
+- Look at the real screen with the real map early. The tests used a blank map and missed that the map server could block the application (B-70).
 
 ## 7. [Mahmoud] Your experience
 Suggested points, two or three sentences each:
