@@ -138,6 +138,8 @@ describe("T-04 headers and static web app", () => {
     expect(csp).toMatch(/img-src 'self' data: https:\/\/tile\.openstreetmap\.org/);
     expect(csp).toContain("frame-ancestors 'none'");
     expect(res.headers["x-content-type-options"]).toBe("nosniff");
+    // B-70: OpenStreetMap blocks map tiles requested without a referrer; only the origin is sent.
+    expect(res.headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
   });
 
   test("PS §1 SPA fallback serves index.html for app paths but never for /api", async () => {
