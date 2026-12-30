@@ -160,6 +160,8 @@ export async function buildApp(config: Config, options: BuildOptions = {}) {
 
   await app.register(helmet, {
     hsts: false, // HSTS is sent by the HTTPS profile (Caddy, ADR-012)
+    // B-70: helmet's default hides the origin, and OpenStreetMap then blocks the map tiles.
+    referrerPolicy: { policy: "strict-origin-when-cross-origin" },
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],

@@ -3,7 +3,7 @@
 Phase 05 · DEC-50, DEC-91 · 2026-12-22 · Prepared by Claude.
 
 **Read this first**
-- B-01 to B-25 and B-28 were **found and fixed during Phase 04** (B-26, B-27 and B-29 to B-69 were found and fixed in Phase 05). They are recorded here afterwards, from the PRs, the T-05 review and the time log. They were not logged as bugs when found.
+- B-01 to B-25 and B-28 were **found and fixed during Phase 04** (B-26, B-27 and B-29 to B-70 were found and fixed in Phase 05). They are recorded here afterwards, from the PRs, the T-05 review and the time log. They were not logged as bugs when found.
 - Severities follow [test-engineering.md](../../methodology/references/test-engineering.md) §5. Except for B-04 to B-10 (set by the Codex review), they are **Claude's proposal and need the Human Owner's review**.
 - No GitHub issue was created for any of them.
 - "Retest" names what proves the fix. All named tests passed in the run of 2026-12-23 ([test report](TEST_REPORT_v1.md)). Where no test guards the exact defect, it says so.
@@ -13,10 +13,10 @@ Phase 05 · DEC-50, DEC-91 · 2026-12-22 · Prepared by Claude.
 | Severity | Open | Closed | Total |
 |---|---|---|---|
 | Critical | 0 | 0 | 0 |
-| High | 0 | 13 | 13 |
+| High | 0 | 14 | 14 |
 | Medium | 0 | 38 | 38 |
 | Low | 0 | 18 | 18 |
-| **Total** | 0 | 69 | 69 |
+| **Total** | 0 | 70 | 70 |
 
 ## Open
 None.
@@ -93,10 +93,13 @@ None.
 | B-67 | Low | NFR-13 | With the clock set back, a backup could go into an older one, or the new backup could be removed as the oldest | Codex review, 2026-12-23 | Refused if the name exists; the new one is never removed, PR #36 | Drill: "B-67", Bash |
 | B-68 | Low | NFR-13 | A refused restore started an app that had been stopped on purpose | Codex review, 2026-12-23 | Only an app that was running is started again, PR #36 | Drill: "B-68", both shells |
 | B-69 | Low | NFR-01 | The sample data command reported accounts that it had not created when the names were taken | Codex review, 2026-12-23 | Refused before anything is written, PR #36 | `second-review` (API): "B-69" |
+| B-70 | High | F-08, NFR-11 | OpenStreetMap could block the map background ("403 Access blocked"): the application hid its address from the map server, which the server's usage policy forbids | Human Owner, on the screen, 2026-12-29 | Only the site's origin is sent (`Referrer-Policy`), PR #37 | `app`: header test, seen failing first; the Human Owner saw the map come back after the update |
 
 Closed means fixed with the retest shown; the regression check is the full suite of 2026-12-23. B-14, B-17, B-18 and B-20 have no test for the exact defect, so a repeat could go unnoticed.
 
 "Drill" is [delivery-drill.sh](../../scripts/test/delivery-drill.sh). The [Codex review](CODEX_REVIEW_2026-12-22.md) has the details of B-30 to B-42, the [second review](CODEX_REVIEW_2026-12-23.md) those of B-43 to B-69.
+
+**B-70:** the block could not be repeated on request, with either setting, so the cause rests on the map server's written policy and on the map returning after the fix. The automated tests missed it because they use local blank map tiles.
 
 The tests for B-43 to B-61 and B-63 to B-65 and B-69 were seen failing before the fix. The drill steps for B-62 and B-66 to B-68 were written with the fixes and were not run on the old scripts.
 

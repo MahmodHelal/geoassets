@@ -6,6 +6,8 @@ Date: 2026-12-22 · Checked by: Claude (`release-readiness`) · Commit checked: 
 
 **Updated 2026-12-23:** the Phase 05 records now exist ([test report](../05-quality/TEST_REPORT_v1.md)), Chrome and Firefox were tested, and B-26, B-27 and B-29 to B-69 were found, fixed and retested. The other rows are as first checked.
 
+**Updated 2026-12-28:** the BO replied to the delivery message (DEC-99 to DEC-101): Safari is a known limit, no further full review rounds, and the delivery is a runnable package with Docker Compose. The reply did not mention the visual approval, so blocker 2 stays. On 29 December the Human Owner found B-70 (map background blocked) on the screen; it is fixed and confirmed.
+
 | Area               | Status    | Evidence                                                                                                                                                                                                                                                  |
 | ------------------ | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | FE build           | ✅        | Fresh clone: `npm ci` 0, `npm run build` 0. Warning: a JavaScript chunk is over 500 kB (page load targets are still met, T-26)                                                                                                                            |
@@ -16,10 +18,10 @@ Date: 2026-12-22 · Checked by: Claude (`release-readiness`) · Commit checked: 
 | Performance        | ✅        | [perf-2026-12-22.md](../05-quality/perf-2026-12-22.md): every target met with 10,000 assets                                                                                                                                                               |
 | Backup and restore | ✅        | [restore-drill-2026-12-22.md](../05-quality/restore-drill-2026-12-22.md)                                                                                                                                                                                  |
 | Security basics    | ✅        | `npm audit --omit=dev`: 0 vulnerabilities. Pattern search of tracked files: only local, CI and test passwords, no key or certificate file. Assets API without sign-in: 401. CSP and `nosniff` headers present                                             |
-| Open bugs | ✅ | [Bug register](../05-quality/BUG_REGISTER.md): 69 recorded, none open |
+| Open bugs | ✅ | [Bug register](../05-quality/BUG_REGISTER.md): 70 recorded, none open |
 | Feature coverage   | ✅        | 15 of 15 features built (matrix below)                                                                                                                                                                                                                    |
 | Release notes      | 🟡        | [Draft](RELEASE_NOTES_v1.0.md)                                                                                                                                                                                                                            |
-| Delivery package | ❌ | See blockers 2 and 6 |
+| Delivery package | ✅ partly | **2026-12-28:** `scripts/package.sh v1.0` makes `geoassets-v1.0.zip` (about 100 MB, not committed) with [INSTALL](INSTALL.md) in English and Arabic (DEC-101). Tried on Windows from the unpacked folder: image loaded, system healthy, page 200, assets API without sign-in 401, 200 sample assets, backup, full wipe, restore, 200 assets back. Not tried on another computer. Records still open: blockers 2 and 6 |
 
 ## Blockers
 
@@ -29,13 +31,13 @@ Date: 2026-12-22 · Checked by: Claude (`release-readiness`) · Commit checked: 
 | 2 | **Gates 02, 04 and 05 are NO-GO** ([02](../gates/GATE-02-2026-12-22.md), [04](../gates/GATE-04-2026-12-22.md), [05](../gates/GATE-05-2026-12-22.md)): the BO's visual approval and the Human Owner's review of the PRs are not recorded | DEC-61, DEC-89, lifecycle | BO approves the design; Human Owner reviews the PRs |
 | 3   | **No sign-in from a real phone** over the HTTPS profile                                                                                                                 | T-27, DEC-88   | Human Owner                                                                                         |
 | 4   | **First Administrator not created by a person** on a clean run                                                                                                          | T-27, DEC-79   | Human Owner                                                                                         |
-| 5 | **Safari is not tested.** Chrome, Edge and Firefox were run as real desktop browsers; phone sizes are emulation, which DEC-58 does not accept as a real browser | DEC-58 | A person with an Apple device, or a BO decision |
 | 6 | **The final report is a [draft](FINAL_REPORT_v1.md):** human time and personal experience are missing | ASSIGNMENT §5 | Human Owner completes |
 
 ## Accepted known issues
 
 - **Database password:** `docker-compose.yml` holds a known local password, and the database port is open on the same computer only. Accepted for local delivery only, as an exception to the project spec (DEC-96).
 - **Administrator command:** its log lines appear in the terminal only, not in the application log. Accepted for v1.0 (DEC-97).
+- **Safari:** not tested, no Apple device available. Known limit of v1.0 by the BO's decision (DEC-99); it was blocker 5.
 - **Sign-in limit on Docker Desktop:** devices behind the HTTPS address are counted together (B-39 in the bug register). Accepted for v1.0 (DEC-98).
 
 ## Not blocking, but should be settled
